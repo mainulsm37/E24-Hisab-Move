@@ -1,0 +1,914 @@
+/* E24 Hisab - Dark Mode CSS (extracted without redesign) */
+
+/* ===== COMMON / APP-WIDE DARK MODE ===== */
+
+.phone-screen.e24-dark .screen-body {
+  background: #202a24;
+  color: #f2f5f2;
+}
+
+.phone-screen.e24-dark .e24-settings-card,
+.phone-screen.e24-dark .settings-app-info {
+  background: #2d3931;
+  border-color: #46554a;
+}
+
+.phone-screen.e24-dark .e24-settings-card > summary,
+.phone-screen.e24-dark .e24-settings-content label {
+  color: #f2f5f2;
+}
+
+.phone-screen.e24-dark .e24-settings-content {
+  border-color: #46554a;
+}
+
+.phone-screen.e24-dark .e24-settings-hint {
+  color: #c0cbc2;
+}
+
+/* E24 COMPLETE DARK MODE FIX - 2026-11-24 */
+.phone-screen.e24-dark {
+  --phone-bg: #202a24;
+  --text-dark: #edf3ee;
+  --text-muted: #b8c5bb;
+  --border-color: #46554a;
+  --light-green: #294333;
+  --bg-gradient: linear-gradient(135deg, #18231c 0%, #202a24 55%, #252d25 100%);
+  color: #edf3ee;
+  background: #202a24;
+}
+
+.phone-screen.e24-dark .screen-body {
+  background: #202a24 !important;
+  color: #edf3ee !important;
+}
+
+.phone-screen.e24-dark
+  .screen-body
+  :is(
+    h1,
+    h2,
+    h3,
+    h4,
+    p,
+    label,
+    small,
+    strong,
+    summary,
+    td,
+    th,
+    li,
+    .tx-name,
+    .customer-name,
+    .tx-date,
+    .tx-sub,
+    .report-empty,
+    .report-total-count,
+    .sms-wallet-note,
+    .e24-settings-hint,
+    .e24-admin-summary-email,
+    .e24-settings-content label
+  ) {
+  color: #e8f0ea;
+}
+
+.phone-screen.e24-dark
+  .screen-body
+  :is(
+    .text-muted,
+    .tx-date,
+    .report-total-count,
+    .report-empty,
+    .sms-wallet-note,
+    .e24-settings-hint,
+    .e24-admin-summary-email
+  ) {
+  color: #b8c5bb !important;
+}
+
+.phone-screen.e24-dark
+  .screen-body
+  :is(
+    .section-title,
+    .current-due-card,
+    .profile-header,
+    .transaction-item,
+    .customer-item,
+    .history-item,
+    .payment-header,
+    .sms-wallet-panel,
+    .sms-history-item,
+    .e24-settings-card,
+    .settings-app-info,
+    .e24-admin-user-summary,
+    .e24-admin-summary-grid span,
+    .customer-modal,
+    .app-confirm-dialog,
+    .report-tabs,
+    .search-box,
+    .custom-select,
+    .date-input-box
+  ) {
+  background: #2b3830 !important;
+  color: #edf3ee !important;
+  border-color: #46554a !important;
+}
+
+.phone-screen.e24-dark .screen-body :is(.section-title) {
+  background: #294b36 !important;
+  color: #d9f2df !important;
+}
+
+.phone-screen.e24-dark
+  .screen-body
+  :is(
+    .form-input,
+    .custom-select,
+    input,
+    select,
+    textarea,
+    .e24-settings-content input,
+    .e24-settings-content select,
+    .e24-admin-panel input,
+    .e24-admin-panel select,
+    .e24-ai-input
+  ) {
+  background: #26332b !important;
+  color: #f1f5f2 !important;
+  border-color: #526257 !important;
+  caret-color: #fff;
+}
+
+.phone-screen.e24-dark .screen-body :is(input, select, textarea)::placeholder {
+  color: #aab8ae !important;
+  opacity: 1;
+}
+
+.phone-screen.e24-dark
+  .screen-body
+  :is(.e24-settings-card > summary, .e24-settings-content label) {
+  color: #edf3ee !important;
+}
+
+.phone-screen.e24-dark
+  .screen-body
+  :is(.e24-settings-content button.secondary, .e24-ai-history-toolbar button) {
+  background: #35483b !important;
+  color: #e4f3e8 !important;
+}
+
+.phone-screen.e24-dark .screen-body :is(.report-tabs) {
+  background: #303b34 !important;
+}
+
+.phone-screen.e24-dark .screen-body :is(.red-text) {
+  color: #ff8f87 !important;
+}
+
+.phone-screen.e24-dark .screen-body :is(.green-text, .tx-sub) {
+  color: #82d9a2 !important;
+}
+
+.phone-screen.e24-dark
+  .screen-body
+  :is(
+    .btn,
+    .btn-green,
+    .btn-blue,
+    .btn-purple,
+    .btn-pink,
+    .customer-modal-actions button,
+    .app-confirm-actions button
+  ) {
+  color: #fff !important;
+}
+
+.phone-screen.e24-dark
+  .screen-body
+  :is(.tx-icon, .stat-card, .summary-box, .section-banner) {
+  color: #fff !important;
+}
+
+.phone-screen.e24-dark
+  .screen-body
+  :is(
+    .e24-settings-content,
+    .e24-settings-card > summary,
+    .e24-settings-content,
+    .sms-admin-request
+  ) {
+  border-color: #46554a !important;
+}
+
+.phone-screen.e24-dark .screen-body :is(.customer-modal input) {
+  color: #f1f5f2 !important;
+  border-bottom-color: #718078 !important;
+}
+
+.phone-screen.e24-dark
+  .screen-body
+  :is(.customer-modal-actions button, .report-arrow, .nav-item.active) {
+  color: #83d6a1 !important;
+}
+
+.phone-screen.e24-dark
+  .screen-body
+  :is(.e24-notification-empty, .e24-ai-history-empty) {
+  color: #b8c5bb !important;
+}
+
+.phone-screen.e24-dark .screen-body :is(.e24-admin-summary-grid span) {
+  background: #303d34 !important;
+  color: #bdc9c0 !important;
+}
+
+.phone-screen.e24-dark
+  .screen-body
+  :is(.e24-admin-summary-grid strong, .e24-admin-summary-name) {
+  color: #edf3ee !important;
+}
+
+.phone-screen.e24-dark .screen-body :is(.sms-test-badge) {
+  background: #4b4025 !important;
+  color: #ffe5a3 !important;
+  border-color: #786333 !important;
+}
+
+.phone-screen.e24-dark .screen-body :is(.sms-admin-request) {
+  background: #302f27 !important;
+  color: #f0e7cb !important;
+}
+
+.phone-screen.e24-dark .screen-body :is(.e24-ai-history-toolbar button) {
+  border-color: #526257 !important;
+}
+
+.phone-screen.e24-dark .screen-body :is(.e24-settings-icon) {
+  background: #294333 !important;
+  color: #8fe0aa !important;
+}
+
+/* E24 DARK MODE REPORT TEXT CONTRAST FIX - 2026-11-24 */
+.phone-screen.e24-dark .screen-body .month-picker,
+.phone-screen.e24-dark .screen-body .month-picker #report-period-label,
+.phone-screen.e24-dark .screen-body .month-picker #report-period-label i,
+.phone-screen.e24-dark .screen-body .chart-container,
+.phone-screen.e24-dark .screen-body .chart-legend,
+.phone-screen.e24-dark .screen-body .chart-legend *,
+.phone-screen.e24-dark .screen-body .report-total-count {
+  color: #26352b !important;
+  opacity: 1 !important;
+}
+
+.phone-screen.e24-dark .screen-body .month-picker {
+  background: #fff !important;
+}
+
+.phone-screen.e24-dark .screen-body .chart-container {
+  background: #fff !important;
+}
+
+.phone-screen.e24-dark .bottom-nav {
+  background: #17221c;
+  border-top-color: #34463b;
+}
+
+.phone-screen.e24-dark .bottom-nav .nav-item {
+  color: #c3d0c7;
+}
+
+.phone-screen.e24-dark .bottom-nav .nav-item.active {
+  color: #82d9a2;
+  background: #243b2d;
+}
+
+.phone-screen.e24-dark .side-menu-panel {
+  background: #17221c;
+  color: #e8f0ea;
+}
+
+.phone-screen.e24-dark .side-menu-head {
+  color: #e8f0ea;
+  border-bottom-color: #34463b;
+}
+
+.phone-screen.e24-dark .side-menu-close {
+  background: #26392e;
+  color: #dceee2;
+}
+
+.phone-screen.e24-dark .side-menu-link {
+  background: transparent;
+  color: #e8f0ea;
+}
+
+.phone-screen.e24-dark .side-menu-link:active,
+.phone-screen.e24-dark .side-menu-link:hover {
+  background: #26392e;
+}
+
+.phone-screen.e24-dark .side-menu-section-label {
+  color: #9eafa4;
+}
+
+/* Keep the web safe-area/footer extension in sync with dark mode. */
+.phone-screen.e24-dark .bottom-nav {
+  background: #17221c !important;
+  border-top-color: #34463b !important;
+}
+
+.phone-screen.e24-dark .screen-body .customer-receivable-card {
+  background: linear-gradient(120deg, #193b2a, #203b2d) !important;
+  border-color: #356b4b !important;
+  color: #e1f5e8 !important;
+}
+
+.phone-screen.e24-dark .screen-body .customer-receivable-heading,
+.phone-screen.e24-dark .screen-body .customer-receivable-amount {
+  color: #8ee0ad !important;
+}
+
+.phone-screen.e24-dark .screen-body .customer-receivable-note {
+  color: #b1d4bd !important;
+}
+
+.phone-screen.e24-dark .screen-body .customer-receivable-icon,
+.phone-screen.e24-dark .screen-body .customer-receivable-tag {
+  background: #28563a !important;
+  color: #a9e8bd !important;
+}
+.phone-screen.e24-dark .e24-ref-customer small {
+  color: #d0d8d2 !important;
+}
+
+/* ===== HOME PAGE - page-1 ===== */
+
+/* Home Page: current due amount and note use the same green as recent transaction "জমা" text */
+.phone-screen.e24-dark .screen-body #page-1 .current-due-amount,
+.phone-screen.e24-dark .screen-body #page-1 .current-due-note {
+  color: #82d9a2 !important;
+  -webkit-text-fill-color: #82d9a2 !important;
+}
+
+/* Dark mode: supplier management sections on Home and Report pages only. */
+.phone-screen.e24-dark #page-1 .supplier-home-panel {
+  background: #172b3b !important;
+  border-color: #35536b !important;
+  border-left-color: #4b91c8 !important;
+  color: #dcebf7 !important;
+}
+
+.phone-screen.e24-dark #page-1 .supplier-home-icon {
+  background: #203c52 !important;
+  color: #9bcaf0 !important;
+}
+
+.phone-screen.e24-dark #page-1 .supplier-home-title,
+.phone-screen.e24-dark #page-1 .supplier-home-balance,
+.phone-screen.e24-dark #page-1 .supplier-home-metrics strong {
+  color: #dcebf7 !important;
+}
+
+.phone-screen.e24-dark #page-1 .supplier-home-link {
+  color: #9bcaf0 !important;
+}
+
+.phone-screen.e24-dark #page-1 .supplier-home-balance-label,
+.phone-screen.e24-dark #page-1 .supplier-home-metrics span {
+  color: #a9c1d5 !important;
+}
+
+.phone-screen.e24-dark #page-1 .supplier-home-metrics {
+  border-top-color: #35536b !important;
+}
+
+/* ===== CUSTOMER PAGE - page-2 ===== */
+
+/* E24 DARK MODE: MATCH MESSAGE PAGE TEXT TONE ON KHATA PAGES 2 AND 3 - 2026-11-24 */
+.phone-screen.e24-dark .screen-body #page-2 .customer-item .customer-name,
+.phone-screen.e24-dark .screen-body #page-2 .customer-item .customer-name small,
+.phone-screen.e24-dark .screen-body #page-3 .profile-header .profile-name,
+.phone-screen.e24-dark .screen-body #page-3 .profile-header .profile-phone,
+.phone-screen.e24-dark .screen-body #page-3 .profile-header .profile-phone i {
+  color: #e8f0ea !important;
+  -webkit-text-fill-color: #e8f0ea !important;
+  opacity: 1 !important;
+}
+
+/* Page 2 customer avatar icon keeps its original accent-blue color in Dark Mode */
+.phone-screen.e24-dark .screen-body #page-2 .customer-item .user-avatar {
+  color: var(--accent-blue) !important;
+  -webkit-text-fill-color: var(--accent-blue) !important;
+}
+
+.phone-screen.e24-dark .screen-body #page-2 .customer-directory-search,
+.phone-screen.e24-dark
+  .screen-body
+  #page-2
+  .directory-customer-list
+  .customer-item {
+  background: #202d3a !important;
+  border-color: #35475a !important;
+}
+.phone-screen.e24-dark .screen-body #page-2 .customer-directory-summary {
+  background: #1d382d !important;
+  border-color: #315d45 !important;
+}
+.phone-screen.e24-dark .screen-body #page-2 .customer-directory-heading strong,
+.phone-screen.e24-dark .screen-body #page-2 .customer-directory-list-head,
+.phone-screen.e24-dark
+  .screen-body
+  #page-2
+  .directory-customer-list
+  .customer-name {
+  color: #edf4f0 !important;
+}
+.phone-screen.e24-dark .screen-body #page-2 .customer-directory-heading small,
+.phone-screen.e24-dark .screen-body #page-2 .customer-directory-metrics span,
+.phone-screen.e24-dark
+  .screen-body
+  #page-2
+  .directory-customer-list
+  .customer-name
+  small {
+  color: #b2c7bb !important;
+}
+.phone-screen.e24-dark
+  .screen-body
+  #page-2
+  .customer-directory-tabs
+  button:not(.active) {
+  background: #202d3a !important;
+  border-color: #35475a !important;
+  color: #c2d0dc !important;
+}
+.phone-screen.e24-dark .screen-body #page-2 .customer-directory-search input {
+  color: #edf4f8 !important;
+}
+
+/* ===== CUSTOMER LEDGER - page-3 ===== */
+
+.phone-screen.e24-dark .screen-body #page-3 .profile-header .profile-phone,
+.phone-screen.e24-dark .screen-body #page-3 .profile-header .profile-phone i {
+  color: #263238 !important;
+}
+
+.phone-screen.e24-dark #page-3 .ledger-customer-nav {
+  background: #202d3a !important;
+  border-color: #35475a !important;
+}
+
+.phone-screen.e24-dark #page-3 .ledger-current-customer {
+  color: #e4edf8 !important;
+}
+
+.phone-screen.e24-dark #page-3 .ledger-current-customer small {
+  color: #aebdce !important;
+}
+
+.phone-screen.e24-dark #page-3 .profile-header {
+  background: #202d3a !important;
+  border-color: #35475a !important;
+}
+
+.phone-screen.e24-dark #page-3 .profile-avatar-large {
+  border-color: #354b68 !important;
+}
+
+.phone-screen.e24-dark #page-3 .profile-name {
+  color: #f0f4f8 !important;
+}
+
+.phone-screen.e24-dark #page-3 .profile-phone {
+  color: #bdc9d6 !important;
+}
+
+/* ===== REPORT PAGE - page-7 ===== */
+
+.phone-screen.e24-dark #page-7 .supplier-report-panel {
+  background: #172b3b !important;
+  border-color: #35536b !important;
+  color: #dcebf7 !important;
+}
+
+.phone-screen.e24-dark #page-7 .supplier-report-heading,
+.phone-screen.e24-dark #page-7 .supplier-report-metric strong,
+.phone-screen.e24-dark #page-7 .supplier-report-outstanding strong {
+  color: #dcebf7 !important;
+}
+
+.phone-screen.e24-dark #page-7 .supplier-report-heading small,
+.phone-screen.e24-dark #page-7 .supplier-report-metric span {
+  color: #a9c1d5 !important;
+}
+
+.phone-screen.e24-dark #page-7 .supplier-report-metric {
+  background: #203c52 !important;
+}
+
+.phone-screen.e24-dark #page-7 .supplier-report-outstanding {
+  background: #24445d !important;
+}
+
+/* ===== SUPPLIER / PURCHASE PAGE - page-9 ===== */
+
+/* Dark theme for supplier management, supplier detail and new purchase pages. */
+.phone-screen.e24-dark #page-9 .supplier-page-shell,
+.phone-screen.e24-dark #page-9 .supplier-page-shell .supplier-form-card,
+.phone-screen.e24-dark #page-10 .purchase-page-shell {
+  background: #172b3b !important;
+  border-color: #35536b !important;
+  color: #dcebf7 !important;
+}
+
+.phone-screen.e24-dark #page-9 .supplier-summary-card,
+.phone-screen.e24-dark #page-9 .supplier-detail-due,
+.phone-screen.e24-dark #page-9 .supplier-detail-stat,
+.phone-screen.e24-dark #page-9 .supplier-report-panel,
+.phone-screen.e24-dark #page-9 .supplier-home-panel,
+.phone-screen.e24-dark #page-10 .purchase-supplier-label,
+.phone-screen.e24-dark #page-10 .purchase-total-box {
+  background: #203c52 !important;
+  border-color: #35536b !important;
+  color: #dcebf7 !important;
+}
+
+.phone-screen.e24-dark #page-9 .supplier-page-item,
+.phone-screen.e24-dark #page-9 .supplier-empty,
+.phone-screen.e24-dark #page-9 .supplier-history li {
+  background: #1b3345 !important;
+  border-color: #35536b !important;
+  color: #dcebf7 !important;
+}
+
+.phone-screen.e24-dark #page-9 .supplier-page-item.supplier-selected {
+  background: #24445d !important;
+  border-color: #5b9bc9 !important;
+}
+
+.phone-screen.e24-dark #page-9 .supplier-row-icon,
+.phone-screen.e24-dark #page-9 .supplier-detail-avatar,
+.phone-screen.e24-dark #page-9 .supplier-history-icon,
+.phone-screen.e24-dark #page-9 .supplier-report-metric,
+.phone-screen.e24-dark #page-9 .supplier-home-icon {
+  background: #294b64 !important;
+  color: #a9d7f7 !important;
+}
+
+.phone-screen.e24-dark
+  #page-9
+  .supplier-page-shell
+  :is(
+    .supplier-summary-label,
+    .supplier-summary-stats span,
+    .supplier-list-heading span,
+    .supplier-row-info small,
+    .supplier-row-balance small,
+    .supplier-detail-identity small,
+    .supplier-detail-due small,
+    .supplier-detail-stat span,
+    .supplier-detail-history-heading span,
+    .supplier-history-info small,
+    .supplier-home-balance-label,
+    .supplier-home-metrics span,
+    .supplier-report-heading small,
+    .supplier-report-metric span
+  ) {
+  color: #a9c1d5 !important;
+}
+
+.phone-screen.e24-dark
+  #page-9
+  .supplier-page-shell
+  :is(
+    .supplier-summary-total,
+    .supplier-summary-stats strong,
+    .supplier-list-heading,
+    .supplier-row-info strong,
+    .supplier-row-balance strong,
+    .supplier-detail-identity strong,
+    .supplier-detail-due strong,
+    .supplier-detail-stat strong,
+    .supplier-detail-history-heading strong,
+    .supplier-history-info strong,
+    .supplier-home-title,
+    .supplier-home-balance,
+    .supplier-home-metrics strong,
+    .supplier-report-heading,
+    .supplier-report-metric strong,
+    .supplier-report-outstanding strong
+  ) {
+  color: #e1eff9 !important;
+}
+
+.phone-screen.e24-dark #page-9 .supplier-search-wrap .form-input,
+.phone-screen.e24-dark #page-9 .supplier-page-shell .form-input,
+.phone-screen.e24-dark #page-10 .purchase-page-shell .form-input {
+  background: #142638 !important;
+  border-color: #426783 !important;
+  color: #e3eff8 !important;
+}
+
+.phone-screen.e24-dark #page-9 .supplier-search-wrap .form-input::placeholder,
+.phone-screen.e24-dark #page-9 .supplier-page-shell .form-input::placeholder,
+.phone-screen.e24-dark #page-10 .purchase-page-shell .form-input::placeholder {
+  color: #a9bdcd !important;
+  opacity: 1;
+}
+
+.phone-screen.e24-dark #page-9 .supplier-detail-header,
+.phone-screen.e24-dark #page-9 .supplier-page-top,
+.phone-screen.e24-dark #page-10 .purchase-page-top {
+  background: #214f73 !important;
+  color: #f0f7fc !important;
+}
+
+.phone-screen.e24-dark #page-9 .supplier-detail-header small,
+.phone-screen.e24-dark #page-9 .supplier-page-top small,
+.phone-screen.e24-dark #page-10 .purchase-page-top small {
+  color: #c8e2f5 !important;
+}
+
+.phone-screen.e24-dark #page-9 .supplier-page-shell .supplier-add-button,
+.phone-screen.e24-dark #page-10 .purchase-actions .btn-green {
+  background: #28658f !important;
+  border-color: #28658f !important;
+  color: #fff !important;
+}
+
+.phone-screen.e24-dark #page-9 .supplier-detail-purchase {
+  background: #28658f !important;
+}
+
+.phone-screen.e24-dark #page-9 .supplier-detail-payment {
+  background: #19764b !important;
+}
+
+/* ===== TRANSACTION PAGE - page-4 ===== */
+/* Page-specific dark rules are currently covered by common dark mode rules. */
+
+/* ===== PAYMENT PAGE - page-5 ===== */
+/* Page-specific dark rules are currently covered by common dark mode rules. */
+
+/* ===== MESSAGE PAGE - page-6 ===== */
+/* Page-specific dark rules are currently covered by common dark mode rules. */
+
+/* ===== OTHER / SHARED PAGE DARK MODE ===== */
+
+@media (prefers-color-scheme: dark) {
+  .customer-receivable-card {
+    background: linear-gradient(120deg, #193b2a, #203b2d) !important;
+    border-color: #356b4b !important;
+    color: #e1f5e8 !important;
+  }
+  .customer-receivable-heading,
+  .customer-receivable-amount {
+    color: #8ee0ad !important;
+  }
+  .customer-receivable-note {
+    color: #b1d4bd !important;
+  }
+  .customer-receivable-icon,
+  .customer-receivable-tag {
+    background: #28563a !important;
+    color: #a9e8bd !important;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  #e24-customer-header-menu {
+    background: #1b1d1c;
+    border-color: #424744;
+  }
+  #e24-customer-header-menu button {
+    color: #f1f5f2;
+  }
+  #e24-customer-header-menu button:active {
+    background: #303532;
+  }
+  #e24-customer-header-menu button.e24-menu-delete {
+    color: #ff7777;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  .e24-ref-tx-header,
+  .e24-ref-action,
+  .e24-ref-amount {
+    background: #1b1d1c;
+    border-color: #424744;
+    color: #f1f5f2;
+  }
+  .e24-ref-back,
+  .e24-ref-menu,
+  .e24-ref-customer strong,
+  .e24-ref-amount label,
+  .e24-ref-qr {
+    color: #f1f5f2;
+  }
+  .e24-ref-customer small,
+  .e24-ref-balance small,
+  .e24-ref-remaining {
+    color: #b5beb8;
+  }
+  .e24-ref-amount input {
+    color: #fff !important;
+  }
+  .e24-ref-qr {
+    border-color: #424744;
+  }
+}
+.e24-dark .e24-demo-payment {
+  background: #172b20;
+  border-color: #39734d;
+}
+.e24-dark .e24-demo-payment > strong {
+  color: #8bd6a4;
+}
+.e24-dark .e24-demo-payment p {
+  color: #b5c7ba;
+}
+.e24-dark .e24-demo-payment-result {
+  background: #202923;
+  border-color: #425448;
+  color: #d8eadc;
+}
+.e24-dark .e24-customer-payment-qr {
+  background: #1b1d1c;
+  border-color: #424744;
+  color: #f1f5f2;
+}
+.e24-dark .e24-customer-payment-qr-card {
+  background: #242725;
+  border-color: #424744;
+}
+.e24-dark .e24-customer-payment-qr h3 {
+  color: #8bd6a4;
+}
+
+.e24-dark .e24-tx-edit-form {
+  background: #26362d;
+  border-color: #526258;
+}
+
+.e24-dark .e24-tx-edit-form input,
+.e24-dark .e24-tx-edit-form textarea {
+  background: #1c2921;
+  color: #f1f5f2;
+  border-color: #526258;
+}
+
+.e24-dark .e24-tx-edit-customer {
+  color: #f1f5f2;
+}
+
+.e24-dark .e24-tx-edit-camera {
+  background: #26392e;
+  color: #f1f5f2;
+  border-color: #718579;
+}
+
+@media (prefers-color-scheme: dark) {
+  .e24-tx-detail {
+    background: #2b3830;
+    border-color: #526258;
+  }
+  .e24-tx-detail-grid {
+    background: #2b3830;
+    border-color: #526258;
+  }
+  .e24-tx-detail-column {
+    border-color: #526258;
+  }
+  .e24-tx-detail-head {
+    background: #254332;
+    color: #d9f5e2;
+  }
+  .e24-tx-detail-date,
+  .e24-tx-detail-text,
+  .e24-tx-detail-amount,
+  .e24-tx-edit-form label {
+    color: #e6eee8;
+  }
+  .e24-tx-detail-time {
+    color: #b8c7bd;
+  }
+  .e24-tx-detail-picture {
+    border-color: #526258;
+  }
+  .e24-tx-edit-form input,
+  .e24-tx-edit-form textarea {
+    background: #1c2921;
+    border-color: #526258;
+    color: #f1f5f2;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  #supplier-form-view,
+  #supplier-form-view .supplier-form-content,
+  #supplier-form-view .supplier-form-actions {
+    background: #fff;
+    color: #1e293b;
+  }
+  #supplier-form-view .supplier-form-header {
+    background: #fff;
+    color: #1a1a1a;
+    border-bottom-color: #f0f0f0;
+  }
+  #supplier-form-view .supplier-form-header button,
+  #supplier-form-view .supplier-form-header-title strong {
+    color: #1a1a1a;
+  }
+  #supplier-form-view .supplier-form-content .supplier-entry-input {
+    background: #fff;
+    border-color: #cbd5e1;
+    color: #1e293b;
+  }
+  #supplier-form-view .supplier-phonebook-button {
+    background: #f1f3f5;
+    color: #1a1a1a;
+  }
+  #supplier-form-view .supplier-form-entry-option {
+    background: #fff;
+    border-color: #e2e8f0;
+    color: #475569;
+  }
+  #supplier-form-view .supplier-form-entry-option.active {
+    background: #fff;
+    border-color: #8b1528;
+    color: #8b1528;
+  }
+  #supplier-form-view .supplier-form-actions button {
+    background: #8b1528;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  #supplier-form-view,
+  #supplier-form-view .supplier-form-content,
+  #supplier-form-view .supplier-form-actions {
+    background: #172b3b;
+    color: #dcebf7;
+  }
+  #supplier-form-view .supplier-form-header {
+    background: #245d91;
+    color: #fff;
+  }
+  #supplier-form-view .supplier-form-header button,
+  #supplier-form-view .supplier-form-header-title strong {
+    color: #fff;
+  }
+  #supplier-form-view .supplier-form-content .supplier-entry-input {
+    background: #1b3345;
+    border-color: #35536b;
+    color: #dcebf7;
+  }
+  #supplier-form-view
+    .supplier-form-content
+    .supplier-entry-input::placeholder {
+    color: #9bb6ca;
+  }
+  #supplier-form-view .supplier-phonebook-button {
+    background: #203c52;
+    border-color: #35536b;
+    color: #dcebf7;
+  }
+  #supplier-form-view .supplier-form-entry-option {
+    background: #1b3345;
+    border-color: #35536b;
+    color: #dcebf7;
+  }
+  #supplier-form-view .supplier-form-entry-option.active {
+    background: #203c52;
+    border-color: #6b9dc2;
+    color: #dcebf7;
+  }
+  #supplier-form-view .supplier-form-entry-top .supplier-form-avatar {
+    background: #203c52;
+    color: #dcebf7;
+  }
+  #supplier-form-view .supplier-form-entry-top .supplier-form-camera {
+    background: #1b3345;
+    border-color: #35536b;
+    color: #dcebf7;
+  }
+  #supplier-form-view .supplier-form-actions button {
+    background: #245d91;
+    color: #fff;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  #supplier-form-view .supplier-form-header {
+    background: #245d91;
+    color: #fff;
+  }
+  #supplier-form-view .supplier-form-header button,
+  #supplier-form-view .supplier-form-header-title strong,
+  #supplier-form-view .supplier-form-header-icon {
+    color: #fff;
+  }
+  #supplier-form-view .supplier-form-header-title small {
+    color: rgba(255, 255, 255, 0.84);
+  }
+}

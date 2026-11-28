@@ -1,0 +1,878 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>E24 Hisab - Full Interactive App Simulator</title>
+    <!-- Google Font: Hind Siliguri -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- FontAwesome Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/home.css" />
+    <link rel="stylesheet" href="css/customers.css" />
+    <link rel="stylesheet" href="css/ledger.css" />
+    <link rel="stylesheet" href="css/transaction.css" />
+    <link rel="stylesheet" href="css/payment.css" />
+    <link rel="stylesheet" href="css/messages.css" />
+    <link rel="stylesheet" href="css/reports.css" />
+    <link rel="stylesheet" href="css/settings.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/dark-mode.css" />
+  </head>
+  <body>
+    <div class="card-wrapper">
+      <div class="phone-screen">
+        <!-- Status Bar -->
+        <div class="status-bar">
+          <span>9:41</span>
+          <div class="status-icons">
+            <i class="fa-solid fa-signal"></i>
+            <i class="fa-solid fa-wifi"></i>
+            <i class="fa-solid fa-battery-full"></i>
+          </div>
+        </div>
+
+        <!-- App Bar -->
+        <div class="app-bar" id="dynamic-app-bar">
+          <span class="app-title e24-header-brand"
+            ><i class="fa-solid fa-store" aria-hidden="true"></i
+            ><span id="bar-title">E24 Hisab</span></span
+          >
+          <button
+            type="button"
+            class="e24-notification-trigger"
+            id="e24-notification-bell"
+            aria-label="ইনবক্স"
+          >
+            <svg
+              viewBox="0 0 32 32"
+              width="32"
+              height="32"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <path
+                d="M4 10.5 16 5l12 5.5v15H4v-15Z"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linejoin="round"
+              />
+              <path
+                d="m4.5 11 11.5 8 11.5-8"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M4.5 25.5 12 17M27.5 25.5 20 17"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+              /></svg
+            ><span class="e24-notification-label">ইনবক্স</span
+            ><span
+              class="e24-notification-count"
+              id="e24-notification-count"
+              hidden
+              >0</span
+            >
+          </button>
+          <button
+            type="button"
+            class="e24-ai-trigger"
+            id="e24-ai-trigger"
+            aria-label="সাপোর্ট"
+            title="সাপোর্ট"
+          >
+            <svg
+              viewBox="0 0 36 32"
+              width="36"
+              height="32"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <path
+                d="M3 5.5C3 3.6 4.6 2 6.5 2h18C26.4 2 28 3.6 28 5.5v12c0 1.9-1.6 3.5-3.5 3.5H13l-7.5 7v-7.2C4 20.2 3 19 3 17.5v-12Z"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M11 9h20c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2h-2v4l-5-4h-5"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              /></svg
+            ><span class="e24-ai-label">সাপোর্ট</span>
+          </button>
+          <button
+            type="button"
+            class="e24-header-menu interactive-icon"
+            aria-label="মেনু খুলুন"
+            title="মেনু"
+          >
+            <i class="fa-solid fa-bars" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <div
+          class="e24-notification-panel"
+          id="e24-notification-panel"
+          aria-hidden="true"
+        >
+          <div class="e24-notification-head">
+            <span id="e24-notification-heading">নোটিফিকেশন</span>
+            <div class="e24-notification-actions">
+              <button
+                type="button"
+                class="e24-notification-archive"
+                id="e24-notification-archive"
+              >
+                আর্কাইভ (0)</button
+              ><button
+                type="button"
+                class="e24-notification-read-all"
+                id="e24-notification-read-all"
+              >
+                সবগুলো Read করুন
+              </button>
+            </div>
+          </div>
+          <div class="e24-notification-list" id="e24-notification-list">
+            <div class="e24-notification-empty">
+              এখনো কোনো Notification নেই।
+            </div>
+          </div>
+        </div>
+
+        <!-- Toast Message -->
+
+        <div class="e24-ai-backdrop" id="e24-ai-backdrop" aria-hidden="true">
+          <section
+            class="e24-ai-window"
+            role="dialog"
+            aria-modal="true"
+            aria-label="E24 AI Support"
+          >
+            <header class="e24-ai-head">
+              <button
+                type="button"
+                class="e24-ai-close"
+                id="e24-ai-close"
+                aria-label="ফিরে যান"
+              >
+                <i class="fa-solid fa-arrow-left"></i>
+              </button>
+              <div class="e24-ai-head-copy"><strong>সাপোর্ট</strong></div>
+              <div class="e24-ai-head-actions">
+                <a
+                  class="e24-ai-helpline"
+                  href="tel:+8801737537688"
+                  aria-label="+8801737-537688 নম্বরে কল করুন"
+                  ><i class="fa-solid fa-headset" aria-hidden="true"></i
+                  ><span>হেল্পলাইন</span></a
+                >
+                <button
+                  type="button"
+                  class="e24-ai-history"
+                  id="e24-ai-history"
+                  aria-label="চ্যাট হিস্ট্রি"
+                >
+                  <i
+                    class="fa-solid fa-clock-rotate-left"
+                    aria-hidden="true"
+                  ></i
+                  ><span>হিস্ট্রি</span>
+                </button>
+              </div>
+            </header>
+            <div
+              class="e24-ai-messages"
+              id="e24-ai-messages"
+              aria-live="polite"
+            >
+              <div class="e24-ai-msg assistant">
+                স্বাগতম! আমি E24 Hisab-এর AI সহকারী। অ্যাপের ফিচার বা
+                ব্যবহারবিধি নিয়ে বাংলায় প্রশ্ন করুন।
+              </div>
+            </div>
+            <div class="e24-ai-history-view" id="e24-ai-history-view" hidden>
+              <div class="e24-ai-history-toolbar">
+                <strong>চ্যাট হিস্ট্রি</strong
+                ><button type="button" id="e24-ai-history-back">
+                  <i class="fa-solid fa-arrow-left"></i> চ্যাটে ফিরুন
+                </button>
+              </div>
+              <div class="e24-ai-history-items" id="e24-ai-history-items"></div>
+            </div>
+            <div class="e24-ai-suggestions" id="e24-ai-suggestions">
+              <button type="button" class="e24-ai-suggestion">
+                নতুন গ্রাহক কীভাবে যোগ করব?
+              </button>
+              <button type="button" class="e24-ai-suggestion">
+                বকেয়া হিসাব কীভাবে দেখব?
+              </button>
+              <button type="button" class="e24-ai-suggestion">
+                Recharge কীভাবে করব?
+              </button>
+            </div>
+            <div class="e24-ai-compose">
+              <textarea
+                class="e24-ai-input"
+                id="e24-ai-input"
+                rows="1"
+                maxlength="1000"
+                placeholder="আপনার প্রশ্ন লিখুন..."
+                aria-label="আপনার প্রশ্ন"
+              ></textarea>
+              <button
+                type="button"
+                class="e24-ai-send"
+                id="e24-ai-send"
+                aria-label="পাঠান"
+              >
+                <i class="fa-solid fa-paper-plane"></i>
+              </button>
+            </div>
+            <div class="e24-ai-note">
+              গ্রাহকের ব্যক্তিগত তথ্য, পাসওয়ার্ড বা OTP লিখবেন না। AI উত্তর ভুল
+              হতে পারে।
+            </div>
+          </section>
+        </div>
+
+        <div class="toast-msg" id="toast">নোটিফিকেশন!</div>
+
+        <div
+          class="side-menu-backdrop"
+          id="side-menu-backdrop"
+          aria-hidden="true"
+        >
+          <aside
+            class="side-menu-panel"
+            role="dialog"
+            aria-modal="true"
+            aria-label="আরও মেনু"
+          >
+            <div class="side-menu-head">
+              <span><i class="fa-solid fa-store"></i> আরও মেনু</span
+              ><button
+                type="button"
+                class="side-menu-close"
+                onclick="closeSideMenu()"
+                aria-label="মেনু বন্ধ"
+              >
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+            <div class="side-menu-section-label">হিসাব ব্যবস্থাপনা</div>
+            <button class="side-menu-link" onclick="openMenuPage(9)">
+              <i class="fa-solid fa-truck"></i> সাপ্লায়ার ব্যবস্থাপনা
+            </button>
+            <button class="side-menu-link" onclick="openMenuPage(10)">
+              <i class="fa-solid fa-cart-shopping"></i> নতুন ক্রয়
+            </button>
+            <button class="side-menu-link" onclick="openMenuPage('3')">
+              <i class="fa-solid fa-book"></i> গ্রাহকের হিসাব
+            </button>
+            <button class="side-menu-link" onclick="openMenuPage('5')">
+              <i class="fa-solid fa-wallet"></i> পেমেন্ট
+            </button>
+            <div class="side-menu-section-label">যোগাযোগ ও বিশ্লেষণ</div>
+            <button class="side-menu-link" onclick="openMenuPage('6')">
+              <i class="fa-solid fa-comments"></i> মেসেজ
+            </button>
+            <button class="side-menu-link" onclick="openMenuPage('7')">
+              <i class="fa-solid fa-chart-pie"></i> হিসাব রিপোর্ট
+            </button>
+            <div class="side-menu-section-label">অ্যাপ</div>
+            <button class="side-menu-link" onclick="openMenuPage('8')">
+              <i class="fa-solid fa-gear"></i> সেটিংস
+            </button>
+          </aside>
+        </div>
+
+        <!-- Screen Body -->
+        <div class="screen-body">
+          <!-- E24_PAGE:1 -->
+
+          <!-- 2. CUSTOMER LIST PAGE -->
+          <!-- পুরোনো গ্রাহক তালিকা অক্ষত রাখা হলো; নতুন Page-2-এ রেফারেন্স ডিজাইন -->
+          <!-- E24_PAGE:11 -->
+          <!-- 12. SELECTED CUSTOMER REPORT PAGE; existing all-business report on Page-7 remains unchanged -->
+          <!-- E24_PAGE:12 -->
+          <!-- E24_PAGE:13 -->
+          <!-- Page-2: রেফারেন্স-স্টাইল গ্রাহক তালিকা -->
+          <!-- E24_PAGE:2 -->
+          <!-- পুরোনো গ্রাহকের খাতা Page-3 আপাতত comment করে hide রাখা হলো।
+        <div class="app-page" id="page-3">
+          <div class="profile-header">
+            <div class="profile-avatar-large"><i class="fa-solid fa-user"></i></div>
+            <div class="profile-name">রহিম মিঞা</div>
+            <div class="profile-phone"><i class="fa-solid fa-phone"></i> 01712-345678</div>
+          </div>
+          <div class="two-col-summary">
+            <div class="summary-box box-green"><span>মোট জমা</span><strong>৳ 5,000</strong></div>
+            <div class="summary-box box-red"><span>মোট বাকি</span><strong>৳ 2,500</strong></div>
+          </div>
+          <div class="section-banner border-banner" style="margin:4px 0; font-size:11px;"><i class="fa-solid fa-list-check"></i> লেনদেনের ইতিহাস</div>
+          <ul class="transaction-history">
+            <li class="history-item"><span class="tx-icon icon-up"><i class="fa-solid fa-arrow-up"></i></span><div class="tx-info"><span class="tx-name">জমা</span><span class="green-text" style="font-weight:700;">৳ 1,000</span></div><span class="tx-date">13-11-2026</span></li>
+            <li class="history-item"><span class="tx-icon icon-down"><i class="fa-solid fa-arrow-down"></i></span><div class="tx-info"><span class="tx-name">বাকি</span><span class="red-text" style="font-weight:700;">৳ 500</span></div><span class="tx-date">12-11-2026</span></li>
+          </ul>
+          <div class="action-btn-group">
+            <button class="btn btn-blue" onclick="switchPage('4')"><i class="fa-solid fa-plus"></i> নতুন লেনদেন</button>
+            <button class="btn btn-purple" onclick="switchPage('6')"><i class="fa-solid fa-envelope"></i> মেসেজ পাঠান</button>
+          </div>
+        </div>
+
+        -->
+          <!-- 3. রেফারেন্স ডিজাইনের নতুন Page-3 -->
+          <!-- E24_PAGE:3 -->
+
+          <!-- 4. NEW TRANSACTION PAGE (নতুন লেনদেন) -->
+          <!-- E24_PAGE:4 -->
+
+          <!-- 5. PAYMENT PAGE (পেমেন্ট পেজ) -->
+          <!-- E24_PAGE:5 -->
+
+          <!-- 6. MESSAGE CENTER: TEST MODE SMS WALLET -->
+          <!-- E24_PAGE:6 -->
+
+          <!-- 7. REPORT PAGE -->
+          <!-- E24_PAGE:7 -->
+
+          <!-- 8. SETTINGS PAGE -->
+          <!-- E24_PAGE:8 -->
+
+          <!-- E24_PAGE:9 --><!-- E24_PAGE:10 -->
+        </div>
+        <button
+          type="button"
+          class="home-transaction-fab"
+          id="home-transaction-fab"
+          onclick="switchPage('4')"
+        >
+          <i class="fa-solid fa-plus"></i><span>নতুন লেনদেন</span>
+        </button>
+
+        <!-- Compact Bottom Navigation: Home, Customers, Transactions, More -->
+        <nav class="bottom-nav" aria-label="প্রধান নেভিগেশন">
+          <div
+            class="nav-item active"
+            id="nav-1"
+            role="button"
+            tabindex="0"
+            aria-label="হোম"
+            onclick="switchPage('1')"
+          >
+            <i class="fa-solid fa-house"></i><span>হোম</span>
+          </div>
+          <div
+            class="nav-item"
+            id="nav-2"
+            role="button"
+            tabindex="0"
+            aria-label="গ্রাহক"
+            onclick="switchPage('2')"
+          >
+            <i class="fa-solid fa-users"></i><span>গ্রাহক</span>
+          </div>
+          <div
+            class="nav-item"
+            id="nav-4"
+            role="button"
+            tabindex="0"
+            aria-label="লেনদেন"
+            onclick="switchPage('4')"
+          >
+            <i class="fa-solid fa-arrow-right-arrow-left"></i
+            ><span>লেনদেন</span>
+          </div>
+          <div
+            class="nav-item"
+            id="nav-more"
+            role="button"
+            tabindex="0"
+            aria-label="আরও মেনু"
+            aria-haspopup="dialog"
+            onclick="openSideMenu()"
+          >
+            <i class="fa-solid fa-grip"></i><span>আরও</span>
+          </div>
+        </nav>
+
+        <!-- E24_PAGE:14 -->
+        <div
+          class="supplier-payment-backdrop"
+          id="supplier-payment-modal"
+          onclick="if(event.target===this)e24CloseSupplierPayment()"
+        >
+          <div
+            class="supplier-payment-card"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="supplier-payment-title"
+          >
+            <div class="supplier-payment-icon">
+              <i class="fa-solid fa-wallet"></i>
+            </div>
+            <h3 id="supplier-payment-title">সাপ্লায়ারকে টাকা পরিশোধ</h3>
+            <p>পরিশোধের টাকার পরিমাণ লিখুন</p>
+            <label for="supplier-payment-amount">পরিশোধের পরিমাণ (৳)</label
+            ><input
+              id="supplier-payment-amount"
+              type="number"
+              min="0.01"
+              step="0.01"
+              inputmode="decimal"
+              placeholder="টাকার পরিমাণ"
+            />
+            <div class="supplier-payment-actions">
+              <button
+                type="button"
+                class="supplier-payment-cancel"
+                onclick="e24CloseSupplierPayment()"
+              >
+                বাতিল</button
+              ><button
+                type="button"
+                class="supplier-payment-save"
+                onclick="e24SaveSupplierPayment()"
+              >
+                পরিশোধ সংরক্ষণ
+              </button>
+            </div>
+          </div>
+        </div>
+        <div
+          class="app-confirm-backdrop"
+          id="app-confirm-backdrop"
+          aria-hidden="true"
+        >
+          <div
+            class="app-confirm-box"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="app-confirm-title"
+          >
+            <div class="app-confirm-icon">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 id="app-confirm-title">নিশ্চিত করুন</h3>
+            <div class="app-confirm-message" id="app-confirm-message"></div>
+            <div class="app-confirm-actions">
+              <button
+                type="button"
+                class="app-confirm-cancel"
+                id="app-confirm-cancel"
+              >
+                বাতিল</button
+              ><button type="button" class="app-confirm-ok" id="app-confirm-ok">
+                স্থায়ীভাবে মুছুন
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="label-badge">E24 Hisab</div>
+    </div>
+
+    <!-- JavaScript Logic -->
+
+    <script>
+      // Android startup diagnostics: expose the reason if Firebase/WebView boot never completes.
+      (function () {
+        var firstBootError = "";
+        function report(message) {
+          var status = document.querySelector(".e24-launch-status");
+          if (status) status.textContent = message;
+          var error = document.getElementById("e24-auth-error");
+          if (error) error.textContent = message;
+        }
+        window.__e24ReportBootError = report;
+        window.addEventListener(
+          "error",
+          function (event) {
+            if (event.target && event.target.tagName === "SCRIPT") {
+              firstBootError =
+                "স্ক্রিপ্ট লোড হয়নি: " + (event.target.src || "অজানা");
+            } else {
+              firstBootError =
+                "JavaScript Error: " +
+                String(event.message || "অজানা") +
+                (event.lineno ? " (Line " + event.lineno + ")" : "");
+            }
+            setTimeout(function () {
+              report(firstBootError);
+            }, 0);
+          },
+          true,
+        );
+        window.addEventListener("unhandledrejection", function (event) {
+          firstBootError =
+            "Startup Promise Error: " +
+            String(
+              (event.reason && event.reason.message) || event.reason || "অজানা",
+            );
+          report(firstBootError);
+        });
+        setTimeout(function () {
+          if (window.__e24AuthStateReceived) return;
+          report(
+            firstBootError ||
+              (!window.firebase
+                ? "Firebase SDK লোড হয়নি। ইন্টারনেট ও Android System WebView পরীক্ষা করুন।"
+                : !window.__e24AuthUiStarted
+                  ? "অ্যাপের JavaScript startup সম্পন্ন হয়নি।"
+                  : "Firebase Auth থেকে response পাওয়া যায়নি।"),
+          );
+        }, 12000);
+      })();
+    </script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <script src="js/transaction.js"></script>
+    <script src="js/payment.js?v=20261129-live-preview-v2"></script>
+    <script src="js/notification.js"></script>
+    <script src="js/setting.js"></script>
+    <script src="js/app.js"></script>
+
+    <div class="e24-auth-screen" id="e24-auth-screen">
+      <div class="e24-auth-card launching">
+        <div class="e24-launch-splash" id="e24-launch-splash">
+          <svg
+            class="e24-launch-logo"
+            viewBox="0 0 240 240"
+            role="img"
+            aria-label="E24 Hisab লোগো"
+          >
+            <circle
+              cx="120"
+              cy="120"
+              r="111"
+              fill="#fff"
+              stroke="#16834b"
+              stroke-width="8"
+            />
+            <circle
+              cx="120"
+              cy="120"
+              r="99"
+              fill="#f4fbf6"
+              stroke="#d9ecdf"
+              stroke-width="2"
+            />
+            <path
+              d="M52 57h77a10 10 0 0 1 10 10v89H52z"
+              fill="#fff"
+              stroke="#16834b"
+              stroke-width="5"
+            />
+            <path
+              d="M65 78h49M65 94h39M65 110h47M65 126h31"
+              stroke="#16834b"
+              stroke-width="5"
+              stroke-linecap="round"
+            />
+            <path
+              d="m65 143 9 8 17-20"
+              fill="none"
+              stroke="#d93025"
+              stroke-width="6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <rect x="151" y="65" width="48" height="77" rx="8" fill="#173b69" />
+            <rect x="158" y="73" width="34" height="16" rx="3" fill="#eaf4ff" />
+            <g fill="#fff">
+              <circle cx="165" cy="101" r="4" />
+              <circle cx="184" cy="101" r="4" />
+              <circle cx="165" cy="117" r="4" />
+              <circle cx="184" cy="117" r="4" />
+            </g>
+            <path
+              d="M150 164h47M156 153l12-10 10 5 17-23"
+              fill="none"
+              stroke="#16834b"
+              stroke-width="5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <g fill="#e5ad36" stroke="#b77c13" stroke-width="2">
+              <ellipse cx="69" cy="176" rx="20" ry="8" />
+              <ellipse cx="69" cy="166" rx="20" ry="8" />
+              <ellipse cx="69" cy="156" rx="20" ry="8" />
+            </g>
+            <text
+              x="120"
+              y="202"
+              text-anchor="middle"
+              font-family="Arial,sans-serif"
+              font-size="30"
+              font-weight="900"
+              fill="#16834b"
+            >
+              E24
+            </text>
+            <text
+              x="120"
+              y="224"
+              text-anchor="middle"
+              font-family="Arial,sans-serif"
+              font-size="18"
+              font-weight="800"
+              fill="#173b69"
+            >
+              HISAB
+            </text>
+          </svg>
+          <div class="e24-launch-name">E24 Hisab</div>
+          <div class="e24-launch-tagline">সহজ হিসাব, সঠিক তথ্য</div>
+          <div class="e24-launch-status">
+            অ্যাপ চালু হচ্ছে<span></span><span></span><span></span>
+          </div>
+        </div>
+        <div class="e24-auth-sub" id="e24-auth-subtitle" hidden>
+          আপনার লগইন যাচাই করা হচ্ছে...
+        </div>
+        <form id="e24-login-form" hidden>
+          <input
+            id="e24-login-email"
+            type="email"
+            placeholder="Email address"
+            autocomplete="username"
+            required
+          />
+          <div class="e24-password-wrap">
+            <input
+              id="e24-login-password"
+              type="password"
+              placeholder="Password"
+              autocomplete="current-password"
+              minlength="6"
+              required
+            /><button
+              class="e24-password-toggle"
+              type="button"
+              data-e24-toggle="e24-login-password"
+            >
+              দেখুন
+            </button>
+          </div>
+          <label
+            for="e24-remember-me"
+            style="
+              display: flex;
+              align-items: center;
+              gap: 8px;
+              margin: 2px 0 12px;
+              font-size: 13px;
+              color: #374151;
+              cursor: pointer;
+            "
+            ><input
+              id="e24-remember-me"
+              type="checkbox"
+              checked
+              style="width: 16px; height: 16px; accent-color: #008744"
+            />
+            আমাকে মনে রাখুন (Remember Me)</label
+          ><button class="e24-auth-primary" type="submit">লগইন</button>
+        </form>
+        <button
+          class="e24-auth-switch"
+          id="e24-forgot-password-link"
+          type="button"
+          hidden
+        >
+          পাসওয়ার্ড ভুলে গেছেন?
+        </button>
+        <form id="e24-register-form" hidden>
+          <input
+            id="e24-register-email"
+            type="email"
+            placeholder="Email address"
+            autocomplete="email"
+            required
+          /><input
+            id="e24-register-mobile"
+            type="tel"
+            placeholder="Mobile Number"
+            autocomplete="tel"
+            required
+          /><input
+            id="e24-register-referral"
+            type="text"
+            placeholder="Referral Code (ঐচ্ছিক)"
+            autocomplete="off"
+            autocapitalize="characters"
+            maxlength="15"
+          />
+          <div class="e24-password-wrap">
+            <input
+              id="e24-register-password"
+              type="password"
+              placeholder="কমপক্ষে ৬ অক্ষরের Password"
+              autocomplete="new-password"
+              minlength="6"
+              required
+            /><button
+              class="e24-password-toggle"
+              type="button"
+              data-e24-toggle="e24-register-password"
+            >
+              দেখুন
+            </button>
+          </div>
+          <div class="e24-password-wrap">
+            <input
+              id="e24-register-confirm-password"
+              type="password"
+              placeholder="Confirm Password"
+              autocomplete="new-password"
+              minlength="6"
+              required
+            /><button
+              class="e24-password-toggle"
+              type="button"
+              data-e24-toggle="e24-register-confirm-password"
+            >
+              দেখুন
+            </button>
+          </div>
+          <button class="e24-auth-primary" type="submit">
+            নতুন অ্যাকাউন্ট তৈরি করুন
+          </button>
+        </form>
+        <div class="e24-verify-panel" id="e24-verify-panel" hidden>
+          <p>
+            আপনার Email-এ ৬ সংখ্যার OTP পাঠানো হবে। OTP দিয়ে Verify না করা
+            পর্যন্ত অ্যাপ ব্যবহার করা যাবে না।
+          </p>
+          <strong id="e24-verify-email"></strong
+          ><input
+            id="e24-otp-code"
+            type="text"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            maxlength="6"
+            pattern="[0-9]{6}"
+            placeholder="৬ সংখ্যার OTP লিখুন"
+          /><button
+            class="e24-auth-primary"
+            id="e24-check-verification"
+            type="button"
+          >
+            OTP Verify করুন</button
+          ><button
+            class="e24-auth-secondary"
+            id="e24-resend-verification"
+            type="button"
+          >
+            আবার OTP পাঠান</button
+          ><button
+            class="e24-auth-secondary"
+            id="e24-verify-logout"
+            type="button"
+          >
+            লগআউট
+          </button>
+        </div>
+        <div class="e24-verify-panel" id="e24-forgot-panel" hidden>
+          <div id="e24-forgot-send-step">
+            <p>আপনার নিবন্ধিত Email address দিন।</p>
+            <input
+              id="e24-forgot-email"
+              name="password-reset-email"
+              type="email"
+              inputmode="email"
+              autocomplete="off"
+              autocapitalize="none"
+              spellcheck="false"
+              placeholder="Enter your Gmail address"
+              value=""
+            /><button
+              class="e24-auth-primary"
+              id="e24-forgot-send"
+              type="button"
+            >
+              OTP পাঠান
+            </button>
+          </div>
+          <div id="e24-forgot-otp-step" hidden>
+            <p>Email-এ পাঠানো ৬ সংখ্যার OTP লিখুন।</p>
+            <input
+              id="e24-forgot-otp"
+              type="text"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              maxlength="6"
+              pattern="[0-9]{6}"
+              placeholder="৬ সংখ্যার OTP"
+            /><button
+              class="e24-auth-primary"
+              id="e24-forgot-verify"
+              type="button"
+            >
+              OTP Verify করুন
+            </button>
+          </div>
+          <div id="e24-forgot-password-step" hidden>
+            <p>নতুন Password দিন।</p>
+            <input
+              id="e24-forgot-new-password"
+              type="password"
+              autocomplete="new-password"
+              minlength="6"
+              placeholder="নতুন Password"
+            /><input
+              id="e24-forgot-confirm-password"
+              type="password"
+              autocomplete="new-password"
+              minlength="6"
+              placeholder="Confirm Password"
+            /><button
+              class="e24-auth-primary"
+              id="e24-forgot-reset"
+              type="button"
+            >
+              নতুন Password সংরক্ষণ করুন
+            </button>
+          </div>
+          <button class="e24-auth-secondary" id="e24-forgot-back" type="button">
+            Login-এ ফিরে যান
+          </button>
+        </div>
+        <div class="e24-auth-error" id="e24-auth-error" role="alert"></div>
+        <button
+          class="e24-auth-switch"
+          id="e24-auth-switch"
+          type="button"
+          hidden
+        >
+          নতুন অ্যাকাউন্ট তৈরি করবেন?
+        </button>
+      </div>
+    </div>
+  </body>
+</html>
