@@ -98,6 +98,13 @@ function e24RestoreLastPage(uid) {
   // Always restore the supplier management list after refresh, not the last opened supplier detail.
   if (pageKey === "9") db.selectedSupplierId = "";
   switchPage(pageKey);
+  // Rebuild the purchase supplier dropdown when the purchase page is restored after reload.
+  if (
+    pageKey === "10" &&
+    typeof window.e24OpenPurchasePage === "function"
+  ) {
+    window.e24OpenPurchasePage();
+  }
 }
 window.e24HandleHeaderBack = () => {
   const page = document.getElementById("page-14");
