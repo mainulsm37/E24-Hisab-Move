@@ -7176,7 +7176,10 @@ body.e24-long-page .screen-body {
   display: flex !important;
   align-items: center !important;
   box-sizing: border-box !important;
-  width: 100% !important;
+  width: calc(100% + 24px) !important;
+  max-width: none !important;
+  margin-left: -12px !important;
+  margin-right: -12px !important;
   height: 58px !important;
   min-height: 58px !important;
   max-height: 58px !important;
@@ -7234,4 +7237,14 @@ body.e24-long-page .screen-body {
   border: 0 !important;
   background: transparent !important;
   color: #fff !important;
+}
+
+/* Keep hidden supplier views hidden despite the shared flex header rules. */
+#page-9 .supplier-page-top[hidden],
+#page-9 .supplier-detail-header[hidden],
+#page-10 .purchase-page-top[hidden],
+#page-9 #supplier-list-view[hidden],
+#page-9 #supplier-form-view[hidden],
+#page-9 #supplier-detail-view[hidden] {
+  display: none !important;
 }
