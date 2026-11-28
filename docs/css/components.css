@@ -5937,6 +5937,12 @@ body.e24-long-page #page-9 #supplier-form-view .supplier-form-header {
   box-shadow: none !important;
   background-image: none !important;
 }
+/* The Purchase search input uses the same compact sizing as Payment's .form-input. */
+#page-10 #purchase-supplier-search {
+  padding: 5px 8px !important;
+  min-height: initial !important;
+  font-size: 11px !important;
+}
 #supplier-search::-webkit-search-decoration,
 #supplier-search::-webkit-search-cancel-button,
 #supplier-search::-webkit-search-results-button,
