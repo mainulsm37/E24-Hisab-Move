@@ -6051,34 +6051,19 @@ body.e24-long-page #page-9 #supplier-form-view .supplier-form-header {
 }
 
 
-/* Full-bleed layout for supplier management, supplier detail and purchase pages.
-   The screen body has 12px horizontal padding; expand only these page shells to the screen edges. */
-#page-9 > .supplier-page-shell,
-#page-10 > .purchase-page-shell {
-  width: calc(100% + 24px) !important;
-  max-width: none !important;
-  margin-left: -12px !important;
-  margin-right: -12px !important;
-  box-sizing: border-box !important;
+/* Remove only the horizontal inset of the shared screen parent on supplier/purchase pages.
+   This makes the page roots use the same full-width parent edge as the Home App Bar. */
+.screen-body:has(#page-9.active-page),
+.screen-body:has(#page-10.active-page) {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
 }
-#page-9 > .supplier-page-shell > .supplier-page-top,
-#page-9 > .supplier-page-shell > .supplier-detail-header,
-#page-10 > .purchase-page-shell > .purchase-page-top {
-  width: 100% !important;
-  margin-left: 0 !important;
-  margin-right: 0 !important;
-  box-sizing: border-box !important;
-}
-
-
-/* Match the Home App Bar's full-width parent: expand the page root beyond screen-body padding.
-   Header colors and all existing page-specific styling remain unchanged. */
 #page-9.active-page,
 #page-10.active-page {
-  width: calc(100% + 24px) !important;
+  width: 100% !important;
   max-width: none !important;
-  margin-left: -12px !important;
-  margin-right: -12px !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
   box-sizing: border-box !important;
 }
 #page-9.active-page > .supplier-page-shell,
