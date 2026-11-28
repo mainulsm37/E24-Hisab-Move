@@ -6113,3 +6113,30 @@ body.e24-long-page #page-9 #supplier-form-view .supplier-form-header {
   min-width: 0 !important;
   overflow-x: hidden !important;
 }
+
+
+/* Supplier views: keep .screen-body as the only vertical scroller. */
+body.e24-long-page #page-9,
+body.e24-long-page #page-9 .supplier-page-shell,
+body.e24-long-page #page-9 .supplier-page-content,
+body.e24-long-page #page-9 .supplier-form-view,
+body.e24-long-page #page-9 .supplier-detail-view {
+  overflow: visible !important;
+  overscroll-behavior: auto !important;
+  touch-action: pan-y !important;
+}
+body.e24-long-page #page-9 .supplier-page-shell,
+body.e24-long-page #page-9 .supplier-page-content {
+  -webkit-overflow-scrolling: auto !important;
+}
+body.e24-long-page #page-9 .supplier-form-body,
+body.e24-long-page #page-9 .supplier-form-content,
+body.e24-long-page #page-9 .supplier-form-actions {
+  flex: 0 0 auto !important;
+  min-height: 0 !important;
+}
+body.e24-long-page .screen-body {
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior-y: auto !important;
+  touch-action: pan-y !important;
+}
