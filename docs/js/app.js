@@ -2651,11 +2651,12 @@ function printLedger() {
   });
   window.e24FilterPurchaseSuppliers = (value) => {
     const search = document.getElementById("purchase-supplier-search");
-    const query = String(value || "").trim().toLocaleLowerCase();
-    if (search && search.value !== String(value || "")) search.value = String(value || "");
+    const searchValue = String(value || "");
+    const query = searchValue.trim().toLocaleLowerCase();
+    if (search && search.value !== searchValue) search.value = searchValue;
     const digits = query.replace(/\D/g, "");
     const suppliers = Array.isArray(db.suppliers) ? db.suppliers : [];
-    const matches = query
+    const matchingSuppliers = query
       ? suppliers.filter((supplier) => {
           const name = String(supplier.name || "").toLocaleLowerCase();
           const phone = String(supplier.phone || "").toLocaleLowerCase();
@@ -2664,23 +2665,42 @@ function printLedger() {
             (digits && phoneDigits.includes(digits));
         })
       : suppliers;
+
     const select = document.getElementById("purchase-supplier-select");
     if (!select) return;
-    const selectedId = String(db.selectedSupplierId || "");
-    const keepSelection = matches.some((supplier) => String(supplier.id) === selectedId);
-    if (!keepSelection) db.selectedSupplierId = "";
+
+    // Match the Payment page: while searching, select the first match automatically.
+    const previousSelectedId = db.selectedSupplierId
+      ? String(db.selectedSupplierId)
+      : "";
+    const liveSelectedId = query
+      ? (matchingSuppliers.some((supplier) =>
+          String(supplier.id) === previousSelectedId,
+        )
+          ? previousSelectedId
+          : matchingSuppliers.length
+            ? String(matchingSuppliers[0].id)
+            : "")
+      : "";
+    db.selectedSupplierId = liveSelectedId;
+
     select.textContent = "";
     const placeholder = document.createElement("option");
     placeholder.value = "";
     placeholder.textContent = "সাপ্লায়ার নির্বাচন করুন";
     select.appendChild(placeholder);
-    matches.forEach((supplier) => {
+    matchingSuppliers.forEach((supplier) => {
       const option = document.createElement("option");
       option.value = String(supplier.id);
       option.textContent = String(supplier.name || "নাম নেই");
       select.appendChild(option);
     });
-    select.value = keepSelection ? selectedId : "";
+    select.value = matchingSuppliers.some((supplier) =>
+      String(supplier.id) === liveSelectedId,
+    )
+      ? liveSelectedId
+      : "";
+    if (!select.value && liveSelectedId) db.selectedSupplierId = "";
     window.e24SelectPurchaseSupplier(select.value);
   };
   window.e24SelectPurchaseSupplier = (sid) => {
