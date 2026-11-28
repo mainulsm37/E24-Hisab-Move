@@ -2618,7 +2618,7 @@ function printLedger() {
     const isPurchase = (x) => x.type === 1 || x.type === "purchase";
     d.innerHTML =
       '<div class="supplier-unified-header supplier-detail-header"><button type="button" class="supplier-unified-back supplier-detail-back" aria-label="ফিরে যান" onclick="window.e24BackSupplierDetail()"><i class="fa-solid fa-arrow-left"></i></button><div class="supplier-unified-title supplier-detail-heading"><strong>সাপ্লায়ার বিস্তারিত</strong><small>সাপ্লায়ারের হিসাব ও লেনদেন</small></div><div class="supplier-detail-menu-wrap"><button type="button" class="supplier-detail-menu-trigger" aria-label="আরও অপশন" aria-haspopup="true" onclick="window.e24ToggleSupplierDetailMenu()"><i class="fa-solid fa-ellipsis-vertical"></i></button><div id="supplier-detail-menu" class="supplier-detail-menu" hidden><button type="button" onclick="this.parentElement.hidden=true;window.e24EditSupplier()"><i class="fa-solid fa-pen-to-square"></i> এডিট</button><button type="button" class="supplier-menu-delete" onclick="this.parentElement.hidden=true;window.e24DeleteSupplier()"><i class="fa-solid fa-trash-can"></i> ডিলিট</button></div></div></div>' +
-      '<div class="supplier-detail-profile"><div class="supplier-detail-avatar">' +
+      '<div class="supplier-page-content supplier-detail-content"><div class="supplier-detail-profile"><div class="supplier-detail-avatar">' +
       (safeSupplierPhoto(s.photo)
         ? '<img alt="সাপ্লায়ারের ছবি" src="' + safeSupplierPhoto(s.photo) + '">'
         : '<i class="fa-solid fa-store"></i>') +
@@ -2672,7 +2672,8 @@ function printLedger() {
         ? '<button type="button" class="supplier-history-more" onclick="window.e24ShowMoreSupplierHistory()">আরও দেখুন (' +
           (rows.length - visibleCount) +
           "টি বাকি)</button>"
-        : "");
+        : "") +
+      "</div>";
   };
   document.addEventListener("DOMContentLoaded", () => {
     const q = document.getElementById("purchase-quantity"),
