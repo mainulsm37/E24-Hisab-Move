@@ -2181,6 +2181,13 @@ function printLedger() {
     }
   });
 
+  function safeSupplierPhoto(photo) {
+    const value = typeof photo === "string" ? photo : "";
+    return value.length <= 512000 &&
+      /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(value)
+      ? value
+      : "";
+  }
   function supplierBalance(sid) {
     return (db.supplierTransactions || [])
       .filter((x) => String(x.supplierId) === String(sid))
@@ -2228,7 +2235,11 @@ function printLedger() {
           (s) =>
             '<li class="supplier-page-item" data-sid="' +
             esc(s.id) +
-            '"><span class="supplier-row-icon"><i class="fa-solid fa-truck"></i></span><span class="supplier-row-info"><strong class="supplier-name-open" role="button" tabindex="0">' +
+            '"><span class="supplier-row-icon">' +
+            (safeSupplierPhoto(s.photo)
+              ? '<img alt="সাপ্লায়ারের ছবি" src="' + safeSupplierPhoto(s.photo) + '">'
+              : '<i class="fa-solid fa-truck"></i>') +
+            '</span><span class="supplier-row-info"><strong class="supplier-name-open" role="button" tabindex="0">' +
             esc(s.name) +
             "</strong><small>" +
             esc(s.phone || s.address || "") +
@@ -2364,6 +2375,16 @@ function printLedger() {
       photo.onchange = () => {
         const file = photo.files && photo.files[0];
         if (!file) return;
+        if (!file.type.startsWith("image/")) {
+          showToast("শুধু ছবির ফাইল নির্বাচন করুন");
+          photo.value = "";
+          return;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+          showToast("ছবির সাইজ ৫ MB-এর কম রাখুন");
+          photo.value = "";
+          return;
+        }
         const reader = new FileReader();
         reader.onload = () => {
           const img = new Image();
@@ -2434,6 +2455,15 @@ function printLedger() {
     document.getElementById("supplier-name").value = s.name || "";
     document.getElementById("supplier-phone").value = s.phone || "";
     document.getElementById("supplier-address").value = s.address || "";
+    const photoInput = document.getElementById("supplier-entry-photo");
+    const avatar = document.getElementById("supplier-entry-avatar");
+    if (photoInput) photoInput.value = "";
+    if (avatar) {
+      const photo = safeSupplierPhoto(s.photo);
+      avatar.innerHTML = photo
+        ? '<img alt="ছবি" src="' + photo + '">'
+        : '<i class="fa-solid fa-user"></i>';
+    }
     const heading = document.querySelector(
         "#supplier-form-view .supplier-form-header-title strong",
       ),
@@ -2462,14 +2492,25 @@ function printLedger() {
       showToast("সাপ্লায়ার পাওয়া যায়নি");
       return;
     }
+    const supplierTx = (db.supplierTransactions || []).filter(
+      (x) => String(x.supplierId) === String(sid),
+    );
+    const purchases = supplierTx
+      .filter((x) => x.type === 1 || x.type === "purchase")
+      .reduce((sum, x) => sum + (Number(x.amount) || 0), 0);
+    const paid = supplierTx
+      .filter((x) => x.type === 2 || x.type === "payment")
+      .reduce((sum, x) => sum + (Number(x.amount) || 0), 0);
     const due = Math.round(supplierBalance(sid) * 100) / 100;
-    const warning =
-      "“" +
-      s.name +
-      "” সাপ্লায়ার এবং তার সব ক্রয় ও পরিশোধের ইতিহাস স্থায়ীভাবে মুছে যাবে।" +
-      (due > 0 ? " বর্তমান বকেয়া: " + money(due) + "." : "") +
-      " এই কাজটি আর ফেরত আনা যাবে না।";
-    if (!confirm(warning + " আপনি কি নিশ্চিত?")) return;
+    const message =
+      "সতর্কতা! “" + (s.name || "এই সাপ্লায়ার") +
+      "” সাপ্লায়ারকে স্থায়ীভাবে মুছে ফেলবেন?\n\n" +
+      "মুছে যাবে: " + supplierTx.length + "টি লেনদেন\n" +
+      "মোট ক্রয়: " + money(purchases) + "\n" +
+      "মোট পরিশোধ: " + money(paid) + "\n" +
+      "মোট বকেয়া: " + money(due) + "\n\n" +
+      "সাপ্লায়ার ব্যবস্থাপনা ও সংশ্লিষ্ট হিসাব থেকেও সব তথ্য বাদ যাবে।\nএই কাজটি ফিরিয়ে আনা যাবে না।";
+    if (!(await showAppConfirm(message, "সাপ্লায়ার স্থায়ীভাবে মুছবেন?"))) return;
     const oldSuppliers = db.suppliers,
       oldTransactions = db.supplierTransactions,
       oldSelected = db.selectedSupplierId;
@@ -2547,7 +2588,9 @@ function printLedger() {
         return;
       }
       const old = { ...existing };
-      Object.assign(existing, { name, phone, address });
+      const avatar = document.getElementById("supplier-entry-avatar");
+      const photo = safeSupplierPhoto(avatar?.querySelector("img")?.src || existing.photo);
+      Object.assign(existing, { name, phone, address, photo });
       if (!(await save())) {
         Object.assign(existing, old);
         return;
@@ -2557,7 +2600,9 @@ function printLedger() {
       e24ShowSupplier(existing.id);
       return;
     }
-    const s = { id: id(), name, phone, address };
+    const avatar = document.getElementById("supplier-entry-avatar");
+    const photo = safeSupplierPhoto(avatar?.querySelector("img")?.src || "");
+    const s = { id: id(), name, phone, address, photo };
     db.suppliers.push(s);
     db.selectedSupplierId = s.id;
     await save("সাপ্লায়ার সংরক্ষিত হয়েছে");
@@ -2600,7 +2645,11 @@ function printLedger() {
     const isPurchase = (x) => x.type === 1 || x.type === "purchase";
     d.innerHTML =
       '<div class="supplier-unified-header supplier-detail-header"><button type="button" class="supplier-unified-back supplier-detail-back" aria-label="ফিরে যান" onclick="window.e24BackSupplierDetail()"><i class="fa-solid fa-arrow-left"></i></button><div class="supplier-unified-title supplier-detail-heading"><strong>সাপ্লায়ার বিস্তারিত</strong><small>সাপ্লায়ারের হিসাব ও লেনদেন</small></div><div class="supplier-detail-menu-wrap"><button type="button" class="supplier-detail-menu-trigger" aria-label="আরও অপশন" aria-haspopup="true" onclick="window.e24ToggleSupplierDetailMenu()"><i class="fa-solid fa-ellipsis-vertical"></i></button><div id="supplier-detail-menu" class="supplier-detail-menu" hidden><button type="button" onclick="this.parentElement.hidden=true;window.e24EditSupplier()"><i class="fa-solid fa-pen-to-square"></i> এডিট</button><button type="button" class="supplier-menu-delete" onclick="this.parentElement.hidden=true;window.e24DeleteSupplier()"><i class="fa-solid fa-trash-can"></i> ডিলিট</button></div></div></div>' +
-      '<div class="supplier-detail-profile"><div class="supplier-detail-avatar"><i class="fa-solid fa-store"></i></div><div class="supplier-detail-identity"><strong>' +
+      '<div class="supplier-detail-profile"><div class="supplier-detail-avatar">' +
+      (safeSupplierPhoto(s.photo)
+        ? '<img alt="সাপ্লায়ারের ছবি" src="' + safeSupplierPhoto(s.photo) + '">'
+        : '<i class="fa-solid fa-store"></i>') +
+      '</div><div class="supplier-detail-identity"><strong>' +
       esc(s.name) +
       "</strong><small>" +
       esc(s.phone || "মোবাইল নম্বর দেওয়া হয়নি") +
