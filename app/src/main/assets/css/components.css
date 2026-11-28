@@ -7281,3 +7281,34 @@ body.e24-long-page .screen-body {
   margin-right: 0 !important;
   box-sizing: border-box !important;
 }
+
+
+/* Home-page-style content containers: full-width header, inset body content. */
+#page-9 .supplier-page-content,
+#page-10 .purchase-page-content {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0 12px 14px;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+#page-9 .supplier-page-content > *,
+#page-10 .purchase-page-content > * {
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+#page-9 .supplier-page-content .supplier-page-list,
+#page-9 .supplier-page-content .supplier-detail-history {
+  width: 100%;
+  min-width: 0;
+}
+#page-9 .supplier-page-shell,
+#page-10 .purchase-page-shell {
+  padding: 0 !important;
+  min-width: 0 !important;
+  overflow-x: hidden !important;
+}
