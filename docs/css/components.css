@@ -5953,3 +5953,18 @@ body.e24-long-page #page-9 #supplier-form-view .supplier-form-header {
 #purchase-supplier-search::-webkit-search-results-decoration {
   -webkit-appearance: none !important;
 }
+
+
+/* Supplier profile photos */
+.supplier-row-icon,
+.supplier-detail-avatar {
+  overflow: hidden;
+}
+.supplier-row-icon img,
+.supplier-detail-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
