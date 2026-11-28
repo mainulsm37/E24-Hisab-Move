@@ -2225,13 +2225,13 @@ function printLedger() {
       suppliers
         .map(
           (s) =>
-            '<li class="supplier-page-item" data-sid="' +
+            '<li class="supplier-page-item" role="button" tabindex="0" data-sid="' +
             esc(s.id) +
             '"><span class="supplier-row-icon">' +
             (safeSupplierPhoto(s.photo)
               ? '<img alt="সাপ্লায়ারের ছবি" src="' + safeSupplierPhoto(s.photo) + '">'
               : '<i class="fa-solid fa-truck"></i>') +
-            '</span><span class="supplier-row-info"><strong class="supplier-name-open" role="button" tabindex="0">' +
+            '</span><span class="supplier-row-info"><strong class="supplier-name-open">' +
             esc(s.name) +
             "</strong><small>" +
             esc(s.phone || s.address || "") +
@@ -2244,13 +2244,12 @@ function printLedger() {
     ul.querySelectorAll("[data-sid]").forEach((el) => {
       el.classList.remove("supplier-selected");
       el.removeAttribute("aria-selected");
-      const nameEl = el.querySelector(".supplier-name-open");
       const openDetail = () => {
         db.selectedSupplierId = el.dataset.sid;
         e24ShowSupplier(el.dataset.sid);
       };
-      nameEl.onclick = openDetail;
-      nameEl.onkeydown = (e) => {
+      el.onclick = openDetail;
+      el.onkeydown = (e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           openDetail();
