@@ -151,6 +151,12 @@ function switchPage(pageKey) {
     "e24-long-page",
     ["9", "10"].includes(String(pageKey)),
   );
+  if (screenBody) {
+    screenBody.classList.toggle(
+      "e24-supplier-purchase-active",
+      ["9", "10"].includes(String(pageKey)),
+    );
+  }
   if (window.e24ActivePageUid) {
     try {
       sessionStorage.setItem(
