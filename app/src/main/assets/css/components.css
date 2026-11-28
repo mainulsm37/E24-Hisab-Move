@@ -7119,13 +7119,13 @@ body.e24-long-page .screen-body {
   height: 0 !important;
 }
 
-/* Purchase supplier search: force a normal full-outline input, not an underline field. */
+/* Supplier and purchase search fields: keep the same full-outline form style as Payment. */
+#page-9 #supplier-search,
+#page-9 #supplier-search:focus,
+#page-9 #supplier-search:active,
 #page-10 #purchase-supplier-search,
 #page-10 #purchase-supplier-search:focus,
-#page-10 #purchase-supplier-search:active,
-#purchase-supplier-search,
-#purchase-supplier-search:focus,
-#purchase-supplier-search:active {
+#page-10 #purchase-supplier-search:active {
   -webkit-appearance: none !important;
   appearance: none !important;
   text-decoration: none !important;
@@ -7134,9 +7134,12 @@ body.e24-long-page .screen-body {
   border-radius: 6px !important;
   outline: none !important;
   box-shadow: none !important;
-  background: #fff !important;
   background-image: none !important;
 }
+#supplier-search::-webkit-search-decoration,
+#supplier-search::-webkit-search-cancel-button,
+#supplier-search::-webkit-search-results-button,
+#supplier-search::-webkit-search-results-decoration,
 #purchase-supplier-search::-webkit-search-decoration,
 #purchase-supplier-search::-webkit-search-cancel-button,
 #purchase-supplier-search::-webkit-search-results-button,
