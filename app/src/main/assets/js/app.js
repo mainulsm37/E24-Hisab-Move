@@ -2795,12 +2795,33 @@ function printLedger() {
         (s ? esc(s.name) : "নির্বাচন করা হয়নি") +
         "</strong>";
   };
+  window.e24PurchaseReturnView = "list";
+  window.e24BackPurchasePage = () => {
+    if (window.e24PurchaseReturnView === "detail" && db.selectedSupplierId) {
+      const supplierExists = (db.suppliers || []).some(
+        (supplier) => String(supplier.id) === String(db.selectedSupplierId),
+      );
+      if (supplierExists) {
+        switchPage("9");
+        window.e24ShowSupplier(db.selectedSupplierId);
+        return;
+      }
+    }
+    switchPage("9");
+    renderSupplierPage();
+  };
   window.e24OpenPurchasePage = () => {
     const suppliers = db.suppliers || [];
     if (!suppliers.length) {
       showToast("আগে নতুন সাপ্লায়ার যুক্ত করুন");
       return;
     }
+    const detailView = document.getElementById("supplier-detail-view");
+    window.e24PurchaseReturnView =
+      document.getElementById("page-9")?.classList.contains("active-page") &&
+      detailView && !detailView.hidden
+        ? "detail"
+        : "list";
     const select = document.getElementById("purchase-supplier-select");
     if (!select.dataset.purchaseSupplierChangeBound) {
       select.addEventListener("change", () =>
