@@ -7176,10 +7176,10 @@ body.e24-long-page .screen-body {
   display: flex !important;
   align-items: center !important;
   box-sizing: border-box !important;
-  width: calc(100% + 24px) !important;
+  width: 100% !important;
   max-width: none !important;
-  margin-left: -12px !important;
-  margin-right: -12px !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
   height: 58px !important;
   min-height: 58px !important;
   max-height: 58px !important;
