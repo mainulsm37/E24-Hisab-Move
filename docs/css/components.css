@@ -5920,15 +5920,27 @@ body.e24-long-page #page-9 #supplier-form-view .supplier-form-header {
   color: #fff !important;
 }
 
-/* Purchase supplier search: remove the unwanted bottom underline. */
+/* Purchase supplier search: force a normal full-outline input, not an underline field. */
+#page-10 #purchase-supplier-search,
+#page-10 #purchase-supplier-search:focus,
+#page-10 #purchase-supplier-search:active,
 #purchase-supplier-search,
 #purchase-supplier-search:focus,
 #purchase-supplier-search:active {
-  -webkit-appearance: none;
-  appearance: none;
+  -webkit-appearance: none !important;
+  appearance: none !important;
   text-decoration: none !important;
   border: 1px solid var(--border-color, #d1d5db) !important;
+  border-bottom: 1px solid var(--border-color, #d1d5db) !important;
+  border-radius: 6px !important;
+  outline: none !important;
   box-shadow: none !important;
+  background: #fff !important;
   background-image: none !important;
-  background-color: #fff;
+}
+#purchase-supplier-search::-webkit-search-decoration,
+#purchase-supplier-search::-webkit-search-cancel-button,
+#purchase-supplier-search::-webkit-search-results-button,
+#purchase-supplier-search::-webkit-search-results-decoration {
+  -webkit-appearance: none !important;
 }
