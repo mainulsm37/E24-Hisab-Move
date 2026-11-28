@@ -2796,14 +2796,16 @@ function printLedger() {
         "</strong>";
   };
   window.e24PurchaseReturnView = "list";
+  window.e24PurchaseReturnSupplierId = "";
   window.e24BackPurchasePage = () => {
-    if (window.e24PurchaseReturnView === "detail" && db.selectedSupplierId) {
+    const returnSupplierId = window.e24PurchaseReturnSupplierId;
+    if (window.e24PurchaseReturnView === "detail" && returnSupplierId) {
       const supplierExists = (db.suppliers || []).some(
-        (supplier) => String(supplier.id) === String(db.selectedSupplierId),
+        (supplier) => String(supplier.id) === String(returnSupplierId),
       );
       if (supplierExists) {
         switchPage("9");
-        window.e24ShowSupplier(db.selectedSupplierId);
+        window.e24ShowSupplier(returnSupplierId);
         return;
       }
     }
@@ -2817,11 +2819,13 @@ function printLedger() {
       return;
     }
     const detailView = document.getElementById("supplier-detail-view");
-    window.e24PurchaseReturnView =
+    const cameFromSupplierDetail =
       document.getElementById("page-9")?.classList.contains("active-page") &&
-      detailView && !detailView.hidden
-        ? "detail"
-        : "list";
+      detailView && !detailView.hidden && !!db.selectedSupplierId;
+    window.e24PurchaseReturnView = cameFromSupplierDetail ? "detail" : "list";
+    window.e24PurchaseReturnSupplierId = cameFromSupplierDetail
+      ? String(db.selectedSupplierId)
+      : "";
     const select = document.getElementById("purchase-supplier-select");
     if (!select.dataset.purchaseSupplierChangeBound) {
       select.addEventListener("change", () =>
