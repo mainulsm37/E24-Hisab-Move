@@ -17,12 +17,19 @@
         ><i class="fa-solid fa-cart-shopping"></i
       ></span>
     </div>
-    <label class="form-label" for="purchase-supplier-select"
-      >সাপ্লায়ার নির্বাচন *</label
-    ><select
-      class="form-input"
-      id="purchase-supplier-select"
-    >
+    <div class="form-group" style="margin-bottom: 8px">
+      <label class="form-label" for="purchase-supplier-search">সাপ্লায়ার সার্চ:</label>
+      <input
+        id="purchase-supplier-search"
+        class="form-input"
+        type="search"
+        placeholder="সাপ্লায়ারের নাম / মোবাইল খুঁজুন"
+        autocomplete="off"
+        oninput="e24FilterPurchaseSuppliers(this.value)"
+      />
+    </div>
+    <label class="form-label" for="purchase-supplier-select">সাপ্লায়ার নির্বাচন *</label>
+    <select class="form-input" id="purchase-supplier-select">
       <option value="">সাপ্লায়ার নির্বাচন করুন</option>
     </select>
     <div class="purchase-supplier-label" id="purchase-supplier-label">
