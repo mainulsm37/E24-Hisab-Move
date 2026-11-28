@@ -2742,6 +2742,8 @@ function printLedger() {
     }
     const search = document.getElementById("purchase-supplier-search");
     if (search) search.value = "";
+    // Start every new purchase with no supplier preselected.
+    db.selectedSupplierId = "";
     window.e24FilterPurchaseSuppliers("");
     [
       "purchase-product-name",
