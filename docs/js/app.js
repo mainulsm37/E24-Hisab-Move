@@ -2649,6 +2649,40 @@ function printLedger() {
           );
       });
   });
+  window.e24FilterPurchaseSuppliers = (value) => {
+    const search = document.getElementById("purchase-supplier-search");
+    const query = String(value || "").trim().toLocaleLowerCase();
+    if (search && search.value !== String(value || "")) search.value = String(value || "");
+    const digits = query.replace(/\\D/g, "");
+    const suppliers = Array.isArray(db.suppliers) ? db.suppliers : [];
+    const matches = query
+      ? suppliers.filter((supplier) => {
+          const name = String(supplier.name || "").toLocaleLowerCase();
+          const phone = String(supplier.phone || "").toLocaleLowerCase();
+          const phoneDigits = phone.replace(/\\D/g, "");
+          return name.includes(query) || phone.includes(query) ||
+            (digits && phoneDigits.includes(digits));
+        })
+      : suppliers;
+    const select = document.getElementById("purchase-supplier-select");
+    if (!select) return;
+    const selectedId = String(db.selectedSupplierId || "");
+    const keepSelection = matches.some((supplier) => String(supplier.id) === selectedId);
+    if (!keepSelection) db.selectedSupplierId = "";
+    select.textContent = "";
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "সাপ্লায়ার নির্বাচন করুন";
+    select.appendChild(placeholder);
+    matches.forEach((supplier) => {
+      const option = document.createElement("option");
+      option.value = String(supplier.id);
+      option.textContent = String(supplier.name || "নাম নেই");
+      select.appendChild(option);
+    });
+    select.value = keepSelection ? selectedId : "";
+    window.e24SelectPurchaseSupplier(select.value);
+  };
   window.e24SelectPurchaseSupplier = (sid) => {
     db.selectedSupplierId = sid || "";
     const s = (db.suppliers || []).find(
@@ -2674,20 +2708,9 @@ function printLedger() {
       );
       select.dataset.purchaseSupplierChangeBound = "1";
     }
-    select.innerHTML =
-      '<option value="">সাপ্লায়ার নির্বাচন করুন</option>' +
-      suppliers
-        .map(
-          (s) =>
-            '<option value="' + esc(s.id) + '">' + esc(s.name) + "</option>",
-        )
-        .join("");
-    select.value = suppliers.some(
-      (s) => String(s.id) === String(db.selectedSupplierId),
-    )
-      ? String(db.selectedSupplierId)
-      : "";
-    window.e24SelectPurchaseSupplier(select.value);
+    const search = document.getElementById("purchase-supplier-search");
+    if (search) search.value = "";
+    window.e24FilterPurchaseSuppliers("");
     [
       "purchase-product-name",
       "purchase-quantity",
