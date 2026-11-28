@@ -7250,10 +7250,9 @@ body.e24-long-page .screen-body {
 }
 
 
-/* Remove only the horizontal inset of the shared screen parent on supplier/purchase pages.
-   This makes the page roots use the same full-width parent edge as the Home App Bar. */
-.screen-body:has(#page-9.active-page),
-.screen-body:has(#page-10.active-page) {
+/* Full-width supplier and purchase pages. The class is toggled by switchPage()
+   instead of :has(), for compatibility with Android WebView. */
+.screen-body.e24-supplier-purchase-active {
   padding-left: 0 !important;
   padding-right: 0 !important;
 }
@@ -7261,22 +7260,23 @@ body.e24-long-page .screen-body {
 #page-10.active-page {
   width: 100% !important;
   max-width: none !important;
-  margin-left: 0 !important;
-  margin-right: 0 !important;
+  margin: 0 !important;
   box-sizing: border-box !important;
 }
 #page-9.active-page > .supplier-page-shell,
 #page-10.active-page > .purchase-page-shell {
   width: 100% !important;
   max-width: none !important;
-  margin-left: 0 !important;
-  margin-right: 0 !important;
+  margin: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
   box-sizing: border-box !important;
 }
 #page-9.active-page .supplier-page-top,
 #page-9.active-page .supplier-detail-header,
 #page-10.active-page .purchase-page-top {
   width: 100% !important;
+  max-width: none !important;
   margin-left: 0 !important;
   margin-right: 0 !important;
   box-sizing: border-box !important;
