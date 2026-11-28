@@ -7248,3 +7248,23 @@ body.e24-long-page .screen-body {
 #page-9 #supplier-detail-view[hidden] {
   display: none !important;
 }
+
+
+/* Full-bleed layout for supplier management, supplier detail and purchase pages.
+   The screen body has 12px horizontal padding; expand only these page shells to the screen edges. */
+#page-9 > .supplier-page-shell,
+#page-10 > .purchase-page-shell {
+  width: calc(100% + 24px) !important;
+  max-width: none !important;
+  margin-left: -12px !important;
+  margin-right: -12px !important;
+  box-sizing: border-box !important;
+}
+#page-9 > .supplier-page-shell > .supplier-page-top,
+#page-9 > .supplier-page-shell > .supplier-detail-header,
+#page-10 > .purchase-page-shell > .purchase-page-top {
+  width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  box-sizing: border-box !important;
+}
