@@ -7167,3 +7167,71 @@ body.e24-long-page .screen-body {
   object-fit: cover;
   border-radius: inherit;
 }
+
+
+/* Unified supplier and purchase page header sizing */
+#page-9 .supplier-page-top,
+#page-9 .supplier-detail-header,
+#page-10 .purchase-page-top {
+  display: flex !important;
+  align-items: center !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  height: 58px !important;
+  min-height: 58px !important;
+  max-height: 58px !important;
+  padding: 0 15px !important;
+  gap: 12px !important;
+}
+#page-9 .supplier-page-top .supplier-unified-back,
+#page-9 .supplier-detail-header .supplier-unified-back,
+#page-10 .purchase-page-top .supplier-unified-back {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 28px !important;
+  width: 28px !important;
+  min-width: 28px !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 !important;
+  font-size: 16px !important;
+}
+#page-9 .supplier-page-top .supplier-unified-title strong,
+#page-9 .supplier-detail-header .supplier-unified-title strong,
+#page-10 .purchase-page-top .supplier-unified-title strong {
+  display: block !important;
+  margin: 0 !important;
+  font-size: 15px !important;
+  line-height: 1.25 !important;
+  font-weight: 700 !important;
+}
+#page-9 .supplier-page-top .supplier-unified-title small,
+#page-9 .supplier-detail-header .supplier-unified-title small,
+#page-10 .purchase-page-top .supplier-unified-title small {
+  display: block !important;
+  margin: 0 !important;
+  font-size: 10px !important;
+  line-height: 1.25 !important;
+}
+#page-9 .supplier-page-top .supplier-unified-icon,
+#page-9 .supplier-detail-header .supplier-detail-menu-trigger,
+#page-10 .purchase-page-top .supplier-unified-icon {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 30px !important;
+  width: 30px !important;
+  min-width: 30px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 21px !important;
+  box-sizing: border-box !important;
+}
+#page-9 .supplier-detail-header .supplier-detail-menu-trigger {
+  border: 0 !important;
+  background: transparent !important;
+  color: #fff !important;
+}
