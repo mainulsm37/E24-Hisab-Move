@@ -5920,12 +5920,15 @@ body.e24-long-page #page-9 #supplier-form-view .supplier-form-header {
   color: #fff !important;
 }
 
-/* Purchase supplier search: keep the input underline-free. */
+/* Purchase supplier search: remove the unwanted bottom underline. */
 #purchase-supplier-search,
 #purchase-supplier-search:focus,
 #purchase-supplier-search:active {
+  -webkit-appearance: none;
+  appearance: none;
   text-decoration: none !important;
-  border-bottom: 1px solid var(--border-color, #d1d5db) !important;
-  box-shadow: none;
+  border: 1px solid var(--border-color, #d1d5db) !important;
+  box-shadow: none !important;
   background-image: none !important;
+  background-color: #fff;
 }
