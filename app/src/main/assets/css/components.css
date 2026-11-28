@@ -7268,3 +7268,31 @@ body.e24-long-page .screen-body {
   margin-right: 0 !important;
   box-sizing: border-box !important;
 }
+
+
+/* Match the Home App Bar's full-width parent: expand the page root beyond screen-body padding.
+   Header colors and all existing page-specific styling remain unchanged. */
+#page-9.active-page,
+#page-10.active-page {
+  width: calc(100% + 24px) !important;
+  max-width: none !important;
+  margin-left: -12px !important;
+  margin-right: -12px !important;
+  box-sizing: border-box !important;
+}
+#page-9.active-page > .supplier-page-shell,
+#page-10.active-page > .purchase-page-shell {
+  width: 100% !important;
+  max-width: none !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  box-sizing: border-box !important;
+}
+#page-9.active-page .supplier-page-top,
+#page-9.active-page .supplier-detail-header,
+#page-10.active-page .purchase-page-top {
+  width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  box-sizing: border-box !important;
+}
