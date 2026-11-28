@@ -6140,3 +6140,20 @@ body.e24-long-page .screen-body {
   overscroll-behavior-y: auto !important;
   touch-action: pan-y !important;
 }
+
+
+/* Sticky supplier/purchase headers: prevent horizontal clipping from creating nested scroll containers. */
+body.e24-long-page #page-9 .supplier-page-shell,
+body.e24-long-page #page-9 .supplier-page-content,
+body.e24-long-page #page-9 #supplier-form-view,
+body.e24-long-page #page-9 .supplier-form-body,
+body.e24-long-page #page-9 #supplier-detail-view,
+body.e24-long-page #page-10 .purchase-page-shell,
+body.e24-long-page #page-10 .purchase-page-content {
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+}
+body.e24-long-page #page-9 .supplier-page-shell,
+body.e24-long-page #page-10 .purchase-page-shell {
+  min-height: max-content !important;
+}
