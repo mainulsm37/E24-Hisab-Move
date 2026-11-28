@@ -2661,6 +2661,12 @@ function printLedger() {
       return;
     }
     const select = document.getElementById("purchase-supplier-select");
+    if (!select.dataset.purchaseSupplierChangeBound) {
+      select.addEventListener("change", () =>
+        window.e24SelectPurchaseSupplier(select.value),
+      );
+      select.dataset.purchaseSupplierChangeBound = "1";
+    }
     select.innerHTML =
       '<option value="">সাপ্লায়ার নির্বাচন করুন</option>' +
       suppliers
@@ -2689,7 +2695,7 @@ function printLedger() {
     const selectedSupplier = document.getElementById(
       "purchase-supplier-select",
     ).value;
-    if (selectedSupplier) db.selectedSupplierId = selectedSupplier;
+    db.selectedSupplierId = selectedSupplier || "";
     const productName = document
         .getElementById("purchase-product-name")
         .value.trim(),
