@@ -937,7 +937,7 @@ function printLedger() {
           ? transactionCustomers.filter(
               (c) =>
                 (c.name || "").toLocaleLowerCase().includes(q) ||
-                (c.phone || "").replace(/\\D/g, "").includes(q.replace(/\\D/g, "")),
+                (c.phone || "").replace(/\D/g, "").includes(q.replace(/\D/g, "")),
             )
           : transactionCustomers;
         const autoSelectedId = q ? String(matches[0]?.id || "") : "";
@@ -1362,7 +1362,7 @@ function printLedger() {
           ? db.customers.filter(
               (c) =>
                 (c.name || "").toLocaleLowerCase().includes(q) ||
-                (c.phone || "").replace(/\\D/g, "").includes(q.replace(/\\D/g, "")),
+                (c.phone || "").replace(/\D/g, "").includes(q.replace(/\D/g, "")),
             )
           : db.customers;
         const autoSelectedId = q ? String(matches[0]?.id || "") : "";
@@ -2653,13 +2653,13 @@ function printLedger() {
     const search = document.getElementById("purchase-supplier-search");
     const query = String(value || "").trim().toLocaleLowerCase();
     if (search && search.value !== String(value || "")) search.value = String(value || "");
-    const digits = query.replace(/\\D/g, "");
+    const digits = query.replace(/\D/g, "");
     const suppliers = Array.isArray(db.suppliers) ? db.suppliers : [];
     const matches = query
       ? suppliers.filter((supplier) => {
           const name = String(supplier.name || "").toLocaleLowerCase();
           const phone = String(supplier.phone || "").toLocaleLowerCase();
-          const phoneDigits = phone.replace(/\\D/g, "");
+          const phoneDigits = phone.replace(/\D/g, "");
           return name.includes(query) || phone.includes(query) ||
             (digits && phoneDigits.includes(digits));
         })
