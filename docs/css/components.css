@@ -5919,3 +5919,13 @@ body.e24-long-page #page-9 #supplier-form-view .supplier-form-header {
   background: none !important;
   color: #fff !important;
 }
+
+/* Purchase supplier search: keep the input underline-free. */
+#purchase-supplier-search,
+#purchase-supplier-search:focus,
+#purchase-supplier-search:active {
+  text-decoration: none !important;
+  border-bottom: 1px solid var(--border-color, #d1d5db) !important;
+  box-shadow: none;
+  background-image: none !important;
+}
