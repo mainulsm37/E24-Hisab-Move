@@ -85,7 +85,9 @@ function e24RenderPaymentPage() {
         : matchingCustomers.length
           ? String(matchingCustomers[0].id)
           : "")
-    : "";
+    : (customersWithDue.some(function (item) {
+        return String(item.id) === previousSelectedId;
+      }) ? previousSelectedId : "");
   db.selectedCustomerId = liveSelectedId;
   const customerSelect = document.getElementById("e24-payment-customer-select");
   if (customerSelect) {
@@ -108,6 +110,8 @@ function e24RenderPaymentPage() {
     if (customerSelect.dataset.bound !== "1") {
       customerSelect.addEventListener("change", function () {
         db.selectedCustomerId = this.value || "";
+        const searchInput = document.getElementById("e24-payment-customer-search");
+        if (searchInput) searchInput.value = "";
         e24RenderPaymentPage();
       });
       customerSelect.dataset.bound = "1";
