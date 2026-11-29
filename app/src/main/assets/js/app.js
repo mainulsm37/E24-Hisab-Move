@@ -5013,7 +5013,7 @@ if(autoRecharge)autoRecharge.addEventListener('click',async()=>{
             const hist = Array.isArray(data.smsHistory) ? data.smsHistory : [];
             const sentAt = Date.now();
             const normalizedPhone = (value) =>
-              String(value || "").replace(/\\D/g, "").replace(/^88/, "0");
+              String(value || "").replace(/\D/g, "").replace(/^88/, "0");
             const duplicateWindowMs = 60 * 1000;
             const isRecentDuplicate = hist.some((item) => {
               const previousTime = Number(item.sentAt || 0);
