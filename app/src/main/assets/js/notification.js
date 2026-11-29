@@ -284,10 +284,8 @@ function e24OpenNotification(item) {
   }
   window.switchPage(page);
   if (page === "8") {
-    const settings = [
-      ...document.querySelectorAll("#page-8 details.e24-settings-card"),
-    ].find((x) => x.querySelector("#sms-recharge-request"));
-    if (settings) settings.open = true;
+    const adminSettings = document.getElementById("e24-admin-settings");
+    if (adminSettings) adminSettings.open = true;
   }
 }
 document.addEventListener("click", (event) => {
