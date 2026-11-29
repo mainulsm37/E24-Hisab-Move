@@ -448,6 +448,25 @@ async function route(request, env) {
             currentDocument: { updateTime: mainDoc.data.updateTime }
           });
           writes.push(...await adminReferralRewardWrites(env, token, uid, new Date().toISOString()));
+        } else {
+          // A cancelled request may release its transaction ID, but only its own lock.
+          // The request update and lock deletion commit atomically to prevent races.
+          const transactionId = String(req.transactionId || "").trim().replace(/\s+/g, "").toUpperCase();
+          if (transactionId) {
+            const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(transactionId));
+            const lockId = Array.from(new Uint8Array(digest)).map(x => x.toString(16).padStart(2, "0")).join("");
+            const lockPath = "smsRechargeTransactionIds/" + lockId;
+            const lockDoc = await fs(env, token, lockPath, { allow404: true });
+            if (lockDoc.status !== 404) {
+              const lock = decodeFields(lockDoc.data.fields || {});
+              if (lock.uid === uid && lock.requestId === requestId && lock.transactionId === transactionId) {
+                writes.push({
+                  delete: "projects/" + env.FIREBASE_PROJECT_ID + "/databases/(default)/documents/" + lockPath,
+                  currentDocument: { updateTime: lockDoc.data.updateTime }
+                });
+              }
+            }
+          }
         }
         await commitAdminWrites(env, token, writes);
         return reply({ success: true, message: action === "approve" ? "RECHARGE_APPROVED" : "REQUEST_CANCELLED" }, 200, allowedOrigin);
