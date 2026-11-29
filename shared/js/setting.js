@@ -53,8 +53,6 @@ function e24PrepareProfilePhoto(file) {
   });
 }
 function e24SetupSettings() {
-  const profileSaveButton = document.getElementById("e24-save-profile");
-  if (profileSaveButton) profileSaveButton.onclick = () => e24SaveProfile();
   e24RenderPaymentSettings();
   const s = e24ReadSettings(),
     dark = document.getElementById("e24-settings-dark"),
@@ -109,6 +107,18 @@ function e24SetupSettings() {
   if (restore) restore.addEventListener("change", e24RestoreBackup);
 }
 
+// Delegate the profile-save click so it also works if the settings fragment
+// is inserted or rebuilt after the initial settings setup.
+document.addEventListener("click", (event) => {
+  const target = event.target;
+  const button = target && target.closest
+    ? target.closest("#e24-save-profile")
+    : null;
+  if (!button) return;
+  event.preventDefault();
+  e24SaveProfile();
+});
+
 async function e24SaveProfile() {
   if (!currentUser) return showToast("আগে লগইন করুন");
   const name = (
@@ -124,7 +134,11 @@ async function e24SaveProfile() {
   if (saveButton) saveButton.disabled = true;
   try {
     const profileRef = e24Store.collection("users").doc(currentUser.uid);
+    // Keep the fields required by the users/{uid} Firestore update rule.
+    await currentUser.getIdToken(true);
     const profileData = {
+      email: currentUser.email || "",
+      emailVerified: !!currentUser.emailVerified,
       name,
       mobile,
       organizationName,
