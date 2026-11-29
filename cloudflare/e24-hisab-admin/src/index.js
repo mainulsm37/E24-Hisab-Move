@@ -616,10 +616,32 @@ async function route(request, env) {
 
     return reply({ success: false, error: "NOT_FOUND" }, 404, allowedOrigin);
   } catch (e) {
-    const allowed = ["AUTH_REQUIRED","INVALID_TOKEN","EMAIL_NOT_VERIFIED","ADMIN_REQUIRED","MAIN_ADMIN_REQUIRED","INVALID_ROLE_INPUT","USER_NOT_ASSIGNED","USER_MANAGEMENT_REQUIRED","INVALID_REQUEST","REQUEST_NOT_PENDING","INVALID_RECHARGE_AMOUNT","CANNOT_DELETE_MAIN_ADMIN","AUTH_USER_DELETE_FAILED"];
-    const message = allowed.includes(e.message) ? e.message : "ADMIN_API_ERROR";
-    const status = ["AUTH_REQUIRED","INVALID_TOKEN","EMAIL_NOT_VERIFIED"].includes(message) ? 401 :
-      ["ADMIN_REQUIRED","MAIN_ADMIN_REQUIRED","USER_MANAGEMENT_REQUIRED","USER_NOT_ASSIGNED"].includes(message) ? 403 : 400;
+    const allowed = [
+      "AUTH_REQUIRED", "INVALID_TOKEN", "EMAIL_NOT_VERIFIED", "ADMIN_REQUIRED",
+      "MAIN_ADMIN_REQUIRED", "INVALID_ROLE_INPUT", "USER_NOT_ASSIGNED",
+      "USER_MANAGEMENT_REQUIRED", "INVALID_REQUEST", "REQUEST_NOT_PENDING",
+      "INVALID_RECHARGE_AMOUNT", "INVALID_PAYMENT_METHOD", "INVALID_TRANSACTION_ID",
+      "DUPLICATE_TRX", "RECHARGE_REQUEST_RETRY", "RECHARGE_ACCESS_REQUIRED",
+      "RECHARGE_COMMIT_CONFLICT", "RECHARGE_COMMIT_FAILED",
+      "CANNOT_DELETE_MAIN_ADMIN", "AUTH_USER_DELETE_FAILED"
+    ];
+    const firestoreCodes = [
+      "PERMISSION_DENIED", "FAILED_PRECONDITION", "ABORTED", "ALREADY_EXISTS",
+      "NOT_FOUND", "RESOURCE_EXHAUSTED", "UNAVAILABLE", "INTERNAL",
+      "INVALID_ARGUMENT", "DEADLINE_EXCEEDED"
+    ];
+    const rawCode = String(e && e.message || "");
+    const message = allowed.includes(rawCode) || firestoreCodes.includes(rawCode)
+      ? rawCode
+      : "ADMIN_API_ERROR";
+    console.error("E24 admin API request failed", {
+      path: new URL(request.url).pathname,
+      code: rawCode.slice(0, 80) || "UNKNOWN",
+      httpStatus: Number(e && e.status) || 0
+    });
+    const status = ["AUTH_REQUIRED", "INVALID_TOKEN", "EMAIL_NOT_VERIFIED"].includes(message) ? 401 :
+      ["ADMIN_REQUIRED", "MAIN_ADMIN_REQUIRED", "USER_MANAGEMENT_REQUIRED", "USER_NOT_ASSIGNED", "RECHARGE_ACCESS_REQUIRED"].includes(message) ? 403 :
+      ["PERMISSION_DENIED"].includes(message) ? 403 : 400;
     return reply({ success: false, error: message }, status, allowedOrigin);
   }
 }
