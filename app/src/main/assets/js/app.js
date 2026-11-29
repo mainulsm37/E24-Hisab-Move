@@ -5219,10 +5219,21 @@ This is a documented future integration point; it is intentionally not executabl
           );
         } catch (err) {
           console.error("Recharge request action failed:", err);
+          const errorMessages = {
+            REQUEST_NOT_PENDING: "রিকোয়েস্টটি আগেই অনুমোদিত বা Cancel করা হয়েছে।",
+            RECHARGE_ACCESS_REQUIRED: "আপনার Admin Role দিয়ে Recharge অনুমোদনের অনুমতি নেই।",
+            RECHARGE_COMMIT_CONFLICT: "Wallet বা Request-এর তথ্য একই সময়ে পরিবর্তিত হয়েছে। Request তালিকা Refresh করে আবার চেষ্টা করুন।",
+            RECHARGE_COMMIT_FAILED: "Firestore-এ Recharge পরিবর্তন সংরক্ষণ হয়নি। Worker-এর Error Log পরীক্ষা করতে হবে।",
+            PERMISSION_DENIED: "Firebase Firestore Permission Denied। Worker Service Account-এর অনুমতি পরীক্ষা করুন।",
+            FAILED_PRECONDITION: "Firestore-এর শর্ত পূরণ হয়নি। Worker Error Log পরীক্ষা করুন।",
+            ABORTED: "একই সময়ে অন্য পরিবর্তন হয়েছে। Refresh করে আবার চেষ্টা করুন।",
+            RESOURCE_EXHAUSTED: "Firebase সীমা অতিক্রম হয়েছে। কিছুক্ষণ পর চেষ্টা করুন।",
+            UNAVAILABLE: "Firebase সাময়িকভাবে পাওয়া যাচ্ছে না। পরে চেষ্টা করুন।",
+            ADMIN_API_ERROR: "Worker-এ অজানা সমস্যা হয়েছে। Cloudflare Worker Logs পরীক্ষা করুন।"
+          };
           showToast(
-            err.message === "REQUEST_NOT_PENDING"
-              ? "রিকোয়েস্টটি আগেই অনুমোদিত বা Cancel করা হয়েছে।"
-              : "রিকোয়েস্টের কাজটি সম্পন্ন করা যায়নি। আবার চেষ্টা করুন।",
+            errorMessages[err.message] ||
+              "Recharge অনুমোদন ব্যর্থ হয়েছে (" + String(err.message || "UNKNOWN") + ")। Worker Logs পরীক্ষা করুন।",
           );
         } finally {
           button.disabled = false;
