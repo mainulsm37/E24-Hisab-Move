@@ -264,6 +264,20 @@ function e24ToggleNotificationPanel() {
   panel.classList.toggle("show", show);
   panel.setAttribute("aria-hidden", show ? "false" : "true");
 }
+window.e24PendingAdminSettingsOpen = false;
+window.e24OpenAdminSettingsAfterAuth = function () {
+  const adminSettings = document.getElementById("e24-admin-settings");
+  if (!adminSettings || adminSettings.hidden) return false;
+  document
+    .querySelectorAll("#page-8 details.e24-settings-card")
+    .forEach((section) => {
+      section.open = false;
+    });
+  adminSettings.open = true;
+  adminSettings.scrollIntoView({ behavior: "smooth", block: "start" });
+  window.e24PendingAdminSettingsOpen = false;
+  return true;
+};
 function e24OpenNotification(item) {
   if (!item) return;
   item.read = true;
@@ -284,15 +298,9 @@ function e24OpenNotification(item) {
   }
   window.switchPage(page);
   if (page === "8") {
-    document
-      .querySelectorAll("#page-8 details.e24-settings-card")
-      .forEach((section) => {
-        section.open = false;
-      });
-    const adminSettings = document.getElementById("e24-admin-settings");
-    if (adminSettings && !adminSettings.hidden) {
-      adminSettings.open = true;
-      adminSettings.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.e24PendingAdminSettingsOpen = true;
+    if (typeof window.e24OpenAdminSettingsAfterAuth === "function") {
+      window.e24OpenAdminSettingsAfterAuth();
     }
   }
 }
