@@ -120,7 +120,9 @@ document.addEventListener("click", (event) => {
 });
 
 async function e24SaveProfile() {
-  if (!currentUser) return showToast("আগে লগইন করুন");
+  const user = firebase.auth().currentUser;
+  if (!user) return showToast("আগে লগইন করুন");
+  const store = firebase.firestore();
   const name = (
       document.getElementById("e24-settings-name").value || ""
     ).trim(),
@@ -133,12 +135,12 @@ async function e24SaveProfile() {
   const saveButton = document.querySelector(".e24-settings-actions button");
   if (saveButton) saveButton.disabled = true;
   try {
-    const profileRef = e24Store.collection("users").doc(currentUser.uid);
+    const profileRef = store.collection("users").doc(user.uid);
     // Keep the fields required by the users/{uid} Firestore update rule.
-    await currentUser.getIdToken(true);
+    await user.getIdToken(true);
     const profileData = {
-      email: currentUser.email || "",
-      emailVerified: !!currentUser.emailVerified,
+      email: user.email || "",
+      emailVerified: !!user.emailVerified,
       name,
       mobile,
       organizationName,
