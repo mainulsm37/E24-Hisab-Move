@@ -107,74 +107,58 @@ function e24SetupSettings() {
   if (restore) restore.addEventListener("change", e24RestoreBackup);
 }
 
-// Delegate the profile-save click so it also works if the settings fragment
-// is inserted or rebuilt after the initial settings setup.
-document.addEventListener("click", (event) => {
-  const target = event.target;
-  const button = target && target.closest
-    ? target.closest("#e24-save-profile")
-    : null;
-  if (!button) return;
-  event.preventDefault();
-  e24SaveProfile();
-});
-
 async function e24SaveProfile() {
-  if (!currentUser) return showToast("আগে লগইন করুন");
-  const name = (
-      document.getElementById("e24-settings-name").value || ""
-    ).trim(),
-    mobile = (
-      document.getElementById("e24-settings-mobile").value || ""
-    ).trim(),
-    organizationName = (
-      document.getElementById("e24-settings-organization").value || ""
-    ).trim();
-  const saveButton = document.querySelector(".e24-settings-actions button");
-  if (saveButton) saveButton.disabled = true;
+  let saveButton = null;
   try {
-    const profileRef = e24Store.collection("users").doc(currentUser.uid);
-    // Keep the fields required by the users/{uid} Firestore update rule.
-    await currentUser.getIdToken(true);
+    const user = firebase.auth().currentUser;
+    if (!user) {
+      showToast("আগে লগইন করুন");
+      return;
+    }
+    const store = firebase.firestore();
+    const name = (document.getElementById("e24-settings-name")?.value || "").trim();
+    const mobile = (document.getElementById("e24-settings-mobile")?.value || "").trim();
+    const organizationName = (document.getElementById("e24-settings-organization")?.value || "").trim();
+    saveButton = document.getElementById("e24-save-profile");
+    if (saveButton) {
+      saveButton.disabled = true;
+      saveButton.textContent = "সংরক্ষণ হচ্ছে...";
+    }
+    const profileRef = store.collection("users").doc(user.uid);
+    await user.getIdToken(true);
     const profileData = {
-      email: currentUser.email || "",
-      emailVerified: !!currentUser.emailVerified,
+      email: user.email || "",
+      emailVerified: !!user.emailVerified,
       name,
       mobile,
       organizationName,
       updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
     };
-    if (e24PendingProfilePhoto)
-      profileData.profilePhotoData = e24PendingProfilePhoto;
+    if (e24PendingProfilePhoto) profileData.profilePhotoData = e24PendingProfilePhoto;
     await profileRef.set(profileData, { merge: true });
-    // Confirm the committed values from the server before showing success.
     const saved = await profileRef.get({ source: "server" });
     if (!saved.exists) throw new Error("PROFILE_NOT_FOUND_AFTER_SAVE");
     const verified = saved.data() || {};
-    if (
-      (verified.name || "") !== name ||
-      (verified.mobile || "") !== mobile ||
-      (verified.organizationName || "") !== organizationName
-    )
+    if ((verified.name || "") !== name || (verified.mobile || "") !== mobile ||
+        (verified.organizationName || "") !== organizationName) {
       throw new Error("PROFILE_SAVE_NOT_VERIFIED");
+    }
     document.getElementById("e24-settings-name").value = verified.name || "";
-    document.getElementById("e24-settings-mobile").value =
-      verified.mobile || "";
-    document.getElementById("e24-settings-organization").value =
-      verified.organizationName || "";
-    if (verified.profilePhotoData)
-      e24SetProfilePhotoPreview(verified.profilePhotoData);
+    document.getElementById("e24-settings-mobile").value = verified.mobile || "";
+    document.getElementById("e24-settings-organization").value = verified.organizationName || "";
+    if (verified.profilePhotoData) e24SetProfilePhotoPreview(verified.profilePhotoData);
     window.e24OrgName = (verified.organizationName || "").trim();
     e24PendingProfilePhoto = null;
     switchPage("1");
     showToast("প্রোফাইল সংরক্ষিত হয়েছে");
   } catch (e) {
     console.error("E24 profile save failed:", e);
-    showToast(
-      "প্রোফাইল সংরক্ষণ/যাচাই হয়নি: " + (e.code || e.message || "অজানা সমস্যা"),
-    );
+    showToast("প্রোফাইল সংরক্ষণ হয়নি: " + (e.code || e.message || "অজানা সমস্যা"));
   } finally {
-    if (saveButton) saveButton.disabled = false;
+    if (saveButton) {
+      saveButton.disabled = false;
+      saveButton.textContent = "প্রোফাইল সংরক্ষণ";
+    }
   }
 }
 async function e24ChangeEmail() {
