@@ -31,6 +31,7 @@ function e24RenderPaymentSettings() {
   if (typeof window.e24RenderPaymentPage === "function")
     window.e24RenderPaymentPage();
 }
+let e24PreviousPaymentSearchQuery = "";
 function e24RenderPaymentPage() {
   const settings =
     db && db.paymentSettings && typeof db.paymentSettings === "object"
@@ -77,7 +78,11 @@ function e24RenderPaymentPage() {
       })
     : customersWithDue;
   const previousSelectedId = db.selectedCustomerId ? String(db.selectedCustomerId) : "";
-  const liveSelectedId = searchQuery
+  const deletingSearchText = searchQuery.length < e24PreviousPaymentSearchQuery.length;
+  e24PreviousPaymentSearchQuery = searchQuery;
+  const liveSelectedId = deletingSearchText
+    ? ""
+    : searchQuery
     ? (matchingCustomers.some(function (item) {
         return String(item.id) === previousSelectedId;
       })
@@ -85,7 +90,9 @@ function e24RenderPaymentPage() {
         : matchingCustomers.length
           ? String(matchingCustomers[0].id)
           : "")
-    : "";
+    : (customersWithDue.some(function (item) {
+        return String(item.id) === previousSelectedId;
+      }) ? previousSelectedId : "");
   db.selectedCustomerId = liveSelectedId;
   const customerSelect = document.getElementById("e24-payment-customer-select");
   if (customerSelect) {
@@ -108,6 +115,9 @@ function e24RenderPaymentPage() {
     if (customerSelect.dataset.bound !== "1") {
       customerSelect.addEventListener("change", function () {
         db.selectedCustomerId = this.value || "";
+        const searchInput = document.getElementById("e24-payment-customer-search");
+        if (searchInput) searchInput.value = "";
+        e24PreviousPaymentSearchQuery = "";
         e24RenderPaymentPage();
       });
       customerSelect.dataset.bound = "1";
@@ -339,3 +349,36 @@ function e24BindPaymentSettingsSave() {
   });
 }
 e24BindPaymentSettingsSave();
+
+async function e24SubmitManualPayment() {
+  const context = window.E24PaymentContext;
+  const customerId = (window.db && window.db.selectedCustomerId) || "";
+  const amountInput = document.getElementById("e24-payment-amount");
+  const amount = Number(amountInput && amountInput.value);
+  const methodInput = document.querySelector('#e24-payment-method-options input[name="pay"]:checked');
+  const method = methodInput ? methodInput.value : "cash";
+  const button = document.getElementById("e24-payment-submit");
+  if (!customerId) {
+    if (context && context.showToast) context.showToast("আগে একজন গ্রাহক নির্বাচন করুন");
+    return;
+  }
+  if (!Number.isFinite(amount) || amount <= 0) {
+    if (context && context.showToast) context.showToast("পেমেন্টের সঠিক পরিমাণ লিখুন");
+    if (amountInput) amountInput.focus();
+    return;
+  }
+  if (!context || typeof context.recordPayment !== "function") {
+    if (context && context.showToast) context.showToast("পেমেন্ট রেকর্ড করার সুবিধা এখন পাওয়া যাচ্ছে না");
+    return;
+  }
+  if (button) button.disabled = true;
+  try {
+    await context.recordPayment(customerId, amount, method);
+  } catch (error) {
+    console.error("E24 manual payment:", error);
+    if (context.showToast) context.showToast("পেমেন্ট রেকর্ড করা যায়নি। আবার চেষ্টা করুন।");
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+window.e24SubmitManualPayment = e24SubmitManualPayment;
