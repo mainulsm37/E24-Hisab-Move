@@ -1,6 +1,7 @@
 const MAIN_UID = "exITNpwyRNaWpoMWpW6BgMcMGbf2";
 const MAIN_EMAIL = "mainul.ru.ac.bd@gmail.com";
 const ORIGIN = "https://mainulru.github.io";
+const ALLOWED_ORIGINS = [ORIGIN, "https://mainulsm37.github.io"];
 
 const reply = (body, status = 200, origin = ORIGIN) => new Response(JSON.stringify(body), {
   status,
@@ -226,7 +227,7 @@ async function commitAdminWrites(env, token, writes) {
 }
 async function route(request, env) {
   const origin = request.headers.get("Origin") || "";
-  const allowedOrigin = origin === ORIGIN || origin === "null" || origin === "http://localhost" || origin === "http://127.0.0.1" ? origin : ORIGIN;
+  const allowedOrigin = ALLOWED_ORIGINS.includes(origin) || origin === "null" || origin === "http://localhost" || origin === "http://127.0.0.1" ? origin : ORIGIN;
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: {
     "Access-Control-Allow-Origin": allowedOrigin,
     "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
@@ -262,7 +263,7 @@ async function route(request, env) {
       const body = await request.json();
       const amount = Number(body.amount);
       const paymentMethod = String(body.paymentMethod || "");
-      const transactionId = String(body.transactionId || "").trim().replace(/\\s+/g, "").toUpperCase();
+      const transactionId = String(body.transactionId || "").trim().replace(/\s+/g, "").toUpperCase();
       if (!Number.isFinite(amount) || amount < 10 || amount > 10000 || Math.round(amount * 100) !== amount * 100) {
         throw new Error("INVALID_RECHARGE_AMOUNT");
       }
@@ -274,7 +275,7 @@ async function route(request, env) {
         const doc = await fs(env, token, path);
         const data = decodeFields(doc.data.fields || {});
         const requests = Array.isArray(data.smsRechargeRequests) ? data.smsRechargeRequests : [];
-        if (requests.some(x => String(x.transactionId || "").replace(/\\s+/g, "").toUpperCase() === transactionId)) {
+        if (requests.some(x => String(x.transactionId || "").replace(/\s+/g, "").toUpperCase() === transactionId)) {
           throw new Error("DUPLICATE_TRX");
         }
         const now = new Date();
