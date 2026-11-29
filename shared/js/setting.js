@@ -6,11 +6,7 @@ function e24ReadSettings() {
   }
 }
 let e24PendingProfilePhoto = null;
-try {
-  window.e24OrgName = localStorage.getItem("e24-profile-org-name") || "";
-} catch (_) {
-  window.e24OrgName = "";
-}
+window.e24OrgName = "";
 function e24SetProfilePhotoPreview(dataUrl) {
   const preview = document.getElementById("e24-profile-photo-preview");
   if (!preview) return;
