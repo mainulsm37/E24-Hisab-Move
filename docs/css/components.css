@@ -6111,7 +6111,7 @@ body.e24-long-page #page-9 #supplier-form-view .supplier-form-header {
 #page-10 .purchase-page-shell {
   padding: 0 !important;
   min-width: 0 !important;
-  overflow-x: hidden !important;
+  overflow: visible !important;
 }
 
 
@@ -6142,18 +6142,10 @@ body.e24-long-page .screen-body {
 }
 
 
-/* Sticky supplier/purchase headers: prevent horizontal clipping from creating nested scroll containers. */
-body.e24-long-page #page-9 .supplier-page-shell,
-body.e24-long-page #page-9 .supplier-page-content,
-body.e24-long-page #page-9 #supplier-form-view,
-body.e24-long-page #page-9 .supplier-form-body,
-body.e24-long-page #page-9 #supplier-detail-view,
-body.e24-long-page #page-10 .purchase-page-shell,
-body.e24-long-page #page-10 .purchase-page-content {
-  overflow-x: clip !important;
-  overflow-y: visible !important;
-}
+/* Keep the page shell transparent to the .screen-body scroller.
+   Any overflow value other than visible here can break sticky headers. */
 body.e24-long-page #page-9 .supplier-page-shell,
 body.e24-long-page #page-10 .purchase-page-shell {
+  overflow: visible !important;
   min-height: max-content !important;
 }
