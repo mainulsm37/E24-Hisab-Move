@@ -50,6 +50,14 @@ service cloud.firestore {
     }
 
     match /users/{userId} {
+      // Recharge request documents are readable by their owner and Full/Main Admin.
+      // All client writes are blocked; only the trusted Admin Worker can change them.
+      match /smsRechargeRequests/{requestId} {
+        allow read: if signedIn()
+          && (request.auth.uid == userId || canManageUser(userId));
+        allow write: if false;
+      }
+
       // Only the account owner and Full/Main Admin may open a user profile.
       allow get: if signedIn() && (request.auth.uid == userId || canManageUser(userId));
       // Listing all profiles is reserved for Full and Main Admin. Limited Admin cannot list profiles.
