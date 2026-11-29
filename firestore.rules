@@ -92,24 +92,24 @@ service cloud.firestore {
           && (request.auth.uid == userId || canManageUser(userId));
 
         // A new main ledger starts with zero SMS Wallet balance.
-        allow create: if canManageUser(userId)
-          || (signedIn()
-            && request.auth.uid == userId
-            && (documentId != 'main'
-              || ((!('smsWalletBalance' in request.resource.data)
-                    || request.resource.data.smsWalletBalance == 0)
-                  && (!('smsRechargeRequests' in request.resource.data)
-                    || (request.resource.data.smsRechargeRequests is list
-                      && request.resource.data.smsRechargeRequests.size() == 0))));
+        allow create: if (canManageUser(userId)
+              || (signedIn() && request.auth.uid == userId))
+          && (!('smsRechargeRequests' in request.resource.data)
+            || (request.resource.data.smsRechargeRequests is list
+              && request.resource.data.smsRechargeRequests.size() == 0))
+          && (documentId != 'main'
+            || !('smsWalletBalance' in request.resource.data)
+            || request.resource.data.smsWalletBalance == 0);
 
-        // Owners may debit their wallet, but cannot increase it or modify recharge requests.
-        // Recharge requests are created/updated only by the trusted Admin Worker.
-        allow update: if canManageUser(userId)
-          || (signedIn()
-            && request.auth.uid == userId
-            && (documentId != 'main'
-              || (ownerWalletBalanceCannotIncrease()
-                && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['smsRechargeRequests']))));
+        // No browser client, including admins, may alter recharge request records.
+        // Only the trusted Admin Worker can create or change those records.
+        allow update: if (
+            canManageUser(userId)
+            || (signedIn()
+              && request.auth.uid == userId
+              && (documentId != 'main' || ownerWalletBalanceCannotIncrease()))
+          )
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['smsRechargeRequests']);
 
         allow delete: if canManageUser(userId);
       }
