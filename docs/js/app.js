@@ -3660,6 +3660,12 @@ function printLedger() {
   });
   async function e24LoadReferralPanel() {
     const status = document.getElementById("e24-referral-status");
+    const codeBox = document.getElementById("e24-referral-code");
+    const countBox = document.getElementById("e24-referral-count");
+    const bonusBox = document.getElementById("e24-referral-bonus");
+    // Referral UI is optional during older cached app versions; never block app startup.
+    if (!status || !codeBox || !countBox || !bonusBox) return;
+    status.textContent = "Referral তথ্য লোড হচ্ছে...";
     try {
       const pending = localStorage.getItem("e24PendingReferralCode") || "";
       if (pending) {
@@ -3674,22 +3680,20 @@ function printLedger() {
         }
       }
       const data = await e24ReferralRequest("/referral/profile");
-      document.getElementById("e24-referral-code").textContent =
-        data.referralCode || "—";
-      document.getElementById("e24-referral-count").textContent = Number(
+      codeBox.textContent = data.referralCode || "—";
+      countBox.textContent = Number(
         data.successfulReferrals || 0,
       ).toLocaleString("bn-BD");
-      document.getElementById("e24-referral-bonus").textContent =
+      bonusBox.textContent =
         "৳ " + Number(data.bonusTotal || 0).toLocaleString("bn-BD");
-      if (status)
-        status.textContent =
-          "বন্ধুকে কোডটি দিন। প্রথম সফল রিচার্জে একবার ৳৫ বোনাস পাবেন।";
+      status.textContent =
+        "বন্ধুকে কোডটি দিন। প্রথম সফল রিচার্জে একবার ৳৫ বোনাস পাবেন।";
     } catch (err) {
-      document.getElementById("e24-referral-code").textContent =
-        "সার্ভার আপডেট প্রয়োজন";
-      if (status)
-        status.textContent =
-          "Referral সুবিধা চালু করতে সার্ভার আপডেট করতে হবে।";
+      codeBox.textContent = "—";
+      countBox.textContent = "০";
+      bonusBox.textContent = "৳ ০";
+      status.textContent =
+        "Referral সুবিধা চালু করতে সার্ভার আপডেট করতে হবে।";
       console.warn("Referral panel load failed:", err.message);
     }
   }
