@@ -547,7 +547,7 @@ function printLedger() {
     heading.textContent = item.title || "লেনদেনটি রেকর্ড করা হয়েছে";
     heading.style.cssText = "font-size:21px;margin:0 20px 6px;color:#173b27";
     const sub = document.createElement("p");
-    sub.textContent = "আপনার হিসাব সফলভাবে সংরক্ষণ হয়েছে";
+    sub.textContent = item.subtitle || "আপনার হিসাব সফলভাবে সংরক্ষণ হয়েছে";
     sub.style.cssText = "margin:0 0 18px;color:#667085;font-size:14px";
     const amount = document.createElement("div");
     amount.textContent = amountText;
@@ -1307,7 +1307,7 @@ function printLedger() {
         refreshAll();
         e24RenderNotifications();
         const customer = db.customers.find((item) => String(item.id) === String(cid));
-        e24ShowTransactionConfirmation({ title: db.txType === "জমা" ? "বাকি আদায় সফল হয়েছে" : "বিক্রির হিসাব রেকর্ড হয়েছে", partyLabel: "গ্রাহক", name: customer?.name || "নাম নেই", phone: customer?.phone || "—", amount: amount, previousDue: previousDue, paid: db.txType === "জমা" ? amount : initialPaid, currentDue: updatedDue, date: selectedDate.toLocaleDateString("bn-BD") });
+        e24ShowTransactionConfirmation({ title: db.txType === "জমা" ? (previousDue > 0 && updatedDue <= 0 ? "হিসাব সম্পূর্ণ পরিশোধিত" : "বাকি আদায় সফল হয়েছে") : "বিক্রির হিসাব রেকর্ড হয়েছে", subtitle: db.txType === "জমা" && previousDue > 0 && updatedDue <= 0 ? "গ্রাহকের সব বকেয়া পরিশোধ সম্পন্ন হয়েছে" : "আপনার হিসাব সফলভাবে সংরক্ষণ হয়েছে", partyLabel: "গ্রাহক", name: customer?.name || "নাম নেই", phone: customer?.phone || "—", amount: amount, previousDue: previousDue, paid: db.txType === "জমা" ? amount : initialPaid, currentDue: updatedDue, date: selectedDate.toLocaleDateString("bn-BD") });
       }
     };
   }
