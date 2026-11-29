@@ -266,7 +266,7 @@ async function route(request, env) {
       if (!Number.isFinite(amount) || amount < 10 || amount > 10000 || Math.round(amount * 100) !== amount * 100) {
         throw new Error("INVALID_RECHARGE_AMOUNT");
       }
-      if (!["bKash", "Nagad", "Rocket"].includes(paymentMethod)) throw new Error("INVALID_PAYMENT_METHOD");
+      if (!["bKash", "Nagad"].includes(paymentMethod)) throw new Error("INVALID_PAYMENT_METHOD");
       if (!/^[A-Z0-9_-]{5,80}$/.test(transactionId)) throw new Error("INVALID_TRANSACTION_ID");
       const path = "users/" + encodeURIComponent(caller.uid) + "/data/main";
       let savedRequest = null;
