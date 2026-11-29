@@ -290,7 +290,10 @@ function e24OpenNotification(item) {
         section.open = false;
       });
     const adminSettings = document.getElementById("e24-admin-settings");
-    if (adminSettings && !adminSettings.hidden) adminSettings.open = true;
+    if (adminSettings && !adminSettings.hidden) {
+      adminSettings.open = true;
+      adminSettings.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   }
 }
 document.addEventListener("click", (event) => {
