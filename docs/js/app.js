@@ -4320,15 +4320,20 @@ function printLedger() {
                 "/referral/validate?code=" +
                 encodeURIComponent(referralCode),
             );
-            if (vr.ok) {
-              const vd = await vr.json();
-              if (vd.valid !== true) {
-                error.textContent = "Referral Code সঠিক নয়। আবার পরীক্ষা করুন।";
-                return;
-              }
+            if (!vr.ok) {
+              error.textContent =
+                "Referral Code যাচাই করা যাচ্ছে না। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন, অথবা কোড ছাড়া নিবন্ধন করুন।";
+              return;
+            }
+            const vd = await vr.json();
+            if (vd.valid !== true) {
+              error.textContent = "Referral Code সঠিক নয়। আবার পরীক্ষা করুন।";
+              return;
             }
           } catch (_) {
-            /* If the Worker update is not deployed yet, retain the code and retry after deployment. */
+            error.textContent =
+              "Referral Code যাচাই করা যাচ্ছে না। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন, অথবা কোড ছাড়া নিবন্ধন করুন।";
+            return;
           }
         }
         error.textContent = "অ্যাকাউন্ট তৈরি হচ্ছে...";
