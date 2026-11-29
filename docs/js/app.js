@@ -2749,7 +2749,11 @@ function printLedger() {
           : matchingSuppliers.length
             ? String(matchingSuppliers[0].id)
             : "")
-      : "";
+      : suppliers.some((supplier) =>
+          String(supplier.id) === previousSelectedId,
+        )
+        ? previousSelectedId
+        : "";
     db.selectedSupplierId = liveSelectedId;
 
     select.textContent = "";
@@ -2816,9 +2820,12 @@ function printLedger() {
       : "";
     const select = document.getElementById("purchase-supplier-select");
     if (!select.dataset.purchaseSupplierChangeBound) {
-      select.addEventListener("change", () =>
-        window.e24SelectPurchaseSupplier(select.value),
-      );
+      select.addEventListener("change", () => {
+        window.e24SelectPurchaseSupplier(select.value);
+        const search = document.getElementById("purchase-supplier-search");
+        if (search) search.value = "";
+        window.e24FilterPurchaseSuppliers("");
+      });
       select.dataset.purchaseSupplierChangeBound = "1";
     }
     const search = document.getElementById("purchase-supplier-search");
