@@ -284,8 +284,13 @@ function e24OpenNotification(item) {
   }
   window.switchPage(page);
   if (page === "8") {
+    document
+      .querySelectorAll("#page-8 details.e24-settings-card")
+      .forEach((section) => {
+        section.open = false;
+      });
     const adminSettings = document.getElementById("e24-admin-settings");
-    if (adminSettings) adminSettings.open = true;
+    if (adminSettings && !adminSettings.hidden) adminSettings.open = true;
   }
 }
 document.addEventListener("click", (event) => {
