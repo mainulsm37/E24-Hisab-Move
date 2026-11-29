@@ -514,6 +514,93 @@ function printLedger() {
       return false;
     }
   }
+
+  function e24ShowTransactionConfirmation(data) {
+    const item = data || {};
+    const old = document.getElementById("e24-transaction-confirmation");
+    if (old) old.remove();
+    const amountText = "৳ " + Number(item.amount || 0).toLocaleString("en-IN");
+    const shareText = [
+      "E24 Hisab — " + String(item.title || "লেনদেন সফল"),
+      String(item.partyLabel || "নাম") + ": " + String(item.name || ""),
+      "মোবাইল: " + String(item.phone || "—"),
+      "লেনদেনের পরিমাণ: " + amountText,
+      "আগের বকেয়া: ৳ " + Number(item.previousDue || 0).toLocaleString("en-IN"),
+      "জমা: ৳ " + Number(item.paid || 0).toLocaleString("en-IN"),
+      "বর্তমান বকেয়া: ৳ " + Number(item.currentDue || 0).toLocaleString("en-IN"),
+      "তারিখ: " + String(item.date || new Date().toLocaleDateString("bn-BD")),
+    ].join("\n");
+    const overlay = document.createElement("div");
+    overlay.id = "e24-transaction-confirmation";
+    overlay.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(12,25,18,.62);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto";
+    const panel = document.createElement("div");
+    panel.style.cssText = "position:relative;width:min(100%,430px);max-height:92vh;overflow:auto;background:#fff;border-radius:22px;padding:26px 20px 20px;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.25);color:#202124";
+    const close = document.createElement("button");
+    close.type = "button"; close.textContent = "×";
+    close.setAttribute("aria-label", "বন্ধ করুন");
+    close.style.cssText = "position:absolute;right:14px;top:8px;border:0;background:transparent;font-size:30px;color:#667085;cursor:pointer";
+    close.onclick = () => overlay.remove();
+    const mark = document.createElement("div");
+    mark.textContent = "✓";
+    mark.style.cssText = "width:72px;height:72px;margin:8px auto 14px;border-radius:50%;background:#e6f6ec;color:#159447;font-size:48px;line-height:72px;font-weight:700";
+    const heading = document.createElement("h2");
+    heading.textContent = item.title || "লেনদেনটি রেকর্ড করা হয়েছে";
+    heading.style.cssText = "font-size:21px;margin:0 20px 6px;color:#173b27";
+    const sub = document.createElement("p");
+    sub.textContent = "আপনার হিসাব সফলভাবে সংরক্ষণ হয়েছে";
+    sub.style.cssText = "margin:0 0 18px;color:#667085;font-size:14px";
+    const amount = document.createElement("div");
+    amount.textContent = amountText;
+    amount.style.cssText = "font-size:30px;font-weight:800;color:#16834b;margin-bottom:16px";
+    const details = document.createElement("div");
+    details.style.cssText = "text-align:left;background:#f7faf8;border:1px solid #e5eee8;border-radius:14px;padding:13px 15px;margin-bottom:17px;font-size:14px";
+    const rows = [
+      [String(item.partyLabel || "নাম"), item.name || "—"],
+      ["মোবাইল", item.phone || "—"],
+      ["আগের বকেয়া", "৳ " + Number(item.previousDue || 0).toLocaleString("en-IN")],
+      ["জমা", "৳ " + Number(item.paid || 0).toLocaleString("en-IN")],
+      ["বর্তমান বকেয়া", "৳ " + Number(item.currentDue || 0).toLocaleString("en-IN")],
+      ["তারিখ", item.date || new Date().toLocaleDateString("bn-BD")],
+    ];
+    rows.forEach(([label, value]) => {
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid #e8eee9";
+      const left = document.createElement("span"); left.textContent = label; left.style.color = "#667085";
+      const right = document.createElement("strong"); right.textContent = String(value); right.style.textAlign = "right";
+      row.append(left, right); details.appendChild(row);
+    });
+    const actions = document.createElement("div");
+    actions.style.cssText = "display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px";
+    const makeButton = (label, color, callback) => {
+      const button = document.createElement("button"); button.type = "button"; button.textContent = label;
+      button.style.cssText = "border:0;border-radius:11px;padding:12px 8px;background:" + color + ";color:#fff;font-size:14px;font-weight:700;cursor:pointer";
+      button.onclick = callback; return button;
+    };
+    const copy = () => {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareText).then(() => showToast("লেনদেনের তথ্য কপি হয়েছে")).catch(() => showToast("কপি করা যায়নি"));
+      } else showToast("এই ডিভাইসে কপি সুবিধা পাওয়া যাচ্ছে না");
+    };
+    const share = () => {
+      if (navigator.share) navigator.share({ title: "E24 Hisab", text: shareText }).catch(() => {});
+      else window.open("https://wa.me/?text=" + encodeURIComponent(shareText), "_blank");
+    };
+    actions.append(
+      makeButton("তথ্য কপি", "#16834b", copy),
+      makeButton("শেয়ার করুন", "#1877f2", share),
+      makeButton("WhatsApp", "#20a464", () => window.open("https://wa.me/?text=" + encodeURIComponent(shareText), "_blank")),
+      makeButton("SMS", "#536579", () => { window.location.href = "sms:?body=" + encodeURIComponent(shareText); }),
+    );
+    const done = makeButton("সম্পন্ন", "#263b30", () => overlay.remove());
+    done.style.gridColumn = "1 / -1";
+    actions.appendChild(done);
+    panel.append(close, mark, heading, sub, amount, details, actions);
+    overlay.appendChild(panel);
+    overlay.addEventListener("click", (event) => { if (event.target === overlay) overlay.remove(); });
+    document.body.appendChild(overlay);
+  }
+  window.e24ShowTransactionConfirmation = e24ShowTransactionConfirmation;
+
   function validTransactions() {
     const customerIds = new Set(db.customers.map((c) => String(c.id)));
     return db.transactions.filter((t) => customerIds.has(String(t.customerId)));
@@ -1219,6 +1306,8 @@ function printLedger() {
       if (saved) {
         refreshAll();
         e24RenderNotifications();
+        const customer = db.customers.find((item) => String(item.id) === String(cid));
+        e24ShowTransactionConfirmation({ title: db.txType === "জমা" ? "বাকি আদায় সফল হয়েছে" : "বিক্রির হিসাব রেকর্ড হয়েছে", partyLabel: "গ্রাহক", name: customer?.name || "নাম নেই", phone: customer?.phone || "—", amount: amount, previousDue: previousDue, paid: db.txType === "জমা" ? amount : initialPaid, currentDue: updatedDue, date: selectedDate.toLocaleDateString("bn-BD") });
       }
     };
   }
@@ -2870,7 +2959,7 @@ function printLedger() {
     document.getElementById("purchase-total").textContent = money(0);
     switchPage("10");
   };
-  window.e24SavePurchase = () => {
+  window.e24SavePurchase = async () => {
     const selectedSupplier = document.getElementById(
       "purchase-supplier-select",
     ).value;
@@ -2929,13 +3018,19 @@ function printLedger() {
         amount: paid,
         date,
       });
-    save(
+    const supplierId = db.selectedSupplierId;
+    const supplier = (db.suppliers || []).find((item) => String(item.id) === String(supplierId));
+    const previousDue = supplierBalance(supplierId);
+    const saved = await save(
       paid < amount
         ? "ক্রয় ও জমা সংরক্ষিত হয়েছে, বাকি হিসাব যোগ হয়েছে"
         : "ক্রয় ও জমা সংরক্ষিত হয়েছে",
     );
-    e24ShowSupplier(db.selectedSupplierId);
+    if (!saved) return;
+    const currentDue = supplierBalance(supplierId);
+    e24ShowSupplier(supplierId);
     refreshHome();
+    e24ShowTransactionConfirmation({ title: "ক্রয়ের হিসাব সফলভাবে রেকর্ড হয়েছে", partyLabel: "সাপ্লায়ার", name: supplier?.name || "সাপ্লায়ার", phone: supplier?.phone || "—", amount: amount, previousDue: previousDue, paid: paid, currentDue: currentDue, date: date });
   };
   window.e24SupplierEntry = (type) => {
     if (type === 2) {
@@ -3657,6 +3752,25 @@ function printLedger() {
       return e24Store;
     },
     showToast: showToast,
+    async recordPayment(customerId, amount, method) {
+      const customer = (db.customers || []).find((item) => String(item.id) === String(customerId));
+      const value = Number(amount);
+      if (!customer) { showToast("গ্রাহক নির্বাচন করুন"); return false; }
+      const previousDue = customerTotals(customerId).due;
+      if (!Number.isFinite(value) || value <= 0 || value > previousDue) { showToast("পেমেন্টের পরিমাণ বর্তমান বকেয়ার মধ্যে হতে হবে"); return false; }
+      const now = new Date();
+      const date = now.toLocaleDateString("bn-BD");
+      const methodNames = { cash: "নগদ", bkash: "বিকাশ", nagad: "নগদ", bank: "ব্যাংক" };
+      db.transactions.push({ id: id(), customerId: customerId, type: "জমা", amount: value, paid: 0, note: "পেমেন্ট করুন — " + (methodNames[method] || "নগদ"), date: date, time: now.toLocaleTimeString("bn-BD", { hour: "numeric", minute: "2-digit" }) });
+      db.selectedCustomerId = customerId;
+      const saved = await save("পেমেন্ট সফলভাবে রেকর্ড হয়েছে");
+      if (!saved) { db.transactions.pop(); return false; }
+      const currentDue = customerTotals(customerId).due;
+      refreshAll();
+      if (typeof window.e24RenderPaymentPage === "function") window.e24RenderPaymentPage();
+      e24ShowTransactionConfirmation({ title: "পেমেন্ট সফলভাবে রেকর্ড হয়েছে", partyLabel: "গ্রাহক", name: customer.name || "নাম নেই", phone: customer.phone || "—", amount: value, previousDue: previousDue, paid: value, currentDue: currentDue, date: date });
+      return true;
+    },
   };
   // Shared bridge for backup/restore code loaded outside this data scope.
   window.E24BackupContext = {
