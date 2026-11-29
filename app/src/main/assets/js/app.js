@@ -2749,7 +2749,8 @@ function printLedger() {
           );
       });
   });
-  window.e24FilterPurchaseSuppliers = (value) => {
+  let e24PreviousPurchaseSupplierQuery = "";
+  window.e24FilterPurchaseSuppliers = (value, preserveSelectedId = "") => {
     const search = document.getElementById("purchase-supplier-search");
     const searchValue = String(value || "");
     const query = searchValue.trim().toLocaleLowerCase();
@@ -2769,14 +2770,16 @@ function printLedger() {
     const select = document.getElementById("purchase-supplier-select");
     if (!select) return;
 
-    // Match the Payment page: while searching, select the first match automatically.
-    const previousSelectedId = db.selectedSupplierId
-      ? String(db.selectedSupplierId)
-      : "";
-    // Any search edit starts a fresh match; clearing search leaves selection empty.
-    const liveSelectedId = query && matchingSuppliers.length
-      ? String(matchingSuppliers[0].id)
-      : "";
+    // Deleting search text clears the selection; typing selects the first match.
+    const deletingSearchText = query.length < e24PreviousPurchaseSupplierQuery.length;
+    e24PreviousPurchaseSupplierQuery = query;
+    const liveSelectedId = preserveSelectedId && matchingSuppliers.some(
+      (supplier) => String(supplier.id) === String(preserveSelectedId),
+    )
+      ? String(preserveSelectedId)
+      : !deletingSearchText && query && matchingSuppliers.length
+        ? String(matchingSuppliers[0].id)
+        : "";
     db.selectedSupplierId = liveSelectedId;
 
     select.textContent = "";
@@ -2844,10 +2847,11 @@ function printLedger() {
     const select = document.getElementById("purchase-supplier-select");
     if (!select.dataset.purchaseSupplierChangeBound) {
       select.addEventListener("change", () => {
-        window.e24SelectPurchaseSupplier(select.value);
+        const selectedId = select.value;
+        window.e24SelectPurchaseSupplier(selectedId);
         const search = document.getElementById("purchase-supplier-search");
         if (search) search.value = "";
-        window.e24FilterPurchaseSuppliers("");
+        window.e24FilterPurchaseSuppliers("", selectedId);
       });
       select.dataset.purchaseSupplierChangeBound = "1";
     }
