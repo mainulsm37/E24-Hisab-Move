@@ -188,7 +188,7 @@ async function e24GetReauthenticatedUser() {
 async function e24ChangeEmail() {
   const emailField = document.getElementById("e24-account-new-email");
   const email = (emailField?.value || "").trim().toLowerCase();
-  if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return showToast("সঠিক নতুন Email লিখুন");
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showToast("সঠিক নতুন Email লিখুন");
   const button = document.getElementById("e24-account-change-email");
   if (button) button.disabled = true;
   try {
