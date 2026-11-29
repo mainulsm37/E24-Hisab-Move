@@ -219,9 +219,18 @@ async function commitAdminWrites(env, token, writes) {
   });
   const result = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const error = new Error(response.status === 409 || response.status === 400 ? "RECHARGE_COMMIT_CONFLICT" : "RECHARGE_COMMIT_FAILED");
+    const errorCode = response.status === 409 ? "RECHARGE_COMMIT_CONFLICT" :
+      response.status === 400 ? "RECHARGE_COMMIT_INVALID_ARGUMENT" : "RECHARGE_COMMIT_FAILED";
+    const error = new Error(errorCode);
     error.status = response.status;
     error.firestoreCode = String(result.error?.status || "");
+    error.firestoreMessage = String(result.error?.message || "").slice(0, 500);
+    error.writeSummary = writes.map((write, index) => ({
+      index,
+      operation: write.update ? "update" : write.create ? "create" : write.delete ? "delete" : "unknown",
+      fieldPaths: write.updateMask?.fieldPaths || [],
+      hasPrecondition: Boolean(write.currentDocument)
+    }));
     throw error;
   }
   return result;
@@ -623,7 +632,7 @@ async function route(request, env) {
       "USER_MANAGEMENT_REQUIRED", "INVALID_REQUEST", "REQUEST_NOT_PENDING",
       "INVALID_RECHARGE_AMOUNT", "INVALID_PAYMENT_METHOD", "INVALID_TRANSACTION_ID",
       "DUPLICATE_TRX", "RECHARGE_REQUEST_RETRY", "RECHARGE_ACCESS_REQUIRED",
-      "RECHARGE_COMMIT_CONFLICT", "RECHARGE_COMMIT_FAILED",
+      "RECHARGE_COMMIT_CONFLICT", "RECHARGE_COMMIT_INVALID_ARGUMENT", "RECHARGE_COMMIT_FAILED",
       "CANNOT_DELETE_MAIN_ADMIN", "AUTH_USER_DELETE_FAILED"
     ];
     const firestoreCodes = [
@@ -639,7 +648,9 @@ async function route(request, env) {
       path: new URL(request.url).pathname,
       code: rawCode.slice(0, 80) || "UNKNOWN",
       httpStatus: Number(e && e.status) || 0,
-      firestoreCode: String(e && e.firestoreCode || "")
+      firestoreCode: String(e && e.firestoreCode || ""),
+      firestoreMessage: String(e && e.firestoreMessage || "").slice(0, 500),
+      writeSummary: Array.isArray(e && e.writeSummary) ? e.writeSummary : []
     });
     const status = ["AUTH_REQUIRED", "INVALID_TOKEN", "EMAIL_NOT_VERIFIED"].includes(message) ? 401 :
       ["ADMIN_REQUIRED", "MAIN_ADMIN_REQUIRED", "USER_MANAGEMENT_REQUIRED", "USER_NOT_ASSIGNED", "RECHARGE_ACCESS_REQUIRED"].includes(message) ? 403 :
