@@ -14,7 +14,7 @@ Set these in Cloudflare Worker → Settings → Variables and Secrets:
 **Plain-text variables**
 - `FIREBASE_API_KEY` — Firebase web API key from the existing E24 Firebase config
 - `FIREBASE_PROJECT_ID` — `e24-hisab`
-- `ALLOWED_ORIGINS` — `https://mainulru.github.io,null`
+- `ALLOWED_ORIGINS` — `https://mainulsm37.github.io,https://mainulru.github.io,null` (the GitHub Pages browser Origin is the hostname only; the `/E24-Hisab-Move/` path is not part of Origin).
 
 The service account must belong to the E24 Firebase project and have permission to read/write Firestore. Prefer a dedicated service account with only the minimum Firestore permissions.
 

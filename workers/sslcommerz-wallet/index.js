@@ -68,7 +68,7 @@ function fieldsToObject(fields = {}) {
 }
 function allowedOrigin(request, env) {
   const origin = request.headers.get("Origin") || "";
-  const allowed = (env.ALLOWED_ORIGINS || "https://mainulru.github.io")
+  const allowed = (env.ALLOWED_ORIGINS || "https://mainulsm37.github.io,https://mainulru.github.io")
     .split(",").map(x => x.trim()).filter(Boolean);
   return allowed.includes(origin) || origin === "null" ? origin : allowed[0];
 }
