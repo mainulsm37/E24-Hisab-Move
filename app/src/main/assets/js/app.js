@@ -2999,6 +2999,9 @@ function printLedger() {
       return;
     }
     const date = new Date().toLocaleDateString("bn-BD");
+    const supplierId = db.selectedSupplierId;
+    const supplier = (db.suppliers || []).find((item) => String(item.id) === String(supplierId));
+    const previousDue = supplierBalance(supplierId);
     db.supplierTransactions = db.supplierTransactions || [];
     db.supplierTransactions.push({
       id: id(),
@@ -3018,9 +3021,6 @@ function printLedger() {
         amount: paid,
         date,
       });
-    const supplierId = db.selectedSupplierId;
-    const supplier = (db.suppliers || []).find((item) => String(item.id) === String(supplierId));
-    const previousDue = supplierBalance(supplierId);
     const saved = await save(
       paid < amount
         ? "ক্রয় ও জমা সংরক্ষিত হয়েছে, বাকি হিসাব যোগ হয়েছে"
