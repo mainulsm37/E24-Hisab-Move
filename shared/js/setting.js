@@ -8,9 +8,6 @@ function e24ReadSettings() {
 let e24PendingProfilePhoto = null;
 window.e24OrgName = "";
 function e24SetProfilePhotoPreview(dataUrl) {
-  window.e24ProfilePhotoData = typeof dataUrl === "string" ? dataUrl : "";
-  if (typeof window.e24ApplyHomeHeaderProfilePhoto === "function")
-    window.e24ApplyHomeHeaderProfilePhoto(window.e24ProfilePhotoData);
   const preview = document.getElementById("e24-profile-photo-preview");
   if (!preview) return;
   preview.innerHTML = "";
@@ -110,6 +107,21 @@ function e24SetupSettings() {
   if (restore) restore.addEventListener("change", e24RestoreBackup);
 }
 
+// Delegate the profile-save click so it also works if the settings fragment
+// is inserted or rebuilt after the initial settings setup.
+document.addEventListener("click", (event) => {
+  const target = event.target;
+  const button = target && target.closest
+    ? target.closest("#e24-save-profile")
+    : null;
+  if (!button) return;
+  event.preventDefault();
+  e24SaveProfile().catch((error) => {
+    console.error('E24 profile save handler failed:', error);
+    showToast('প্রোফাইল সংরক্ষণ হয়নি: ' + (error.code || error.message || 'অজানা সমস্যা'));
+  });
+});
+
 async function e24SaveProfile() {
   let saveButton = null;
   try {
@@ -151,10 +163,8 @@ async function e24SaveProfile() {
     document.getElementById("e24-settings-organization").value = verified.organizationName || "";
     if (verified.profilePhotoData) e24SetProfilePhotoPreview(verified.profilePhotoData);
     window.e24OrgName = (verified.organizationName || "").trim();
-    try {
-      localStorage.setItem("e24-profile-org-name", window.e24OrgName);
-    } catch (_) {}
     e24PendingProfilePhoto = null;
+    switchPage("1");
     showToast("প্রোফাইল সংরক্ষিত হয়েছে");
   } catch (e) {
     console.error("E24 profile save failed:", e);
@@ -166,35 +176,70 @@ async function e24SaveProfile() {
     }
   }
 }
+async function e24GetReauthenticatedUser() {
+  const user = firebase.auth().currentUser;
+  const currentPassword = document.getElementById("e24-account-current-password")?.value || "";
+  if (!user || !user.email) throw new Error("AUTH_REQUIRED");
+  if (!currentPassword) throw new Error("CURRENT_PASSWORD_REQUIRED");
+  const credential = firebase.auth.EmailAuthProvider.credential(user.email, currentPassword);
+  await user.reauthenticateWithCredential(credential);
+  return user;
+}
 async function e24ChangeEmail() {
-  if (!currentUser) return;
-  const email = prompt("নতুন Email address লিখুন:");
-  if (!email) return;
+  const emailField = document.getElementById("e24-account-new-email");
+  const email = (emailField?.value || "").trim().toLowerCase();
+  if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return showToast("সঠিক নতুন Email লিখুন");
+  const button = document.getElementById("e24-account-change-email");
+  if (button) button.disabled = true;
   try {
-    await currentUser.updateEmail(email.trim());
-    await e24Store
-      .collection("users")
-      .doc(currentUser.uid)
-      .set({ email: email.trim() }, { merge: true });
-    document.getElementById("e24-account-email").textContent = email.trim();
+    const user = await e24GetReauthenticatedUser();
+    if (email === String(user.email || "").toLowerCase()) throw new Error("EMAIL_UNCHANGED");
+    await user.updateEmail(email);
+    await firebase.firestore().collection("users").doc(user.uid).set({ email, emailVerified: !!user.emailVerified }, { merge: true });
+    const display = document.getElementById("e24-account-email");
+    if (display) display.textContent = user.email || email;
+    if (emailField) emailField.value = "";
+    const current = document.getElementById("e24-account-current-password");
+    if (current) current.value = "";
     showToast("Email পরিবর্তন হয়েছে। নতুন Email যাচাই করুন।");
   } catch (e) {
-    showToast(
-      e.code === "auth/requires-recent-login"
-        ? "নিরাপত্তার জন্য লগআউট করে আবার লগইন করে চেষ্টা করুন।"
-        : "Email পরিবর্তন করা যায়নি। Email সঠিক কি না দেখুন।",
-    );
-  }
+    console.error("E24 admin email update failed:", e);
+    const messages = {
+      "auth/requires-recent-login": "পুনরায় লগইন করে আবার চেষ্টা করুন।",
+      "auth/email-already-in-use": "এই Email দিয়ে আগে থেকেই অ্যাকাউন্ট আছে।",
+      "auth/invalid-email": "Email address সঠিক নয়।",
+      EMAIL_UNCHANGED: "এটি আপনার বর্তমান Email।",
+      CURRENT_PASSWORD_REQUIRED: "বর্তমান Password লিখুন।",
+      AUTH_REQUIRED: "আগে লগইন করুন।"
+    };
+    showToast(messages[e.code || e.message] || "Email পরিবর্তন করা যায়নি।");
+  } finally { if (button) button.disabled = false; }
 }
-async function e24ResetPassword() {
-  const email = currentUser?.email;
-  if (!email) return showToast("অ্যাকাউন্ট Email পাওয়া যায়নি");
+async function e24ChangePassword() {
+  const next = document.getElementById("e24-account-new-password")?.value || "";
+  const confirmNext = document.getElementById("e24-account-confirm-password")?.value || "";
+  if (next.length < 6) return showToast("নতুন Password কমপক্ষে ৬ অক্ষরের হতে হবে");
+  if (next !== confirmNext) return showToast("নতুন Password ও Confirm Password মিলছে না");
+  const button = document.getElementById("e24-account-change-password");
+  if (button) button.disabled = true;
   try {
-    await e24Auth.sendPasswordResetEmail(email);
-    showToast("Password Reset link আপনার Email-এ পাঠানো হয়েছে");
+    const user = await e24GetReauthenticatedUser();
+    await user.updatePassword(next);
+    ["e24-account-current-password", "e24-account-new-password", "e24-account-confirm-password"].forEach(id => {
+      const field = document.getElementById(id); if (field) field.value = "";
+    });
+    showToast("Password সফলভাবে পরিবর্তন হয়েছে");
   } catch (e) {
-    showToast("Password Reset Email পাঠানো যায়নি");
-  }
+    console.error("E24 admin password update failed:", e);
+    const messages = {
+      "auth/wrong-password": "বর্তমান Password সঠিক নয়।",
+      "auth/invalid-credential": "বর্তমান Password সঠিক নয়।",
+      "auth/requires-recent-login": "পুনরায় লগইন করে আবার চেষ্টা করুন।",
+      CURRENT_PASSWORD_REQUIRED: "বর্তমান Password লিখুন。",
+      AUTH_REQUIRED: "আগে লগইন করুন。"
+    };
+    showToast(messages[e.code || e.message] || "Password পরিবর্তন করা যায়নি।");
+  } finally { if (button) button.disabled = false; }
 }
 function e24ExportBackup() {
   const backupContext = window.E24BackupContext;
@@ -284,6 +329,7 @@ async function e24RestoreBackup(e) {
 window.e24SetupSettings = e24SetupSettings;
 window.e24SaveProfile = e24SaveProfile;
 window.e24ChangeEmail = e24ChangeEmail;
+window.e24ChangePassword = e24ChangePassword;
 window.e24ResetPassword = e24ResetPassword;
 window.e24ExportBackup = e24ExportBackup;
 window.e24RestoreBackup = e24RestoreBackup;
