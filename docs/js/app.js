@@ -3799,7 +3799,6 @@ function printLedger() {
     }
     if (!Array.isArray(db.smsRechargeRequests)) {
       db.smsRechargeRequests = [];
-      patch.smsRechargeRequests = [];
     }
     if (!Array.isArray(db.smsWalletTransactions)) {
       db.smsWalletTransactions = [];
@@ -5124,47 +5123,13 @@ if(autoRecharge)autoRecharge.addEventListener('click',async()=>{
           trxField?.focus();
           return;
         }
-        const req = {
-          id: id(),
-          amount: Number(amount.toFixed(2)),
-          status: "PENDING",
-          date: new Date().toLocaleString("bn-BD"),
-          mode: "MANUAL",
-          paymentMethod,
-          receiverNumber: "01737537688",
-          transactionId,
-        };
         request.disabled = true;
         try {
-          const ref = e24Store
-            .collection("users")
-            .doc(currentUser.uid)
-            .collection("data")
-            .doc("main");
-          await e24Store.runTransaction(async (tx) => {
-            const snap = await tx.get(ref),
-              data = snap.exists ? snap.data() : {},
-              list = Array.isArray(data.smsRechargeRequests)
-                ? data.smsRechargeRequests
-                : [];
-            if (
-              list.some(
-                (x) =>
-                  String(x.transactionId || "").toUpperCase() === transactionId,
-              )
-            )
-              throw new Error("DUPLICATE_TRX");
-            list.push(req);
-            tx.set(
-              ref,
-              {
-                ...data,
-                smsRechargeRequests: list.slice(-100),
-                updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-              },
-              { merge: true },
-            );
+          const result = await e24AdminApi("/recharge/request", {
+            method: "POST",
+            body: { amount: Number(amount.toFixed(2)), paymentMethod, transactionId },
           });
+          const req = result.request;
           db.smsRechargeRequests = (db.smsRechargeRequests || []).concat([req]);
           e24EnsureNotificationData();
           db.notificationMeta.rechargeStatusById[req.id] = "PENDING";
