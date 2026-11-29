@@ -4443,6 +4443,13 @@ function printLedger() {
       document.getElementById("e24-account-role").textContent =
         e24AdminRoleName(e24AdminRole);
       document.getElementById("e24-admin-settings").hidden = !isAdmin;
+      if (window.e24PendingAdminSettingsOpen) {
+        if (isAdmin && typeof window.e24OpenAdminSettingsAfterAuth === "function") {
+          window.e24OpenAdminSettingsAfterAuth();
+        } else if (!isAdmin) {
+          window.e24PendingAdminSettingsOpen = false;
+        }
+      }
       document.getElementById("e24-admin-role-manager").hidden = !isMainAdmin;
       document.getElementById("e24-admin-panel").hidden = !(
         isMainAdmin || e24AdminRole === "full"
