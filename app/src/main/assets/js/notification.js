@@ -424,7 +424,10 @@ function e24StartNotificationPolling() {
     )
       return;
     e24CheckRechargeStatusFromCloud();
-    if (window.E24NotificationContext.isAdmin)
+    if (
+      window.E24NotificationContext.isAdmin &&
+      typeof window.e24RenderAdminRechargeRequests === "function"
+    )
       window.e24RenderAdminRechargeRequests();
   }, 30000);
 }
