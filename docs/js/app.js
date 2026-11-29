@@ -5054,6 +5054,21 @@ if(autoRecharge)autoRecharge.addEventListener('click',async()=>{
                 : 0;
             if (bal < 1) throw new Error("LOW_BALANCE");
             const hist = Array.isArray(data.smsHistory) ? data.smsHistory : [];
+            const sentAt = Date.now();
+            const normalizedPhone = (value) =>
+              String(value || "").replace(/\\D/g, "").replace(/^88/, "0");
+            const duplicateWindowMs = 60 * 1000;
+            const isRecentDuplicate = hist.some((item) => {
+              const previousTime = Number(item.sentAt || 0);
+              return (
+                normalizedPhone(item.phone) === normalizedPhone(phone) &&
+                String(item.message || "").trim() === message &&
+                previousTime > 0 &&
+                sentAt - previousTime >= 0 &&
+                sentAt - previousTime < duplicateWindowMs
+              );
+            });
+            if (isRecentDuplicate) throw new Error("RECENT_DUPLICATE");
             if (hist.some((x) => x.id === smsId)) throw new Error("DUPLICATE");
             const ledger = Array.isArray(data.smsWalletTransactions)
               ? data.smsWalletTransactions
@@ -5065,6 +5080,7 @@ if(autoRecharge)autoRecharge.addEventListener('click',async()=>{
               message: message.slice(0, 500),
               status: "SUCCESS",
               date,
+              sentAt,
               mode: "TEST",
               cost: 1,
             });
@@ -5124,9 +5140,11 @@ if(autoRecharge)autoRecharge.addEventListener('click',async()=>{
           showToast(
             err.message === "LOW_BALANCE"
               ? "ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই"
-              : err.message === "DUPLICATE"
-                ? "এই SMS ইতিমধ্যে হিসাবভুক্ত হয়েছে।"
-                : "Test SMS সম্পন্ন হয়নি। কোনো টাকা কাটা হয়নি.",
+              : err.message === "RECENT_DUPLICATE"
+                ? "এই নম্বরে একই মেসেজ ১ মিনিটের মধ্যে আবার পাঠানো যাবে না।"
+                : err.message === "DUPLICATE"
+                  ? "এই SMS ইতিমধ্যে হিসাবভুক্ত হয়েছে।"
+                  : "Test SMS সম্পন্ন হয়নি। কোনো টাকা কাটা হয়নি.",
           );
         } finally {
           btn.disabled = false;
