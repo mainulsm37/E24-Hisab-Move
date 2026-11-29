@@ -956,7 +956,7 @@ function printLedger() {
           ? transactionCustomers.filter(
               (c) =>
                 (c.name || "").toLocaleLowerCase().includes(q) ||
-                (c.phone || "").replace(/\D/g, "").includes(q.replace(/\D/g, "")),
+                (() => { const phoneQuery = q.replace(/\D/g, ""); return phoneQuery && (c.phone || "").replace(/\D/g, "").includes(phoneQuery); })(),
             )
           : transactionCustomers;
         const autoSelectedId = q ? String(matches[0]?.id || "") : "";
@@ -1381,7 +1381,7 @@ function printLedger() {
           ? db.customers.filter(
               (c) =>
                 (c.name || "").toLocaleLowerCase().includes(q) ||
-                (c.phone || "").replace(/\D/g, "").includes(q.replace(/\D/g, "")),
+                (() => { const phoneQuery = q.replace(/\D/g, ""); return phoneQuery && (c.phone || "").replace(/\D/g, "").includes(phoneQuery); })(),
             )
           : db.customers;
         const autoSelectedId = q ? String(matches[0]?.id || "") : "";
