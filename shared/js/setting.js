@@ -237,6 +237,16 @@ function e24ExportBackup() {
 // Expose this IIFE-scoped handler for the Data Settings inline button.
 window.e24ExportBackup = e24ExportBackup;
 
+// Delegate the backup button because Settings markup is injected dynamically.
+document.addEventListener("click", (event) => {
+  const button = event.target && event.target.closest
+    ? event.target.closest("#e24-export-backup")
+    : null;
+  if (!button) return;
+  event.preventDefault();
+  e24ExportBackup();
+});
+
 async function e24RestoreBackup(e) {
   const file = e.target.files && e.target.files[0];
   if (!file) return;
