@@ -5120,7 +5120,7 @@ if(autoRecharge)autoRecharge.addEventListener('click',async()=>{
           db.smsRechargeRequests = (db.smsRechargeRequests || []).concat([req]);
           e24EnsureNotificationData();
           db.notificationMeta.rechargeStatusById[req.id] = "PENDING";
-          e24PersistNotificationState();
+          // Worker already saved the Admin notification; avoid overwriting it with stale local state.
           field.value = "";
           trxField.value = "";
           renderSmsWallet();
