@@ -8,6 +8,9 @@ function e24ReadSettings() {
 let e24PendingProfilePhoto = null;
 window.e24OrgName = "";
 function e24SetProfilePhotoPreview(dataUrl) {
+  window.e24ProfilePhotoData = typeof dataUrl === "string" ? dataUrl : "";
+  if (typeof window.e24ApplyHomeHeaderProfilePhoto === "function")
+    window.e24ApplyHomeHeaderProfilePhoto(window.e24ProfilePhotoData);
   const preview = document.getElementById("e24-profile-photo-preview");
   if (!preview) return;
   preview.innerHTML = "";
