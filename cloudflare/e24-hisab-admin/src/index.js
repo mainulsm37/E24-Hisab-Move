@@ -225,6 +225,66 @@ async function commitAdminWrites(env, token, writes) {
   }
   return result;
 }
+async function notifyAdminsOfRechargeRequest(env, token, requestData) {
+  const adminUids = new Set([MAIN_UID]);
+  const roleDocs = await listDocs(env, token, "adminRoles");
+  for (const roleDoc of roleDocs) {
+    const role = decodeFields(roleDoc.fields || {});
+    if (role.active === true && ["full", "limited"].includes(role.role)) {
+      const uid = decodeURIComponent(roleDoc.name.split("/").pop());
+      if (uid) adminUids.add(uid);
+    }
+  }
+
+  const notificationId = "new-recharge-" + String(requestData.id);
+  const createdAt = Date.now();
+  const notification = {
+    id: notificationId,
+    type: "new-recharge-request",
+    title: "নতুন Recharge Request",
+    message: Number(requestData.amount).toLocaleString("bn-BD") + " টাকার নতুন Recharge Request এসেছে।",
+    page: "8",
+    customerId: null,
+    createdAt,
+    read: false
+  };
+  let delivered = 0;
+  for (const uid of adminUids) {
+    const mainPath = "users/" + encodeURIComponent(uid) + "/data/main";
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const existing = await fs(env, token, mainPath, { allow404: true });
+      const docExists = existing.status !== 404;
+      const data = docExists ? decodeFields(existing.data.fields || {}) : {};
+      const notifications = Array.isArray(data.notifications) ? data.notifications.slice() : [];
+      if (notifications.some(item => String(item && item.id) === notificationId)) {
+        delivered++;
+        break;
+      }
+      notifications.push(notification);
+      const fields = { notifications: encodeValue(notifications.slice(-35)) };
+      const name = "projects/" + env.FIREBASE_PROJECT_ID + "/databases/(default)/documents/" + mainPath;
+      const write = docExists
+        ? {
+            update: { name, fields },
+            updateMask: { fieldPaths: ["notifications"] },
+            currentDocument: { updateTime: existing.data.updateTime }
+          }
+        : {
+            update: { name, fields },
+            currentDocument: { exists: false }
+          };
+      try {
+        await commitAdminWrites(env, token, [write]);
+        delivered++;
+        break;
+      } catch (error) {
+        if (error.message !== "RECHARGE_COMMIT_CONFLICT" || attempt === 2) throw error;
+      }
+    }
+  }
+  return delivered;
+}
+
 async function route(request, env) {
   const origin = request.headers.get("Origin") || "";
   const allowedOrigin = ALLOWED_ORIGINS.includes(origin) || origin === "null" || origin === "http://localhost" || origin === "http://127.0.0.1" ? origin : ORIGIN;
@@ -318,7 +378,13 @@ async function route(request, env) {
         }
       }
       if (!savedRequest) throw new Error("RECHARGE_REQUEST_RETRY");
-      return reply({ success: true, request: savedRequest }, 200, allowedOrigin);
+      let adminNotifications = 0;
+      try {
+        adminNotifications = await notifyAdminsOfRechargeRequest(env, token, savedRequest);
+      } catch (notificationError) {
+        console.error("Admin recharge notification delivery failed:", notificationError);
+      }
+      return reply({ success: true, request: savedRequest, adminNotifications }, 200, allowedOrigin);
     }
 
     const admin = await getAdmin(env, token, caller);
