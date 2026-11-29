@@ -352,7 +352,8 @@ e24BindPaymentSettingsSave();
 
 async function e24SubmitManualPayment() {
   const context = window.E24PaymentContext;
-  const customerId = (window.db && window.db.selectedCustomerId) || "";
+  const customerSelect = document.getElementById("e24-payment-customer-select");
+  const customerId = customerSelect ? customerSelect.value : "";
   const amountInput = document.getElementById("e24-payment-amount");
   const amount = Number(amountInput && amountInput.value);
   const methodInput = document.querySelector('#e24-payment-method-options input[name="pay"]:checked');
