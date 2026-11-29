@@ -4880,7 +4880,7 @@ function printLedger() {
       name +
       ", আপনার বকেয়া টাকা: " +
       e24Money(due) +
-      "। দয়া করে দ্রুত পরিশোধ করুন।\n– E24 Hisab"
+      "। দয়া করে দ্রুত পরিশোধ করুন।\n– " + ((window.e24OrgName || "").trim() || "E24 Hisab")"
     );
   }
   function e24SmsSelectedCustomer() {
