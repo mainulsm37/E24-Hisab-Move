@@ -255,6 +255,60 @@ async function route(request, env) {
     }
     const caller = await verifyCaller(request, env);
     const token = await googleToken(env);
+
+    // User recharge requests are written only by this trusted endpoint.
+    if (url.pathname === "/recharge/request" && request.method === "POST") {
+      if (!caller.emailVerified) throw new Error("EMAIL_NOT_VERIFIED");
+      const body = await request.json();
+      const amount = Number(body.amount);
+      const paymentMethod = String(body.paymentMethod || "");
+      const transactionId = String(body.transactionId || "").trim().replace(/\\s+/g, "").toUpperCase();
+      if (!Number.isFinite(amount) || amount < 10 || amount > 10000 || Math.round(amount * 100) !== amount * 100) {
+        throw new Error("INVALID_RECHARGE_AMOUNT");
+      }
+      if (!["bKash", "Nagad", "Rocket"].includes(paymentMethod)) throw new Error("INVALID_PAYMENT_METHOD");
+      if (!/^[A-Z0-9_-]{5,80}$/.test(transactionId)) throw new Error("INVALID_TRANSACTION_ID");
+      const path = "users/" + encodeURIComponent(caller.uid) + "/data/main";
+      let savedRequest = null;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const doc = await fs(env, token, path);
+        const data = decodeFields(doc.data.fields || {});
+        const requests = Array.isArray(data.smsRechargeRequests) ? data.smsRechargeRequests : [];
+        if (requests.some(x => String(x.transactionId || "").replace(/\\s+/g, "").toUpperCase() === transactionId)) {
+          throw new Error("DUPLICATE_TRX");
+        }
+        const now = new Date();
+        savedRequest = {
+          id: crypto.randomUUID(),
+          amount: Number(amount.toFixed(2)),
+          status: "PENDING",
+          date: now.toLocaleString("bn-BD", { timeZone: "Asia/Dhaka" }),
+          createdAt: now.toISOString(),
+          mode: "MANUAL",
+          paymentMethod,
+          receiverNumber: "01737537688",
+          transactionId
+        };
+        const docName = "projects/" + env.FIREBASE_PROJECT_ID + "/databases/(default)/documents/" + path;
+        try {
+          await commitAdminWrites(env, token, [{
+            update: { name: docName, fields: {
+              smsRechargeRequests: encodeValue(requests.concat([savedRequest]).slice(-100)),
+              updatedAt: { timestampValue: now.toISOString() }
+            }},
+            updateMask: { fieldPaths: ["smsRechargeRequests", "updatedAt"] },
+            currentDocument: { updateTime: doc.data.updateTime }
+          }]);
+          break;
+        } catch (error) {
+          if (error.message !== "RECHARGE_COMMIT_CONFLICT" || attempt === 2) throw error;
+          savedRequest = null;
+        }
+      }
+      if (!savedRequest) throw new Error("RECHARGE_REQUEST_RETRY");
+      return reply({ success: true, request: savedRequest }, 200, allowedOrigin);
+    }
+
     const admin = await getAdmin(env, token, caller);
     const main = admin.role === "main";
 
@@ -334,7 +388,7 @@ async function route(request, env) {
       const requestId = String(body.requestId || "");
       const action = String(body.action || "");
       if (!uid || !requestId || !["approve", "cancel"].includes(action)) throw new Error("INVALID_REQUEST");
-      if (admin.role === "limited" && action !== "approve") throw new Error("LIMITED_ADMIN_APPROVE_ONLY");
+      // Limited Admin may approve or cancel recharge requests, but has no other admin powers.
 
       const path = "users/" + encodeURIComponent(uid) + "/data/main";
       const doc = await fs(env, token, path);
