@@ -197,13 +197,16 @@ async function e24ResetPassword() {
   }
 }
 function e24ExportBackup() {
-  if (!currentUser || !db) return showToast("আগে লগইন করুন");
+  // app.js keeps auth state inside its own scope; read the live shared context.
+  const currentUser = window.E24NotificationContext?.currentUser || firebase.auth().currentUser;
+  const backupData = window.db;
+  if (!currentUser || !backupData) return showToast("আগে লগইন করুন");
   try {
     const payload = {
       app: "E24 Hisab",
       version: 1,
       exportedAt: new Date().toISOString(),
-      data: db,
+      data: backupData,
     };
     const json = JSON.stringify(payload, null, 2);
     const filename =
