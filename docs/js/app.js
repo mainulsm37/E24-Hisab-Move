@@ -5266,6 +5266,7 @@ This is a documented future integration point; it is intentionally not executabl
             REQUEST_NOT_PENDING: "রিকোয়েস্টটি আগেই অনুমোদিত বা Cancel করা হয়েছে।",
             RECHARGE_ACCESS_REQUIRED: "আপনার Admin Role দিয়ে Recharge অনুমোদনের অনুমতি নেই।",
             RECHARGE_COMMIT_CONFLICT: "Wallet বা Request-এর তথ্য একই সময়ে পরিবর্তিত হয়েছে। Request তালিকা Refresh করে আবার চেষ্টা করুন।",
+            RECHARGE_COMMIT_INVALID_ARGUMENT: "Firestore-এর Commit Request-এ ভুল তথ্য আছে। Cloudflare Worker Logs থেকে বিস্তারিত পরীক্ষা করতে হবে।",
             RECHARGE_COMMIT_FAILED: "Firestore-এ Recharge পরিবর্তন সংরক্ষণ হয়নি। Worker-এর Error Log পরীক্ষা করতে হবে।",
             PERMISSION_DENIED: "Firebase Firestore Permission Denied। Worker Service Account-এর অনুমতি পরীক্ষা করুন।",
             FAILED_PRECONDITION: "Firestore-এর শর্ত পূরণ হয়নি। Worker Error Log পরীক্ষা করুন।",
