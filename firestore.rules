@@ -44,6 +44,11 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Global transaction-ID locks prevent the same payment reference being reused.
+    match /smsRechargeTransactionIds/{transactionId} {
+      allow read, write: if false;
+    }
+
     match /users/{userId} {
       // Only the account owner and Full/Main Admin may open a user profile.
       allow get: if signedIn() && (request.auth.uid == userId || canManageUser(userId));
