@@ -383,17 +383,17 @@
           >
           <label>বর্তমান Email</label>
           <div class="e24-account-email" id="e24-account-email">লগইন হয়নি</div>
-          <div class="e24-settings-actions">
-            <button class="secondary" type="button" onclick="e24ChangeEmail()">
-              Email পরিবর্তন</button
-            ><button
-              class="secondary"
-              type="button"
-              onclick="e24ResetPassword()"
-            >
-              Password Reset
-            </button>
-          </div>
+          <label class="e24-admin-label" for="e24-account-current-password">বর্তমান Password</label>
+          <input id="e24-account-current-password" type="password" class="form-input" autocomplete="current-password" placeholder="বর্তমান Password লিখুন" />
+          <label class="e24-admin-label" for="e24-account-new-email">নতুন Email</label>
+          <input id="e24-account-new-email" type="email" class="form-input" autocomplete="email" placeholder="নতুন Email address" />
+          <button class="secondary" id="e24-account-change-email" type="button" onclick="e24ChangeEmail()">Email পরিবর্তন</button>
+          <div style="height:1px;background:var(--border-color,#ddd);margin:14px 0"></div>
+          <label class="e24-admin-label" for="e24-account-new-password">নতুন Password</label>
+          <input id="e24-account-new-password" type="password" class="form-input" autocomplete="new-password" placeholder="নতুন Password (কমপক্ষে ৬ অক্ষর)" />
+          <label class="e24-admin-label" for="e24-account-confirm-password">Confirm Password</label>
+          <input id="e24-account-confirm-password" type="password" class="form-input" autocomplete="new-password" placeholder="নতুন Password আবার লিখুন" />
+          <button class="secondary" id="e24-account-change-password" type="button" onclick="e24ChangePassword()">Password পরিবর্তন</button>
           <div class="e24-admin-label" id="e24-account-role">—</div>
         </section>
         <section class="sms-wallet-panel" id="sms-admin-recharge-panel" hidden>
