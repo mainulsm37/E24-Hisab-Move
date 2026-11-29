@@ -3658,6 +3658,42 @@ function printLedger() {
     },
     showToast: showToast,
   };
+  // Shared bridge for backup/restore code loaded outside this data scope.
+  window.E24BackupContext = {
+    get currentUser() {
+      return currentUser;
+    },
+    get data() {
+      return db;
+    },
+    async restore(data) {
+      if (!currentUser || !activeDataUid || activeDataUid !== currentUser.uid)
+        throw new Error("BACKUP_OWNER_MISMATCH");
+      if (!data || !Array.isArray(data.customers) || !Array.isArray(data.transactions))
+        throw new Error("INVALID_BACKUP_DATA");
+      db = {
+        customers: [],
+        transactions: [],
+        selectedCustomerId: null,
+        txType: "বাকি",
+        suppliers: [],
+        supplierTransactions: [],
+        selectedSupplierId: null,
+        ...data,
+      };
+      e24LegacySmsRechargeRequests = Array.isArray(data.smsRechargeRequests)
+        ? data.smsRechargeRequests
+        : undefined;
+      e24SavedTransactionImageIds.clear();
+      const saved = await save();
+      if (!saved) throw new Error("BACKUP_CLOUD_SAVE_FAILED");
+      refreshAll();
+      renderSmsWallet();
+      if (typeof window.e24RenderPaymentPage === "function")
+        window.e24RenderPaymentPage();
+      return true;
+    },
+  };
 
   window.e24Logout = () =>
     e24Auth.signOut().catch(() => showToast("লগআউট করা যায়নি"));
