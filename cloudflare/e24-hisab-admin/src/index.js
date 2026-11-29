@@ -227,17 +227,20 @@ async function commitAdminWrites(env, token, writes) {
 }
 async function notifyAdminsOfRechargeRequest(env, token, requestData) {
   const adminUids = new Set([MAIN_UID]);
-  const roleDocs = await listDocs(env, token, "adminRoles");
-  for (const roleDoc of roleDocs) {
-    const role = decodeFields(roleDoc.fields || {});
-    if (role.active === true && ["full", "limited"].includes(role.role)) {
-      const uid = decodeURIComponent(roleDoc.name.split("/").pop());
-      if (uid) adminUids.add(uid);
+  try {
+    const roleDocs = await listDocs(env, token, "adminRoles");
+    for (const roleDoc of roleDocs) {
+      const role = decodeFields(roleDoc.fields || {});
+      if (role.active === true && ["full", "limited"].includes(role.role)) {
+        const uid = decodeURIComponent(roleDoc.name.split("/").pop());
+        if (uid) adminUids.add(uid);
+      }
     }
+  } catch (error) {
+    console.error("Could not load admin role list for recharge notifications:", error);
   }
 
   const notificationId = "new-recharge-" + String(requestData.id);
-  const createdAt = Date.now();
   const notification = {
     id: notificationId,
     type: "new-recharge-request",
@@ -245,41 +248,44 @@ async function notifyAdminsOfRechargeRequest(env, token, requestData) {
     message: Number(requestData.amount).toLocaleString("bn-BD") + " টাকার নতুন Recharge Request এসেছে।",
     page: "8",
     customerId: null,
-    createdAt,
+    createdAt: Date.now(),
     read: false
   };
   let delivered = 0;
   for (const uid of adminUids) {
-    const mainPath = "users/" + encodeURIComponent(uid) + "/data/main";
-    for (let attempt = 0; attempt < 3; attempt++) {
-      const existing = await fs(env, token, mainPath, { allow404: true });
-      const docExists = existing.status !== 404;
-      const data = docExists ? decodeFields(existing.data.fields || {}) : {};
-      const notifications = Array.isArray(data.notifications) ? data.notifications.slice() : [];
-      if (notifications.some(item => String(item && item.id) === notificationId)) {
-        delivered++;
-        break;
+    try {
+      const mainPath = "users/" + encodeURIComponent(uid) + "/data/main";
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const existing = await fs(env, token, mainPath, { allow404: true });
+        const docExists = existing.status !== 404;
+        const data = docExists ? decodeFields(existing.data.fields || {}) : {};
+        const notifications = Array.isArray(data.notifications) ? data.notifications.slice() : [];
+        if (notifications.some(item => String(item && item.id) === notificationId)) {
+          delivered++;
+          break;
+        }
+        notifications.push(notification);
+        const name = "projects/" + env.FIREBASE_PROJECT_ID + "/databases/(default)/documents/" + mainPath;
+        const write = docExists
+          ? {
+              update: { name, fields: { notifications: encodeValue(notifications.slice(-35)) } },
+              updateMask: { fieldPaths: ["notifications"] },
+              currentDocument: { updateTime: existing.data.updateTime }
+            }
+          : {
+              update: { name, fields: { notifications: encodeValue(notifications.slice(-35)) } },
+              currentDocument: { exists: false }
+            };
+        try {
+          await commitAdminWrites(env, token, [write]);
+          delivered++;
+          break;
+        } catch (error) {
+          if (error.message !== "RECHARGE_COMMIT_CONFLICT" || attempt === 2) throw error;
+        }
       }
-      notifications.push(notification);
-      const fields = { notifications: encodeValue(notifications.slice(-35)) };
-      const name = "projects/" + env.FIREBASE_PROJECT_ID + "/databases/(default)/documents/" + mainPath;
-      const write = docExists
-        ? {
-            update: { name, fields },
-            updateMask: { fieldPaths: ["notifications"] },
-            currentDocument: { updateTime: existing.data.updateTime }
-          }
-        : {
-            update: { name, fields },
-            currentDocument: { exists: false }
-          };
-      try {
-        await commitAdminWrites(env, token, [write]);
-        delivered++;
-        break;
-      } catch (error) {
-        if (error.message !== "RECHARGE_COMMIT_CONFLICT" || attempt === 2) throw error;
-      }
+    } catch (error) {
+      console.error("Recharge notification failed for admin:", uid, error);
     }
   }
   return delivered;
