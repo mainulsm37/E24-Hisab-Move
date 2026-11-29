@@ -221,6 +221,7 @@ async function commitAdminWrites(env, token, writes) {
   if (!response.ok) {
     const error = new Error(response.status === 409 || response.status === 400 ? "RECHARGE_COMMIT_CONFLICT" : "RECHARGE_COMMIT_FAILED");
     error.status = response.status;
+    error.firestoreCode = String(result.error?.status || "");
     throw error;
   }
   return result;
@@ -637,7 +638,8 @@ async function route(request, env) {
     console.error("E24 admin API request failed", {
       path: new URL(request.url).pathname,
       code: rawCode.slice(0, 80) || "UNKNOWN",
-      httpStatus: Number(e && e.status) || 0
+      httpStatus: Number(e && e.status) || 0,
+      firestoreCode: String(e && e.firestoreCode || "")
     });
     const status = ["AUTH_REQUIRED", "INVALID_TOKEN", "EMAIL_NOT_VERIFIED"].includes(message) ? 401 :
       ["ADMIN_REQUIRED", "MAIN_ADMIN_REQUIRED", "USER_MANAGEMENT_REQUIRED", "USER_NOT_ASSIGNED", "RECHARGE_ACCESS_REQUIRED"].includes(message) ? 403 :
