@@ -270,8 +270,13 @@ async function route(request, env) {
       if (!["bKash", "Nagad"].includes(paymentMethod)) throw new Error("INVALID_PAYMENT_METHOD");
       if (!/^[A-Z0-9_-]{5,80}$/.test(transactionId)) throw new Error("INVALID_TRANSACTION_ID");
       const path = "users/" + encodeURIComponent(caller.uid) + "/data/main";
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(transactionId));
+      const lockId = Array.from(new Uint8Array(digest)).map(x => x.toString(16).padStart(2, "0")).join("");
+      const lockPath = "smsRechargeTransactionIds/" + lockId;
       let savedRequest = null;
       for (let attempt = 0; attempt < 3; attempt++) {
+        const lock = await fs(env, token, lockPath, { allow404: true });
+        if (lock.status !== 404) throw new Error("DUPLICATE_TRX");
         const doc = await fs(env, token, path);
         const data = decodeFields(doc.data.fields || {});
         const requests = Array.isArray(data.smsRechargeRequests) ? data.smsRechargeRequests : [];
@@ -299,6 +304,11 @@ async function route(request, env) {
             }},
             updateMask: { fieldPaths: ["smsRechargeRequests", "updatedAt"] },
             currentDocument: { updateTime: doc.data.updateTime }
+          },{
+            create: {
+              name: "projects/" + env.FIREBASE_PROJECT_ID + "/databases/(default)/documents/" + lockPath,
+              fields: encodeFields({ uid: caller.uid, requestId: savedRequest.id, transactionId, createdAt: now.toISOString() })
+            }
           }]);
           break;
         } catch (error) {
