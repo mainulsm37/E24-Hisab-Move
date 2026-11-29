@@ -299,15 +299,17 @@ async function route(request, env) {
         try {
           const requestDocPath = path.replace("/data/main", "/smsRechargeRequests/" + savedRequest.id);
           await commitAdminWrites(env, token, [{
-            create: {
+            update: {
               name: "projects/" + env.FIREBASE_PROJECT_ID + "/databases/(default)/documents/" + requestDocPath,
               fields: encodeFields(savedRequest)
-            }
+            },
+            currentDocument: { exists: false }
           },{
-            create: {
+            update: {
               name: "projects/" + env.FIREBASE_PROJECT_ID + "/databases/(default)/documents/" + lockPath,
               fields: encodeFields({ uid: caller.uid, requestId: savedRequest.id, transactionId, createdAt: now.toISOString() })
-            }
+            },
+            currentDocument: { exists: false }
           }]);
           break;
         } catch (error) {
