@@ -297,13 +297,12 @@ async function route(request, env) {
         };
         const docName = "projects/" + env.FIREBASE_PROJECT_ID + "/databases/(default)/documents/" + path;
         try {
+          const requestDocPath = path.replace("/data/main", "/smsRechargeRequests/" + savedRequest.id);
           await commitAdminWrites(env, token, [{
-            update: { name: docName, fields: {
-              smsRechargeRequests: encodeValue(requests.concat([savedRequest]).slice(-100)),
-              updatedAt: { timestampValue: now.toISOString() }
-            }},
-            updateMask: { fieldPaths: ["smsRechargeRequests", "updatedAt"] },
-            currentDocument: { updateTime: doc.data.updateTime }
+            create: {
+              name: "projects/" + env.FIREBASE_PROJECT_ID + "/databases/(default)/documents/" + requestDocPath,
+              fields: encodeFields(savedRequest)
+            }
           },{
             create: {
               name: "projects/" + env.FIREBASE_PROJECT_ID + "/databases/(default)/documents/" + lockPath,
@@ -383,9 +382,15 @@ async function route(request, env) {
           const ledger = await fs(env, token, "users/" + encodeURIComponent(uid) + "/data/main");
           const data = decodeFields(ledger.data.fields || {});
           const profile = await fs(env, token, "users/" + encodeURIComponent(uid));
+          const email = decodeFields(profile.data.fields || {}).email || "";
           (Array.isArray(data.smsRechargeRequests) ? data.smsRechargeRequests : [])
             .filter(x => String(x.status).toUpperCase() === "PENDING")
-            .forEach(x => requests.push({ ...x, uid, email: decodeFields(profile.data.fields || {}).email || "" }));
+            .forEach(x => requests.push({ ...x, uid, email }));
+          const dedicated = await listDocs(env, token, "users/" + encodeURIComponent(uid) + "/smsRechargeRequests");
+          dedicated
+            .map(d => decodeFields(d.fields || {}))
+            .filter(x => String(x.status).toUpperCase() === "PENDING")
+            .forEach(x => requests.push({ ...x, uid, email }));
         } catch (e) { if (e.status !== 404) throw e; }
       }
       requests.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
@@ -400,6 +405,51 @@ async function route(request, env) {
       const action = String(body.action || "");
       if (!uid || !requestId || !["approve", "cancel"].includes(action)) throw new Error("INVALID_REQUEST");
       // Limited Admin may approve or cancel recharge requests, but has no other admin powers.
+
+      const dedicatedPath = "users/" + encodeURIComponent(uid) + "/smsRechargeRequests/" + encodeURIComponent(requestId);
+      const dedicatedDoc = await fs(env, token, dedicatedPath, { allow404: true });
+      if (dedicatedDoc.status !== 404) {
+        const req = decodeFields(dedicatedDoc.data.fields || {});
+        if (String(req.status).toUpperCase() !== "PENDING") throw new Error("REQUEST_NOT_PENDING");
+        const requestDocName = "projects/" + env.FIREBASE_PROJECT_ID + "/databases/(default)/documents/" + dedicatedPath;
+        const actionAt = new Date().toLocaleString("bn-BD", { timeZone: "Asia/Dhaka" });
+        const requestFields = action === "approve"
+          ? { status: "APPROVED", approvedAt: actionAt, approvedBy: caller.uid }
+          : { status: "CANCELLED", cancelledAt: actionAt, cancelledBy: caller.uid };
+        const writes = [{
+          update: { name: requestDocName, fields: encodeFields(requestFields) },
+          updateMask: { fieldPaths: Object.keys(requestFields) },
+          currentDocument: { updateTime: dedicatedDoc.data.updateTime }
+        }];
+        if (action === "approve") {
+          const amount = Number(req.amount);
+          if (!Number.isFinite(amount) || amount < 10 || amount > 10000) throw new Error("INVALID_RECHARGE_AMOUNT");
+          const mainPath = "users/" + encodeURIComponent(uid) + "/data/main";
+          const mainDoc = await fs(env, token, mainPath);
+          const data = decodeFields(mainDoc.data.fields || {});
+          data.smsWalletBalance = Number((Number(data.smsWalletBalance || 0) + amount).toFixed(2));
+          const ledger = Array.isArray(data.smsWalletTransactions) ? data.smsWalletTransactions : [];
+          ledger.push({
+            id: "RECHARGE-" + requestId, type: "CREDIT", mode: "MANUAL",
+            amount, balanceAfter: data.smsWalletBalance,
+            title: "Admin অনুমোদিত Manual Recharge", date: actionAt,
+            referenceId: requestId
+          });
+          const mainDocName = "projects/" + env.FIREBASE_PROJECT_ID + "/databases/(default)/documents/" + mainPath;
+          writes.push({
+            update: { name: mainDocName, fields: {
+              smsWalletBalance: encodeValue(data.smsWalletBalance),
+              smsWalletTransactions: encodeValue(ledger.slice(-300)),
+              updatedAt: { timestampValue: new Date().toISOString() }
+            }},
+            updateMask: { fieldPaths: ["smsWalletBalance", "smsWalletTransactions", "updatedAt"] },
+            currentDocument: { updateTime: mainDoc.data.updateTime }
+          });
+          writes.push(...await adminReferralRewardWrites(env, token, uid, new Date().toISOString()));
+        }
+        await commitAdminWrites(env, token, writes);
+        return reply({ success: true, message: action === "approve" ? "RECHARGE_APPROVED" : "REQUEST_CANCELLED" }, 200, allowedOrigin);
+      }
 
       const path = "users/" + encodeURIComponent(uid) + "/data/main";
       const doc = await fs(env, token, path);
