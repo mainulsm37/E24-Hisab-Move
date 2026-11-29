@@ -54,16 +54,14 @@ function showAppConfirm(message, title = "নিশ্চিত করুন") {
 function e24ApplyHomeHeaderName() {
   const bar = document.getElementById("dynamic-app-bar");
   if (!bar) return;
-  const title =
-    bar.querySelector("#bar-title") || bar.querySelector(".app-title");
-  if (
-    title &&
-    (title.textContent.trim() === "E24 Hisab" ||
-      title.id === "bar-title" ||
-      document.getElementById("page-1")?.classList.contains("active-page"))
-  ) {
-    title.textContent = (window.e24OrgName || "").trim() || "E24 Hisab";
+  const title = bar.querySelector("#bar-title") || bar.querySelector(".app-title");
+  if (!title) return;
+  if (!window.e24ProfileNameReady) {
+    title.style.visibility = "hidden";
+    return;
   }
+  title.textContent = (window.e24OrgName || "").trim() || "E24 Hisab";
+  title.style.visibility = "visible";
 }
 function e24SaveActivePage(uid) {
   const owner = uid || window.e24ActivePageUid;
@@ -204,7 +202,7 @@ function switchPage(pageKey) {
     dynamicBar.innerHTML = "";
     dynamicBar.style.display = "none";
   } else if (pageKey === "1") {
-    dynamicBar.innerHTML = `<span class="app-title e24-header-brand"><i class="fa-solid fa-store" aria-hidden="true"></i><span id="bar-title">E24 Hisab</span></span><button type="button" class="e24-notification-trigger" id="e24-notification-bell" aria-label="ইনবক্স"><svg viewBox="0 0 32 32" width="32" height="32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 10.5 16 5l12 5.5v15H4v-15Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="m4.5 11 11.5 8 11.5-8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 25.5 12 17M27.5 25.5 20 17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span class="e24-notification-label">ইনবক্স</span><span class="e24-notification-count" id="e24-notification-count" hidden>0</span></button><button type="button" class="e24-ai-trigger" id="e24-ai-trigger" aria-label="সাপোর্ট" title="সাপোর্ট"><svg viewBox="0 0 36 32" width="36" height="32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3 5.5C3 3.6 4.6 2 6.5 2h18C26.4 2 28 3.6 28 5.5v12c0 1.9-1.6 3.5-3.5 3.5H13l-7.5 7v-7.2C4 20.2 3 19 3 17.5v-12Z" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 9h20c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2h-2v4l-5-4h-5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="e24-ai-label">সাপোর্ট</span></button><button type="button" class="e24-header-menu interactive-icon" aria-label="মেনু খুলুন" title="মেনু"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>`;
+    dynamicBar.innerHTML = `<span class="app-title e24-header-brand"><i class="fa-solid fa-store" aria-hidden="true"></i><span id="bar-title" style="visibility:hidden">E24 Hisab</span></span><button type="button" class="e24-notification-trigger" id="e24-notification-bell" aria-label="ইনবক্স"><svg viewBox="0 0 32 32" width="32" height="32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 10.5 16 5l12 5.5v15H4v-15Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="m4.5 11 11.5 8 11.5-8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 25.5 12 17M27.5 25.5 20 17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span class="e24-notification-label">ইনবক্স</span><span class="e24-notification-count" id="e24-notification-count" hidden>0</span></button><button type="button" class="e24-ai-trigger" id="e24-ai-trigger" aria-label="সাপোর্ট" title="সাপোর্ট"><svg viewBox="0 0 36 32" width="36" height="32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3 5.5C3 3.6 4.6 2 6.5 2h18C26.4 2 28 3.6 28 5.5v12c0 1.9-1.6 3.5-3.5 3.5H13l-7.5 7v-7.2C4 20.2 3 19 3 17.5v-12Z" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 9h20c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2h-2v4l-5-4h-5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="e24-ai-label">সাপোর্ট</span></button><button type="button" class="e24-header-menu interactive-icon" aria-label="মেনু খুলুন" title="মেনু"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>`;
     const homeTitle = document.getElementById("bar-title");
     if (homeTitle) homeTitle.textContent = window.e24OrgName || "E24 Hisab";
   } else if (pageKey === "13") {
@@ -4453,6 +4451,7 @@ function printLedger() {
           window.e24OrgName = "";
           e24SetProfilePhotoPreview("");
         }
+        window.e24ProfileNameReady = true;
         e24ApplyHomeHeaderName();
         if (!p.exists)
           await profile.set(
