@@ -194,20 +194,21 @@ async function e24ChangeEmail() {
   try {
     const user = await e24GetReauthenticatedUser();
     if (email === String(user.email || "").toLowerCase()) throw new Error("EMAIL_UNCHANGED");
-    await user.updateEmail(email);
-    await firebase.firestore().collection("users").doc(user.uid).set({ email, emailVerified: !!user.emailVerified }, { merge: true });
-    const display = document.getElementById("e24-account-email");
-    if (display) display.textContent = user.email || email;
-    if (emailField) emailField.value = "";
+    if (typeof user.verifyBeforeUpdateEmail !== "function") {
+      throw new Error("EMAIL_VERIFICATION_UNSUPPORTED");
+    }
+    await user.verifyBeforeUpdateEmail(email);
     const current = document.getElementById("e24-account-current-password");
     if (current) current.value = "";
-    showToast("Email পরিবর্তন হয়েছে। নতুন Email যাচাই করুন।");
+    showToast("নতুন Email-এ verification link পাঠানো হয়েছে। Inbox থেকে Verify করুন; Verify হওয়ার পর Email পরিবর্তন হবে।");
   } catch (e) {
     console.error("E24 admin email update failed:", e);
     const messages = {
       "auth/requires-recent-login": "পুনরায় লগইন করে আবার চেষ্টা করুন।",
       "auth/email-already-in-use": "এই Email দিয়ে আগে থেকেই অ্যাকাউন্ট আছে।",
       "auth/invalid-email": "Email address সঠিক নয়।",
+      "auth/operation-not-allowed": "Firebase Email verification সেটিংসের কারণে পরিবর্তন করা যাচ্ছে না।",
+      EMAIL_VERIFICATION_UNSUPPORTED: "এই Firebase SDK-তে Email verification update সমর্থিত নয়।",
       EMAIL_UNCHANGED: "এটি আপনার বর্তমান Email।",
       CURRENT_PASSWORD_REQUIRED: "বর্তমান Password লিখুন।",
       AUTH_REQUIRED: "আগে লগইন করুন।"
