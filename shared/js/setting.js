@@ -6,7 +6,11 @@ function e24ReadSettings() {
   }
 }
 let e24PendingProfilePhoto = null;
-window.e24OrgName = "";
+try {
+  window.e24OrgName = localStorage.getItem("e24-profile-org-name") || "";
+} catch (_) {
+  window.e24OrgName = "";
+}
 function e24SetProfilePhotoPreview(dataUrl) {
   const preview = document.getElementById("e24-profile-photo-preview");
   if (!preview) return;
@@ -148,8 +152,10 @@ async function e24SaveProfile() {
     document.getElementById("e24-settings-organization").value = verified.organizationName || "";
     if (verified.profilePhotoData) e24SetProfilePhotoPreview(verified.profilePhotoData);
     window.e24OrgName = (verified.organizationName || "").trim();
+    try {
+      localStorage.setItem("e24-profile-org-name", window.e24OrgName);
+    } catch (_) {}
     e24PendingProfilePhoto = null;
-    switchPage("1");
     showToast("প্রোফাইল সংরক্ষিত হয়েছে");
   } catch (e) {
     console.error("E24 profile save failed:", e);
