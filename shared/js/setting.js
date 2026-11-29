@@ -197,9 +197,9 @@ async function e24ResetPassword() {
   }
 }
 function e24ExportBackup() {
-  // app.js keeps auth state inside its own scope; read the live shared context.
-  const currentUser = window.E24NotificationContext?.currentUser || firebase.auth().currentUser;
-  const backupData = window.db;
+  const backupContext = window.E24BackupContext;
+  const currentUser = backupContext?.currentUser || window.E24NotificationContext?.currentUser || firebase.auth().currentUser;
+  const backupData = backupContext?.data || window.db;
   if (!currentUser || !backupData) return showToast("আগে লগইন করুন");
   try {
     const payload = {
@@ -254,41 +254,27 @@ async function e24RestoreBackup(e) {
   const file = e.target.files && e.target.files[0];
   if (!file) return;
   try {
-    const parsed = JSON.parse(await file.text()),
-      data = parsed.data || parsed;
-    if (!Array.isArray(data.customers) || !Array.isArray(data.transactions))
-      throw new Error("INVALID");
-    if (
-      !confirm(
-        "বর্তমান হিসাবের ডাটা Backup-এর ডাটা দিয়ে প্রতিস্থাপন করবেন? আগে Backup রাখা ভালো।",
-      )
-    ) {
+    const parsed = JSON.parse(await file.text());
+    if (parsed?.app && parsed.app !== "E24 Hisab")
+      throw new Error("INVALID_BACKUP_APP");
+    if (parsed?.version && Number(parsed.version) !== 1)
+      throw new Error("UNSUPPORTED_BACKUP_VERSION");
+    const data = parsed?.data || parsed;
+    if (!data || !Array.isArray(data.customers) || !Array.isArray(data.transactions))
+      throw new Error("INVALID_BACKUP_DATA");
+    const backupContext = window.E24BackupContext;
+    if (!backupContext || typeof backupContext.restore !== "function")
+      throw new Error("RESTORE_SERVICE_UNAVAILABLE");
+    if (!backupContext.currentUser)
+      throw new Error("AUTH_REQUIRED");
+    if (!confirm("বর্তমান হিসাবের ডাটা Backup-এর ডাটা দিয়ে প্রতিস্থাপন করবেন? আগে Backup রাখা ভালো।")) {
       e.target.value = "";
       return;
     }
-    const clean = {
-      ...data,
-      customers: data.customers,
-      transactions: data.transactions,
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-    };
-    await e24Store
-      .collection("users")
-      .doc(currentUser.uid)
-      .collection("data")
-      .doc("main")
-      .set(clean, { merge: false });
-    db = {
-      customers: [],
-      transactions: [],
-      selectedCustomerId: null,
-      txType: "বাকি",
-      ...data,
-    };
-    refreshAll();
-    renderSmsWallet();
+    await backupContext.restore(data);
     showToast("Backup Restore সম্পন্ন হয়েছে");
   } catch (err) {
+    console.error("E24 backup restore failed:", err);
     showToast("Backup ফাইলটি সঠিক নয় অথবা Restore করা যায়নি");
   } finally {
     e.target.value = "";
