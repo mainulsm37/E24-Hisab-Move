@@ -414,6 +414,8 @@ function printLedger() {
       ? `<img src="${safePhoto}" alt="গ্রাহকের ছবি">`
       : '<i class="fa-solid fa-user"></i>';
   };
+  // Preserve the legacy main-document field unchanged; new requests live in a protected subcollection.
+  let e24LegacySmsRechargeRequests;
   const e24SavedTransactionImageIds =
     window.e24SavedTransactionImageIds ||
     (window.e24SavedTransactionImageIds = new Set());
@@ -471,6 +473,8 @@ function printLedger() {
           return copy;
         }),
       };
+      if (e24LegacySmsRechargeRequests === undefined) delete snapshot.smsRechargeRequests;
+      else snapshot.smsRechargeRequests = e24LegacySmsRechargeRequests;
       await dataRef
         .doc("main")
         .set({
@@ -3797,6 +3801,9 @@ function printLedger() {
       db.smsHistory = [];
       patch.smsHistory = [];
     }
+    e24LegacySmsRechargeRequests = Object.prototype.hasOwnProperty.call(db, "smsRechargeRequests")
+      ? db.smsRechargeRequests
+      : undefined;
     if (!Array.isArray(db.smsRechargeRequests)) {
       db.smsRechargeRequests = [];
     }
@@ -3821,14 +3828,13 @@ function printLedger() {
         patchFields: Object.keys(patch),
       });
       try {
-        await ref.set(
-          {
-            ...db,
-            ...patch,
-            updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-          },
-          { merge: true },
-        );
+        const schemaPatch = {
+          ...db,
+          ...patch,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        };
+        if (e24LegacySmsRechargeRequests === undefined) delete schemaPatch.smsRechargeRequests;
+        await ref.set(schemaPatch, { merge: true });
         e24Diagnostic("main-data-write-success", {
           reason: !snap.exists ? "document-missing" : "schema-patch",
         });
@@ -3842,6 +3848,23 @@ function printLedger() {
         throw err;
       }
       if (legacy) localStorage.removeItem(KEY);
+    }
+    // Read dedicated recharge request documents; legacy entries remain untouched in the main ledger.
+    try {
+      const rechargeSnap = await e24Store
+        .collection("users")
+        .doc(uid)
+        .collection("smsRechargeRequests")
+        .orderBy("createdAt", "desc")
+        .limit(100)
+        .get();
+      db.smsRechargeRequests = (Array.isArray(e24LegacySmsRechargeRequests) ? e24LegacySmsRechargeRequests : [])
+        .concat(rechargeSnap.docs.map((doc) => doc.data()));
+    } catch (rechargeLoadError) {
+      console.warn("E24 recharge request read failed:", rechargeLoadError);
+      db.smsRechargeRequests = Array.isArray(e24LegacySmsRechargeRequests)
+        ? e24LegacySmsRechargeRequests.slice()
+        : [];
     }
     e24ProcessLoadedNotifications(uid);
     refreshAll();
