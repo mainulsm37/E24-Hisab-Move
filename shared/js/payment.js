@@ -349,3 +349,36 @@ function e24BindPaymentSettingsSave() {
   });
 }
 e24BindPaymentSettingsSave();
+
+async function e24SubmitManualPayment() {
+  const context = window.E24PaymentContext;
+  const customerId = (window.db && window.db.selectedCustomerId) || "";
+  const amountInput = document.getElementById("e24-payment-amount");
+  const amount = Number(amountInput && amountInput.value);
+  const methodInput = document.querySelector('#e24-payment-method-options input[name="pay"]:checked');
+  const method = methodInput ? methodInput.value : "cash";
+  const button = document.getElementById("e24-payment-submit");
+  if (!customerId) {
+    if (context && context.showToast) context.showToast("আগে একজন গ্রাহক নির্বাচন করুন");
+    return;
+  }
+  if (!Number.isFinite(amount) || amount <= 0) {
+    if (context && context.showToast) context.showToast("পেমেন্টের সঠিক পরিমাণ লিখুন");
+    if (amountInput) amountInput.focus();
+    return;
+  }
+  if (!context || typeof context.recordPayment !== "function") {
+    if (context && context.showToast) context.showToast("পেমেন্ট রেকর্ড করার সুবিধা এখন পাওয়া যাচ্ছে না");
+    return;
+  }
+  if (button) button.disabled = true;
+  try {
+    await context.recordPayment(customerId, amount, method);
+  } catch (error) {
+    console.error("E24 manual payment:", error);
+    if (context.showToast) context.showToast("পেমেন্ট রেকর্ড করা যায়নি। আবার চেষ্টা করুন।");
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+window.e24SubmitManualPayment = e24SubmitManualPayment;
