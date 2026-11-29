@@ -3671,6 +3671,15 @@ function printLedger() {
         throw new Error("BACKUP_OWNER_MISMATCH");
       if (!data || !Array.isArray(data.customers) || !Array.isArray(data.transactions))
         throw new Error("INVALID_BACKUP_DATA");
+      // Keep protected SMS wallet fields from the live account; a backup must not alter wallet credit or recharge requests.
+      const previousDb = db;
+      const previousLegacyRechargeRequests = e24LegacySmsRechargeRequests;
+      const previousSavedImageIds = new Set(e24SavedTransactionImageIds);
+      const currentWalletBalance = Number(previousDb.smsWalletBalance);
+      const preservedWalletBalance =
+        Number.isFinite(currentWalletBalance) && currentWalletBalance >= 0
+          ? currentWalletBalance
+          : 0;
       db = {
         customers: [],
         transactions: [],
@@ -3680,13 +3689,24 @@ function printLedger() {
         supplierTransactions: [],
         selectedSupplierId: null,
         ...data,
+        smsWalletBalance: preservedWalletBalance,
+        smsRechargeRequests: Array.isArray(previousDb.smsRechargeRequests)
+          ? previousDb.smsRechargeRequests
+          : [],
       };
-      e24LegacySmsRechargeRequests = Array.isArray(data.smsRechargeRequests)
-        ? data.smsRechargeRequests
-        : undefined;
+      // Keep the existing legacy request field exactly as it was before restore.
+      e24LegacySmsRechargeRequests = previousLegacyRechargeRequests;
       e24SavedTransactionImageIds.clear();
       const saved = await save();
-      if (!saved) throw new Error("BACKUP_CLOUD_SAVE_FAILED");
+      if (!saved) {
+        db = previousDb;
+        e24LegacySmsRechargeRequests = previousLegacyRechargeRequests;
+        e24SavedTransactionImageIds.clear();
+        previousSavedImageIds.forEach((imageId) =>
+          e24SavedTransactionImageIds.add(imageId),
+        );
+        throw new Error("BACKUP_CLOUD_SAVE_FAILED");
+      }
       refreshAll();
       renderSmsWallet();
       if (typeof window.e24RenderPaymentPage === "function")
@@ -4659,6 +4679,8 @@ function printLedger() {
   }
 
   async function e24RenderAdminRechargeRequests() {
+    // Expose this IIFE-scoped renderer for notification.js polling.
+    window.e24RenderAdminRechargeRequests = e24RenderAdminRechargeRequests;
     const panel = document.getElementById("sms-admin-recharge-panel"),
       list = document.getElementById("sms-admin-recharge-list");
     if (!isAdmin || !panel || !list) return;
