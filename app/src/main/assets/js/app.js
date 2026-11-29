@@ -2773,19 +2773,10 @@ function printLedger() {
     const previousSelectedId = db.selectedSupplierId
       ? String(db.selectedSupplierId)
       : "";
-    const liveSelectedId = query
-      ? (matchingSuppliers.some((supplier) =>
-          String(supplier.id) === previousSelectedId,
-        )
-          ? previousSelectedId
-          : matchingSuppliers.length
-            ? String(matchingSuppliers[0].id)
-            : "")
-      : suppliers.some((supplier) =>
-          String(supplier.id) === previousSelectedId,
-        )
-        ? previousSelectedId
-        : "";
+    // Any search edit starts a fresh match; clearing search leaves selection empty.
+    const liveSelectedId = query && matchingSuppliers.length
+      ? String(matchingSuppliers[0].id)
+      : "";
     db.selectedSupplierId = liveSelectedId;
 
     select.textContent = "";
