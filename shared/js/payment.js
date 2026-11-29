@@ -31,6 +31,7 @@ function e24RenderPaymentSettings() {
   if (typeof window.e24RenderPaymentPage === "function")
     window.e24RenderPaymentPage();
 }
+let e24PreviousPaymentSearchQuery = "";
 function e24RenderPaymentPage() {
   const settings =
     db && db.paymentSettings && typeof db.paymentSettings === "object"
@@ -77,7 +78,11 @@ function e24RenderPaymentPage() {
       })
     : customersWithDue;
   const previousSelectedId = db.selectedCustomerId ? String(db.selectedCustomerId) : "";
-  const liveSelectedId = searchQuery
+  const deletingSearchText = searchQuery.length < e24PreviousPaymentSearchQuery.length;
+  e24PreviousPaymentSearchQuery = searchQuery;
+  const liveSelectedId = deletingSearchText
+    ? ""
+    : searchQuery
     ? (matchingCustomers.some(function (item) {
         return String(item.id) === previousSelectedId;
       })
@@ -112,6 +117,7 @@ function e24RenderPaymentPage() {
         db.selectedCustomerId = this.value || "";
         const searchInput = document.getElementById("e24-payment-customer-search");
         if (searchInput) searchInput.value = "";
+        e24PreviousPaymentSearchQuery = "";
         e24RenderPaymentPage();
       });
       customerSelect.dataset.bound = "1";
