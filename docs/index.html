@@ -49,16 +49,9 @@
             ><i class="fa-solid fa-store" aria-hidden="true"></i
             ><span id="bar-title" style="visibility:hidden">E24 Hisab</span>
           <script>
-            // Keep the header hidden until a cached or Firestore profile name is available.
-            try {
-              window.e24OrgName = (localStorage.getItem("e24-profile-org-name") || "").trim();
-              window.e24ProfileNameReady = !!window.e24OrgName;
-              const cachedHeaderTitle = document.getElementById("bar-title");
-              if (cachedHeaderTitle && window.e24ProfileNameReady) {
-                cachedHeaderTitle.textContent = window.e24OrgName;
-                cachedHeaderTitle.style.visibility = "visible";
-              }
-            } catch (_) {}
+            // Keep the header hidden until the Firestore profile has loaded.
+            window.e24OrgName = "";
+            window.e24ProfileNameReady = false;
           </script></span
           >
           <button
