@@ -96,15 +96,20 @@ service cloud.firestore {
           || (signedIn()
             && request.auth.uid == userId
             && (documentId != 'main'
-              || !('smsWalletBalance' in request.resource.data)
-              || request.resource.data.smsWalletBalance == 0));
+              || ((!('smsWalletBalance' in request.resource.data)
+                    || request.resource.data.smsWalletBalance == 0)
+                  && (!('smsRechargeRequests' in request.resource.data)
+                    || (request.resource.data.smsRechargeRequests is list
+                      && request.resource.data.smsRechargeRequests.size() == 0))));
 
-        // Client-side writes may debit the wallet (e.g. SMS usage), but can never
-        // increase its balance. Trusted payment backend uses Firebase Admin credentials.
+        // Owners may debit their wallet, but cannot increase it or modify recharge requests.
+        // Recharge requests are created/updated only by the trusted Admin Worker.
         allow update: if canManageUser(userId)
           || (signedIn()
             && request.auth.uid == userId
-            && (documentId != 'main' || ownerWalletBalanceCannotIncrease()));
+            && (documentId != 'main'
+              || (ownerWalletBalanceCannotIncrease()
+                && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['smsRechargeRequests']))));
 
         allow delete: if canManageUser(userId);
       }
