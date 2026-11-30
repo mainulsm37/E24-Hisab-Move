@@ -112,7 +112,7 @@ function e24RestoreLastPage(uid) {
     const saved = /^(?:[1-9]|1[0-2]|14|15)$/.test(androidSaved || "")
       ? androidSaved
       : sessionSaved;
-    if (/^(?:[1-9]|1[0-2]|14)$/.test(saved || "")) pageKey = saved;
+    if (/^(?:[1-9]|1[0-2]|14|15)$/.test(saved || "")) pageKey = saved;
     // Consume the Android return marker after restoring it once.
     if (androidSaved)
       localStorage.removeItem("e24-android-return-page-" + owner);
