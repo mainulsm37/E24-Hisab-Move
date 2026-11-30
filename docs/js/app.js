@@ -99,7 +99,7 @@ function e24RestoreLastPage(uid) {
     const saved = sessionStorage.getItem(
       "e24-session-page-" + String(uid || ""),
     );
-    if (/^(?:[1-9]|1[0-2])$/.test(saved || "")) pageKey = saved;
+    if (/^(?:[1-9]|1[0-2]|14|15)$/.test(saved || "")) pageKey = saved;
   } catch (_) {
     pageKey = "1";
   }
