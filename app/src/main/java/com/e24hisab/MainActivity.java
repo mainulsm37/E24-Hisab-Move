@@ -127,10 +127,12 @@ public class MainActivity extends Activity {
                     Uri currentPage = webView == null ? null : Uri.parse(webView.getUrl());
                     Uri origin = request.getOrigin();
                     boolean trustedPage = isTrustedAppAsset(currentPage);
+                    // WebView may report a file-origin camera request with an empty
+                    // path even when the top-level page is our bundled app. Trust only
+                    // file:// origins from the already-verified local app page.
                     boolean trustedOrigin = origin != null
                         && "file".equalsIgnoreCase(origin.getScheme())
-                        && origin.getPath() != null
-                        && origin.getPath().startsWith("/android_asset");
+                        && origin.getHost() == null;
                     boolean requestsVideo = false;
                     for (String resource : request.getResources()) {
                         if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resource)) requestsVideo = true;
