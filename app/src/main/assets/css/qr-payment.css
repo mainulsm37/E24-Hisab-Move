@@ -65,3 +65,12 @@
 .e24-qr-wizard-actions .e24-qr-primary,.e24-qr-wizard-actions .e24-qr-secondary{min-height:40px;font-size:12px}
 .e24-qr-privacy{font-size:9px;line-height:1.4}
 .e24-qr-live-tip{display:none!important}
+
+/* Guided selfie actions: compact prompts outside the camera preview */
+.e24-qr-selfie-guide{display:flex;align-items:center;gap:8px;margin:7px 0 10px;padding:8px 10px;border:1px solid #f0d5e0;border-radius:10px;background:#fff8fb;color:#30232a;font-size:11px}
+.e24-qr-selfie-guide[hidden]{display:none!important}
+.e24-qr-selfie-guide b{font-size:12px;color:#c8105b}
+.e24-qr-selfie-guide span{margin-left:auto;color:#667085;font-size:9px;white-space:nowrap}
+.e24-qr-selfie-guide button{border:0;border-radius:8px;background:#d91670;color:#fff;padding:7px 10px;font-size:10px;white-space:nowrap}
+.dark .e24-qr-selfie-guide,.dark-mode .e24-qr-selfie-guide{background:#30232b;color:#fff;border-color:#694055}
+.dark .e24-qr-selfie-guide span,.dark-mode .e24-qr-selfie-guide span{color:#d0c2ca}
