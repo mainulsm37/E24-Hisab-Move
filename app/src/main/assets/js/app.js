@@ -142,6 +142,11 @@ window.e24HandleHeaderBack = () => {
   switchPage("1");
 };
 
+window.e24OpenCustomerMessage = function () {
+  window.e24MessageOpenedFromCustomer = true;
+  switchPage("6");
+};
+
 function switchPage(pageKey) {
   if (String(pageKey) === "6") {
     const referralPanel = document.getElementById("e24-referral-panel");
