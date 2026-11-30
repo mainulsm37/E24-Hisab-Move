@@ -244,20 +244,8 @@ async function e24VerifyEmailChangeOTP() {
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok || !result.success) throw new Error(result.message || "OTP_VERIFY_FAILED");
-    const user = firebase.auth().currentUser;
-    if (user) {
-      await user.reload();
-      await user.getIdToken(true);
-      try {
-        await firebase.firestore().collection("users").doc(user.uid).set({
-          email: result.email || email,
-          emailVerified: true,
-          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-        }, { merge: true });
-      } catch (profileError) {
-        console.warn("E24 profile email sync skipped:", profileError);
-      }
-    }
+    // The Worker updates Firebase Auth and Firestore with Admin privileges.
+    // Do not reload the old client session after the server-side email update.
     const display = document.getElementById("e24-account-email");
     if (display) display.textContent = result.email || email;
     const otpWrap = document.getElementById("e24-account-email-otp-wrap");
@@ -266,7 +254,20 @@ async function e24VerifyEmailChangeOTP() {
       const field = document.getElementById(id); if (field) field.value = "";
     });
     e24PendingEmailChangeToken = null;
-    showToast("OTP যাচাই হয়েছে। Email সফলভাবে পরিবর্তন হয়েছে।");
+    if (result.profileSynced === false) {
+      console.warn("E24 email changed but Firestore profile sync was not confirmed.");
+    }
+    showToast(
+      result.profileSynced === false
+        ? "Email পরিবর্তন হয়েছে, তবে Profile sync হয়নি। Worker logs পরীক্ষা করুন।"
+        : "Email পরিবর্তন ও verification সম্পন্ন। নতুন Email দিয়ে আবার Login করুন।"
+    );
+    // Start a fresh Firebase session; the previous ID token may no longer be valid.
+    try {
+      await firebase.auth().signOut();
+    } catch (signOutError) {
+      console.warn("E24 sign-out after email change failed:", signOutError);
+    }
   } catch (e) {
     console.error("E24 admin email OTP verification failed:", e);
     showToast(e.message || "OTP যাচাই করা যায়নি।");
