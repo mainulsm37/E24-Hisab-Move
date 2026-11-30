@@ -96,3 +96,14 @@
 .dark .e24-qr-live-demo,.dark-mode .e24-qr-live-demo{background:linear-gradient(180deg,#1d2b23,#263b2f);color:#f2fff5}
 .dark .e24-qr-live-demo h3,.dark-mode .e24-qr-live-demo h3{color:#f2fff5}
 .dark .e24-qr-live-demo p,.dark-mode .e24-qr-live-demo p{color:#d0e3d6}
+
+
+/* Animated Bengali selfie liveness demonstrations */
+.e24-qr-live-demo-art svg{transform-origin:50% 55%;will-change:transform}
+.e24-qr-live-demo-art.look-center svg{animation:e24DemoCenter 2.2s ease-in-out infinite}
+.e24-qr-live-demo-art.turn-left svg{animation:e24DemoLeft 1.65s ease-in-out infinite}
+.e24-qr-live-demo-art.turn-right svg{animation:e24DemoRight 1.65s ease-in-out infinite}
+@keyframes e24DemoCenter{0%,100%{transform:translateY(2px) scale(1)}45%{transform:translateY(-5px) scale(1.025)}70%{transform:translateY(-3px) scale(1)}}
+@keyframes e24DemoLeft{0%,100%{transform:translateX(0) rotate(0)}35%,70%{transform:translateX(-13px) rotate(-13deg)}}
+@keyframes e24DemoRight{0%,100%{transform:translateX(0) rotate(0)}35%,70%{transform:translateX(13px) rotate(13deg)}}
+@media(prefers-reduced-motion:reduce){.e24-qr-live-demo-art svg{animation:none!important}}
