@@ -524,7 +524,7 @@ async function handleSendEmailChangeOTP(request, env) {
   }
   const body = await request.json().catch(() => ({}));
   const newEmail = String(body.newEmail || "").trim().toLowerCase();
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(newEmail)) {
+  if (!/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(newEmail)) {
     return json({ success: false, message: "Enter a valid new email address." }, 400);
   }
   if (newEmail === user.email) return json({ success: false, message: "This is already your current email." }, 400);
@@ -567,10 +567,14 @@ async function handleVerifyEmailChangeOTP(request, env) {
   const auth = await getAuthenticatedFirebaseUser(request, env);
   if (auth.error) return auth.error;
   const user = auth.user;
+  const currentTime = Math.floor(Date.now() / 1e3);
+  if (!user.authTime || currentTime - user.authTime > 300 || user.authTime > currentTime + 60) {
+    return json({ success: false, message: "For security, re-enter your current password and request a new code." }, 401);
+  }
   const body = await request.json().catch(() => ({}));
   const newEmail = String(body.newEmail || "").trim().toLowerCase();
   const otp = String(body.otp || "").trim();
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(newEmail) || !/^\\d{6}$/.test(otp)) {
+  if (!/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(newEmail) || !/^\\d{6}$/.test(otp)) {
     return json({ success: false, message: "Enter the valid new email and 6-digit code." }, 400);
   }
   if (newEmail === user.email) return json({ success: false, message: "This is already your current email." }, 400);
