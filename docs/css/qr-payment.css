@@ -10,7 +10,7 @@
 .e24-qr-progress-track span{background:#d91670}
 .e24-qr-camera-card{margin-top:8px}
 .e24-qr-camera-frame{height:clamp(290px,48vh,430px);border-radius:18px;background:#101116;box-shadow:0 8px 24px #10111620}
-.e24-qr-camera-frame video,.e24-qr-camera-frame img{object-fit:cover}
+.e24-qr-camera-frame video,.e24-qr-camera-frame img{object-fit:cover}.e24-qr-camera-frame video.e24-qr-selfie-unmirror{transform:scaleX(-1)}
 .e24-qr-camera-placeholder{background:linear-gradient(180deg,#17171d,#24232b)}
 .e24-qr-camera-placeholder i{color:#f5a6c8;font-size:31px}
 .e24-qr-camera-placeholder b{font-size:14px}
