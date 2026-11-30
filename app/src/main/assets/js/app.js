@@ -1925,7 +1925,7 @@ function printLedger() {
             .reverse()
             .map((t) => {
               const c = db.customers.find((x) => x.id === t.customerId);
-              return `<li class="transaction-item"><span class="tx-icon ${t.type === "জমা" ? "icon-up" : "icon-down"}"><i class="fa-solid ${t.type === "জমা" ? "fa-arrow-up" : "fa-arrow-down"}"></i></span><div class="tx-info"><span class="tx-name">${esc(c?.name || "গ্রাহক")}</span><span class="tx-sub ${t.type === "বাকি" ? "text-red" : ""}">${t.type === "বাকি" ? "বিক্রি" : "জমা"}: ${money(t.amount)}${t.type === "বাকি" && Number(t.paid) > 0 ? " · জমা: " + money(t.paid) : ""}</span></div><span class="tx-date">${esc(t.date)}</span></li>`;
+              return `<li class="transaction-item"><span class="tx-icon ${t.type === "জমা" ? "icon-up" : "icon-down"}"><i class="fa-solid ${t.type === "জমা" ? "fa-arrow-up" : "fa-arrow-down"}"></i></span><div class="tx-info"><span class="tx-name" role="link" tabindex="0" onclick="db.selectedCustomerId='\${esc(t.customerId)}';switchPage('3')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();db.selectedCustomerId='\${esc(t.customerId)}';switchPage('3')}">\${esc(c?.name || "গ্রাহক")}</span><span class="tx-sub ${t.type === "বাকি" ? "text-red" : ""}">${t.type === "বাকি" ? "বিক্রি" : "জমা"}: ${money(t.amount)}${t.type === "বাকি" && Number(t.paid) > 0 ? " · জমা: " + money(t.paid) : ""}</span></div><span class="tx-date">${esc(t.date)}</span></li>`;
             })
             .join("")
         : '<li style="padding:18px;text-align:center;color:#888">কোনো লেনদেন নেই</li>';
