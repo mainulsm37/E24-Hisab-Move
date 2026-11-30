@@ -3255,96 +3255,62 @@ function printLedger() {
     refreshHome();
   };
   function renderCustomerReport() {
-    const list = document.getElementById("customer-report-rows"),
-      customer = selected();
-    if (!list) return;
-    if (!customer) {
-      list.innerHTML =
-        '<div class="customer-report-empty">প্রথমে একজন গ্রাহক নির্বাচন করুন।</div>';
-      return;
-    }
-    let balance = 0;
-    const rows = db.transactions
-      .filter((t) => String(t.customerId) === String(customer.id))
-      .map((t) => {
-        const amount = Number(t.amount) || 0,
-          paid = Number(t.paid) || 0;
-        if (t.type === "বাকি") balance += amount - paid;
-        else if (t.type === "জমা") balance -= amount;
-        return { ...t, _balance: balance };
-      })
-      .reverse();
-    list.innerHTML = rows.length
-      ? rows
-          .map((t) => {
-            const parsed = reportDate(t.date),
-              dateLabel = parsed
-                ? parsed.toLocaleDateString("bn-BD", {
-                    day: "numeric",
-                    month: "long",
-                    year: "numeric",
-                  })
-                : esc(t.date || "তারিখ নেই");
-            const timeLabel = t.time ? esc(t.time) : "সময় সংরক্ষিত নেই";
-            const validImage =
-              typeof t.image === "string" &&
-              /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(
-                t.image,
-              );
-            const image =
-              '<img class="customer-report-image" ' +
-              (validImage
-                ? 'src="' + t.image + '"'
-                : 'style="width:1px;height:1px;opacity:0" data-e24-image-id="' +
-                  esc(t.id) +
-                  '"') +
-              ' alt="লেনদেনের ছবি">';
-            const note = t.note
-              ? '<div class="customer-report-note">' + esc(t.note) + "</div>"
-              : "";
-            const dueLabel =
-              t._balance > 0
-                ? "বাকি " + money(t._balance)
-                : t._balance < 0
-                  ? "অগ্রিম " + money(Math.abs(t._balance))
-                  : "পরিশোধিত";
-            const balanceClass =
-              t._balance < 0
-                ? "customer-report-balance advance"
-                : "customer-report-balance";
-            const sale = t.type === "বাকি" ? money(t.amount) : "—",
-              deposit =
-                t.type === "বাকি"
-                  ? Number(t.paid) > 0
-                    ? money(t.paid)
-                    : "—"
-                  : t.type === "জমা"
-                    ? money(t.amount)
-                    : "—";
-            return (
-              '<div class="customer-report-row" data-txid="' +
-              esc(t.id) +
-              '" role="button" tabindex="0" aria-label="লেনদেনের বিস্তারিত ও এডিট দেখুন"><div class="customer-report-cell customer-report-detail"><div class="customer-report-date">' +
-              dateLabel +
-              '</div><div class="customer-report-time">' +
-              timeLabel +
-              "</div>" +
-              note +
-              image +
-              '<div class="' +
-              balanceClass +
-              '">' +
-              dueLabel +
-              '</div></div><div class="customer-report-cell customer-report-amount customer-report-sale">' +
-              sale +
-              '</div><div class="customer-report-cell customer-report-amount customer-report-paid">' +
-              deposit +
-              "</div></div>"
-            );
-          })
-          .join("")
-      : '<div class="customer-report-empty">এই গ্রাহকের কোনো লেনদেন নেই</div>';
-    e24LoadVisibleReportImages(list);
+    const customer = selected();
+    const previous = document.getElementById("e24-customer-ledger-view");
+    if (previous) previous.remove();
+    if (!customer) { showToast("প্রথমে একজন গ্রাহক নির্বাচন করুন"); return; }
+    const totals = customerTotals(customer.id);
+    let balance = 0, totalSale = 0, totalPaid = 0;
+    const rows = db.transactions.filter((t) => String(t.customerId) === String(customer.id)).map((t) => {
+      const amount = Number(t.amount) || 0, paid = Number(t.paid) || 0;
+      if (t.type === "বাকি") { balance += amount - paid; totalSale += amount; totalPaid += paid; }
+      else if (t.type === "জমা") { balance -= amount; totalPaid += amount; }
+      return { ...t, _balance: balance };
+    }).reverse();
+    const currentBalance = totals.due > 0 ? "পাবো " + money(totals.due) : totals.advance > 0 ? "অগ্রিম " + money(totals.advance) : "হিসাব পরিশোধিত";
+    const initials = esc(String(customer.name || "গ্রাহক").trim().slice(0, 2));
+    const rowHtml = rows.length ? rows.map((t) => {
+      const parsed = reportDate(t.date);
+      const dateLabel = parsed ? parsed.toLocaleDateString("bn-BD", {day:"numeric",month:"long",year:"numeric"}) : esc(t.date || "তারিখ নেই");
+      const timeLabel = t.time ? esc(t.time) : "সময় সংরক্ষিত নেই";
+      const imageOk = typeof t.image === "string" && (t.image.indexOf("data:image/jpeg;base64,") === 0 || t.image.indexOf("data:image/png;base64,") === 0 || t.image.indexOf("data:image/webp;base64,") === 0);
+      const image = imageOk ? '<img class="e24-ledger-attachment" src="' + t.image + '" alt="লেনদেনের ছবি">' : '<img class="e24-ledger-attachment" data-e24-image-id="' + esc(t.id) + '" alt="লেনদেনের ছবি" style="display:none">';
+      const note = t.note ? '<div class="note">' + esc(t.note) + '</div>' : "";
+      const due = t._balance > 0 ? "পাবো " + money(t._balance) : t._balance < 0 ? "অগ্রিম " + money(Math.abs(t._balance)) : "পরিশোধিত";
+      const gave = t.type === "বাকি" ? money(t.amount) : "—";
+      const got = t.type === "বাকি" ? (Number(t.paid) > 0 ? money(t.paid) : "—") : t.type === "জমা" ? money(t.amount) : "—";
+      return '<tr data-txid="' + esc(t.id) + '" role="button" tabindex="0" aria-label="লেনদেনের বিস্তারিত ও এডিট দেখুন"><td><div class="details"><strong>' + dateLabel + '</strong><span class="time">' + timeLabel + '</span>' + note + image + '<span class="e24-ledger-balance">' + due + '</span></div></td><td class="e24-ledger-gave">' + gave + '</td><td class="e24-ledger-got">' + got + '</td></tr>';
+    }).join("") : '<tr><td colspan="3" class="empty">এই গ্রাহকের কোনো লেনদেন নেই</td></tr>';
+    const view = document.createElement("section");
+    view.id = "e24-customer-ledger-view";
+    const style = document.createElement("style");
+    style.textContent = "#e24-customer-ledger-view{position:fixed;inset:0;z-index:9999;background:#f4f5f7;display:flex;justify-content:center;font-family:inherit}\n#e24-customer-ledger-view *{box-sizing:border-box}\n#e24-customer-ledger-view .shell{width:100%;max-width:440px;height:100%;background:#fff;display:flex;flex-direction:column;overflow:hidden}\n#e24-customer-ledger-view .head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #f1f5f9;gap:8px}\n#e24-customer-ledger-view .head-left{display:flex;align-items:center;gap:10px;min-width:0}\n#e24-customer-ledger-view button{cursor:pointer}\n#e24-customer-ledger-view .back{border:0;background:none;color:#1e293b;font-size:22px;padding:4px 7px}\n#e24-customer-ledger-view .avatar{width:42px;height:42px;flex:0 0 42px;border-radius:50%;background:#f97316;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}\n#e24-customer-ledger-view .user{min-width:0;display:flex;flex-direction:column}\n#e24-customer-ledger-view .name{font-size:16px;font-weight:700;color:#0f172a;overflow-wrap:anywhere}\n#e24-customer-ledger-view .current{font-size:13px;color:#334155}\n#e24-customer-ledger-view .download{border:0;background:none;color:#475569;display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:600;gap:2px}\n#e24-customer-ledger-view .content{flex:1;overflow:auto;background:#fff}\n#e24-customer-ledger-view .reminder{margin:14px 14px 8px;width:calc(100% - 28px);border:0;border-radius:11px;padding:13px 15px;background:#f8fafc;color:#dc2626;font-size:14px;font-weight:600;text-align:left;display:flex;align-items:center;gap:10px}\n#e24-customer-ledger-view .share{padding:10px 18px 13px;display:flex;align-items:center;justify-content:space-between;color:#475569;font-size:14px}\n#e24-customer-ledger-view .switch{position:relative;width:42px;height:24px;display:inline-block}\n#e24-customer-ledger-view .switch input{opacity:0;width:0;height:0}\n#e24-customer-ledger-view .slider{position:absolute;inset:0;background:#cbd5e1;border-radius:24px}\n#e24-customer-ledger-view .slider:before{content:'';position:absolute;width:18px;height:18px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.2s}\n#e24-customer-ledger-view .switch input:checked+.slider{background:#dc2626}\n#e24-customer-ledger-view .switch input:checked+.slider:before{transform:translateX(18px)}\n#e24-customer-ledger-view table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:3px}\n#e24-customer-ledger-view th{background:#f1f5f9;padding:10px 8px;font-size:12px;font-weight:600;color:#64748b;text-align:right;border-bottom:1px solid #e2e8f0}\n#e24-customer-ledger-view th:first-child{width:45%;text-align:left;padding-left:14px}\n#e24-customer-ledger-view th:nth-child(2){width:27%;text-align:center}\n#e24-customer-ledger-view th:last-child{width:28%;padding-right:14px}\n#e24-customer-ledger-view td{padding:12px 8px;vertical-align:top;font-size:13px;border-bottom:1px solid #f1f5f9;overflow-wrap:anywhere}\n#e24-customer-ledger-view td:first-child{padding-left:14px}\n#e24-customer-ledger-view td:last-child{padding-right:14px}\n#e24-customer-ledger-view .details{display:flex;flex-direction:column;align-items:flex-start;gap:4px}\n#e24-customer-ledger-view .details strong{font-size:13px;color:#0f172a}\n#e24-customer-ledger-view .time{font-size:11px;color:#64748b}\n#e24-customer-ledger-view .note{font-size:11px;color:#475569;overflow-wrap:anywhere}\n#e24-customer-ledger-view .e24-ledger-attachment{width:36px;height:36px;object-fit:cover;border-radius:4px;margin-top:2px}\n#e24-customer-ledger-view .e24-ledger-balance{display:inline-block;background:#f1f5f9;color:#dc2626;font-size:10px;font-weight:600;padding:4px 8px;border-radius:14px;margin-top:3px}\n#e24-customer-ledger-view .e24-ledger-gave{text-align:right;background:#fef2f2;color:#dc2626;font-weight:600}\n#e24-customer-ledger-view .e24-ledger-got{text-align:right;color:#16a34a;font-weight:600}\n#e24-customer-ledger-view .total td{padding-top:14px;padding-bottom:14px;font-weight:700;border-top:1px solid #cbd5e1}\n#e24-customer-ledger-view .total-label{color:#0f172a}\n#e24-customer-ledger-view .empty{text-align:center;color:#64748b;padding:25px 10px!important}\n@media print{body *{visibility:hidden!important}#e24-customer-ledger-view,#e24-customer-ledger-view *{visibility:visible!important}#e24-customer-ledger-view{position:absolute!important;inset:0!important;background:#fff!important}#e24-customer-ledger-view .shell{max-width:none!important;height:auto!important;overflow:visible!important}#e24-customer-ledger-view .content{overflow:visible!important}#e24-customer-ledger-view .back,#e24-customer-ledger-view .download,#e24-customer-ledger-view .reminder,#e24-customer-ledger-view .share{display:none!important}}";
+    view.innerHTML = '<div class="shell"><header class="head"><div class="head-left"><button type="button" class="back" id="e24-ledger-back" aria-label="ফিরে যান"><i class="fa-solid fa-arrow-left"></i></button><div class="avatar">' + initials + '</div><div class="user"><span class="name">' + esc(customer.name || "গ্রাহক") + '</span><span class="current">' + currentBalance + '</span></div></div><button type="button" class="download" id="e24-ledger-download"><i class="fa-solid fa-download"></i><span>ডাউনলোড</span></button></header><div class="content"><button type="button" class="reminder" id="e24-ledger-reminder"><i class="fa-regular fa-bell"></i><span>তাগাদা মেসেজ পাঠাই</span></button><div class="share"><span>রিপোর্ট শেয়ার</span><label class="switch"><input type="checkbox" id="e24-ledger-share" checked><span class="slider"></span></label></div><table><thead><tr><th>লেনদেনের বিবরণ</th><th>বাকি</th><th>জমা</th></tr></thead><tbody id="customer-report-rows">' + rowHtml + '<tr class="total"><td class="total-label">মোট</td><td class="e24-ledger-gave">' + money(totalSale) + '</td><td class="e24-ledger-got">' + money(totalPaid) + '</td></tr></tbody></table></div></div>';
+    view.prepend(style);
+    document.body.appendChild(view);
+    e24LoadVisibleReportImages(view.querySelector("#customer-report-rows"));
+    view.querySelector("#e24-ledger-back").onclick = () => { view.remove(); switchPage("4"); };
+    view.querySelector("#e24-ledger-download").onclick = () => window.print();
+    view.querySelector("#e24-ledger-reminder").onclick = () => {
+      window.e24MessageOpenedFromCustomer = true;
+      window.e24MessagePrefillCustomerId = String(customer.id);
+      view.remove(); switchPage("6");
+      const smsSelect = document.getElementById("sms-customer-select");
+      const phoneInput = document.getElementById("sms-test-phone");
+      const messageInput = document.getElementById("sms-test-message");
+      if (smsSelect) { smsSelect.value = String(customer.id); smsSelect.dispatchEvent(new Event("change", {bubbles:true})); }
+      if (phoneInput) phoneInput.value = customer.phone || "";
+      if (messageInput) messageInput.value = e24SmsDefaultMessage(customer);
+    };
+    view.querySelector("#e24-ledger-share").onchange = async (event) => {
+      if (!event.target.checked) return;
+      const shareText = "গ্রাহক: " + (customer.name || "") + "\n" + currentBalance + "\nমোট বাকি: " + money(totalSale) + "\nমোট জমা: " + money(totalPaid);
+      try {
+        if (navigator.share) await navigator.share({title:"গ্রাহকের রিপোর্ট",text:shareText});
+        else if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(shareText); showToast("রিপোর্টের সারাংশ কপি হয়েছে"); }
+        else showToast("এই ডিভাইসে শেয়ার সুবিধা পাওয়া যাচ্ছে না");
+      } catch (err) { if (!err || err.name !== "AbortError") showToast("রিপোর্ট শেয়ার করা যায়নি"); }
+    };
   }
   function e24LoadVisibleReportImages(container) {
     const images = container.querySelectorAll("img[data-e24-image-id]");
