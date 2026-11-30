@@ -1093,9 +1093,10 @@ function printLedger() {
           80,
         );
       };
+    const linkedCustomerId = String(db.selectedCustomerId || "");
     const updateCollectionCustomerCard = () => {
       if (isSale) return;
-      const customer = transactionCustomers.find((item) => String(item.id) === String(customerSelect?.value || ""));
+      const customer = transactionCustomers.find((item) => String(item.id) === linkedCustomerId);
       const avatarElement = document.getElementById("tx-selected-customer-avatar");
       const nameElement = document.getElementById("tx-selected-customer-name");
       const phoneElement = document.getElementById("tx-selected-customer-phone");
@@ -1127,6 +1128,7 @@ function printLedger() {
     }
     if (customerSearch && customerSelect) {
       let filteringCustomers = false;
+      const originalSelectedId = String(customerSelect.value || "");
       const renderCustomerOptions = (customers, selectedId = "") => {
         customerSelect.innerHTML =
           `<option value="">${customers.length ? "গ্রাহক নির্বাচন করুন" : "কোনো গ্রাহক পাওয়া যায়নি"}</option>` +
@@ -1146,7 +1148,9 @@ function printLedger() {
                 (() => { const phoneQuery = q.replace(/\D/g, ""); return phoneQuery && (c.phone || "").replace(/\D/g, "").includes(phoneQuery); })(),
             )
           : transactionCustomers;
-        const autoSelectedId = q ? String(matches[0]?.id || "") : "";
+        const autoSelectedId = q
+          ? String(matches[0]?.id || "")
+          : originalSelectedId;
         renderCustomerOptions(matches, autoSelectedId);
         filteringCustomers = true;
         customerSelect.dispatchEvent(new Event("change"));
