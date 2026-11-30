@@ -788,6 +788,18 @@ function printLedger() {
         .filter((x) => String(x.customerId) === String(c.id))
         .slice()
         .reverse();
+    const ledgerRunningBalances = new Map();
+    let ledgerRunningDue = 0;
+    rows.slice().reverse().forEach((transaction) => {
+      if (transaction.type === "বাকি") {
+        ledgerRunningDue += Math.max(0, Number(transaction.amount) || 0);
+        ledgerRunningDue -= Math.max(0, Number(transaction.paid) || 0);
+      } else if (transaction.type === "জমা") {
+        ledgerRunningDue -= Math.max(0, Number(transaction.amount) || 0);
+      }
+      ledgerRunningDue = Math.max(0, ledgerRunningDue);
+      ledgerRunningBalances.set(String(transaction.id), ledgerRunningDue);
+    });
     window.currentLedgerTitle = c.name + "-এর হিসাব";
     const paymentSettings =
       db && db.paymentSettings && typeof db.paymentSettings === "object"
@@ -849,29 +861,101 @@ function printLedger() {
             .join("")
         : '<p class="e24-customer-payment-qr-empty">Settings-এর Payment Settings-এ bKash বা Nagad নম্বর যোগ করে Save করুন।</p>') +
       '</div><small class="e24-customer-payment-qr-note">Personal QR শুধু অ্যাকাউন্টের তথ্য দেখায়। Merchant API এখনো যুক্ত হয়নি।</small><div class="e24-demo-payment"><strong>Merchant Payment — Demo Test Mode</strong><div class="e24-demo-payment-amount">পরীক্ষার পরিমাণ: ${money(t.due)}</div><p>এখানে কোনো আসল টাকা লেনদেন হবে না এবং গ্রাহকের বকেয়া পরিবর্তন হবে না।</p><div class="e24-demo-payment-actions"><button type="button" class="btn btn-green" id="e24-demo-payment-success">সফল পেমেন্ট পরীক্ষা</button><button type="button" class="btn btn-logout" id="e24-demo-payment-fail">ব্যর্থ পেমেন্ট পরীক্ষা</button></div><div class="e24-demo-payment-result" id="e24-demo-payment-result" aria-live="polite">পরীক্ষার জন্য একটি ফলাফল নির্বাচন করুন।</div></div></section>';
-    p.innerHTML = `<div class="ledger-print-only">${esc(window.currentLedgerTitle)}</div><div class="ledger-customer-nav"><button type="button" class="btn btn-green ledger-nav-btn" id="ledger-prev-customer"><i class="fa-solid fa-chevron-left"></i> আগের গ্রাহক</button><button type="button" class="btn btn-green ledger-nav-btn" id="ledger-next-customer">পরবর্তী গ্রাহক <i class="fa-solid fa-chevron-right"></i></button></div><div class="profile-header"><div class="profile-avatar-large">${avatar(c.photo, true)}</div><div class="profile-details"><div class="profile-edit-row"><div><div class="profile-name">${esc(c.name)}</div>${c.phone ? `<div class="profile-phone"><i class="fa-solid fa-phone"></i> ${esc(c.phone)}</div>` : ""}</div><button class="btn btn-blue" id="edit-customer" type="button"><i class="fa-solid fa-pen"></i> তথ্য এডিট</button></div><div class="customer-manage-actions" style="display:flex;gap:5px;flex-wrap:wrap;margin-top:5px"><button class="btn btn-logout" id="remove-customer" style="padding:4px 8px;width:auto;font-size:10px"><i class="fa-solid fa-trash"></i> গ্রাহক মুছুন</button><button class="btn btn-blue" id="change-customer-photo" style="padding:4px 8px;width:auto;font-size:10px"><i class="fa-solid fa-camera"></i> ছবি</button></div></div></div><div class="two-col-summary ledger-summary"><div class="summary-box box-green"><span><i class="fa-solid fa-sack-dollar"></i> মোট জমা</span><strong>${money(t.paid)}</strong></div><div class="summary-box ${t.due > 0 ? "box-red" : t.advance > 0 ? "box-blue" : "box-green"}"><span><i class="fa-solid ${t.due > 0 ? "fa-wallet" : t.advance > 0 ? "fa-piggy-bank" : "fa-circle-check"}"></i> ${t.due > 0 ? "মোট বাকি" : t.advance > 0 ? "অগ্রিম" : "পরিশোধিত"}</span><strong>${money(t.due > 0 ? t.due : t.advance)}</strong></div></div>${paymentQrHtml}<div class="section-banner border-banner"><i class="fa-solid fa-list"></i> লেনদেনের ইতিহাস</div><ul class="transaction-history">${rows.length ? rows.map((x) => `<li class="history-item" data-txid="${esc(x.id)}" role="button" tabindex="0" aria-label="লেনদেনের বিস্তারিত দেখুন"><span class="tx-icon ${x.type === "জমা" ? "icon-up" : "icon-down"}"><i class="fa-solid ${x.type === "জমা" ? "fa-arrow-up" : "fa-arrow-down"}"></i></span><div class="tx-info"><span class="tx-name">${x.type === "বাকি" ? "বিক্রি" : "জমা"} ${x.note ? "— " + esc(x.note) : ""}</span><span class="${x.type === "জমা" ? "green-text" : "red-text"}" style="font-weight:700">${money(x.amount)}${x.type === "বাকি" && Number(x.paid) > 0 ? ` · জমা ${money(x.paid)}` : ""}</span></div><span class="tx-date">${esc(x.date)}</span></li>`).join("") : '<li style="padding:20px;text-align:center;color:#888">এখনো কোনো লেনদেন নেই</li>'}</ul><div class="action-btn-group"><button class="btn btn-blue" onclick="beginTransaction('বাকি')"><i class="fa-solid fa-plus"></i> নতুন লেনদেন</button><button class="btn btn-purple" type="button"><i class="fa-regular fa-bell"></i> মেসেজ পাঠান</button></div>`;
-    const ledgerMessageButton = p.querySelector(".action-btn-group .btn-purple");
-    if (ledgerMessageButton) {
-      ledgerMessageButton.onclick = () => {
-        window.e24MessageOpenedFromCustomer = true;
-        switchPage("6");
-        const smsSelect = document.getElementById("sms-customer-select");
-        if (smsSelect && c && c.id != null) {
-          const customerId = String(c.id);
-          let customerOption = Array.from(smsSelect.options).find(
-            (option) => option.value === customerId,
-          );
-          if (!customerOption) {
-            customerOption = document.createElement("option");
-            customerOption.value = customerId;
-            customerOption.textContent = c.name || "নির্বাচিত গ্রাহক";
-            smsSelect.appendChild(customerOption);
-          }
-          smsSelect.value = customerId;
-          e24ApplySmsCustomer(c);
+    p.innerHTML = `<style>
+      #page-legacy-ledger .e24-ledger-shell{background:#fff;border:1px solid #e7edf2;border-radius:14px;overflow:hidden}
+      #page-legacy-ledger .e24-ledger-top{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid #edf1f5;background:#fff}
+      #page-legacy-ledger .e24-ledger-person{display:flex;align-items:center;gap:10px;min-width:0}
+      #page-legacy-ledger .e24-ledger-back{border:0;background:transparent;color:#334155;font-size:19px;padding:6px;cursor:pointer}
+      #page-legacy-ledger .e24-ledger-avatar{width:42px;height:42px;flex:none;border-radius:50%;overflow:hidden;background:#f97316;color:white;display:flex;align-items:center;justify-content:center;font-weight:700}
+      #page-legacy-ledger .e24-ledger-avatar img{width:100%;height:100%;object-fit:cover}
+      #page-legacy-ledger .e24-ledger-name{font-size:16px;font-weight:700;color:#0f172a}
+      #page-legacy-ledger .e24-ledger-balance{font-size:13px;color:#475569}
+      #page-legacy-ledger .e24-ledger-balance strong{color:#dc2626}
+      #page-legacy-ledger .e24-ledger-download{border:0;background:transparent;color:#475569;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px}
+      #page-legacy-ledger .e24-ledger-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px}
+      #page-legacy-ledger .e24-ledger-reminder{border:0;border-radius:9px;background:#fef2f2;color:#dc2626;padding:10px 12px;font-weight:600;display:flex;align-items:center;gap:8px}
+      #page-legacy-ledger .e24-ledger-share{font-size:13px;color:#475569;display:flex;align-items:center;gap:8px}
+      #page-legacy-ledger .e24-ledger-table-wrap{overflow-x:auto}
+      #page-legacy-ledger .e24-ledger-table{width:100%;min-width:310px;border-collapse:collapse}
+      #page-legacy-ledger .e24-ledger-table th{background:#f1f5f9;color:#64748b;font-size:12px;font-weight:600;text-align:right;padding:10px 8px;border-bottom:1px solid #e2e8f0}
+      #page-legacy-ledger .e24-ledger-table th:first-child{text-align:left;padding-left:14px;width:44%}
+      #page-legacy-ledger .e24-ledger-table td{padding:12px 8px;vertical-align:top;font-size:13px;border-bottom:1px solid #f1f5f9;text-align:right}
+      #page-legacy-ledger .e24-ledger-table td:first-child{text-align:left;padding-left:14px}
+      #page-legacy-ledger .e24-ledger-date{font-weight:700;color:#0f172a}
+      #page-legacy-ledger .e24-ledger-time{font-size:11px;color:#64748b;margin-top:3px}
+      #page-legacy-ledger .e24-ledger-note{font-size:11px;color:#64748b;margin-top:3px}
+      #page-legacy-ledger .e24-ledger-due{display:inline-block;margin-top:5px;background:#f1f5f9;color:#dc2626;border-radius:12px;padding:3px 7px;font-size:10px;font-weight:600}
+      #page-legacy-ledger .e24-ledger-gave{background:#fef2f2;color:#dc2626;font-weight:700}
+      #page-legacy-ledger .e24-ledger-got{color:#16a34a;font-weight:700}
+      #page-legacy-ledger .e24-ledger-total td{font-weight:700;border-top:1px solid #cbd5e1;background:#fafbfc}
+      #page-legacy-ledger .e24-ledger-total td:first-child{color:#0f172a}
+      #page-legacy-ledger .e24-ledger-management{display:flex;gap:6px;flex-wrap:wrap;padding:12px 14px}
+      #page-legacy-ledger .ledger-customer-nav,#page-legacy-ledger .ledger-summary{display:none}
+      #page-legacy-ledger .section-banner{margin:12px 14px 6px}
+      #page-legacy-ledger .e24-customer-payment-qr{margin:12px 14px}
+      #page-legacy-ledger .action-btn-group{padding:10px 14px}
+    </style>
+    <div class="ledger-print-only">${esc(window.currentLedgerTitle)}</div>
+    <div class="e24-ledger-shell">
+      <div class="e24-ledger-top">
+        <div class="e24-ledger-person">
+          <button type="button" class="e24-ledger-back" id="e24-ledger-back" aria-label="ফিরে যান"><i class="fa-solid fa-arrow-left"></i></button>
+          <div class="e24-ledger-avatar">${avatar(c.photo, true)}</div>
+          <div><div class="e24-ledger-name">${esc(c.name)}</div>
+          <div class="e24-ledger-balance">${t.due > 0 ? "পাবো" : t.advance > 0 ? "অগ্রিম" : "হিসাব পরিশোধিত"} <strong>${money(t.due > 0 ? t.due : t.advance)}</strong></div></div>
+        </div>
+        <button type="button" class="e24-ledger-download" id="e24-ledger-download"><i class="fa-solid fa-download"></i><span>ডাউনলোড</span></button>
+      </div>
+      <div class="e24-ledger-tools">
+        <button type="button" class="e24-ledger-reminder" id="e24-ledger-reminder"><i class="fa-regular fa-bell"></i> তাগাদা মেসেজ পাঠাই</button>
+        <label class="e24-ledger-share"><span>রিপোর্ট শেয়ার</span><input type="checkbox" id="e24-ledger-share-toggle" checked></label>
+      </div>
+      <div class="e24-ledger-table-wrap"><table class="e24-ledger-table">
+        <thead><tr><th>লেনদেনের বিবরণ</th><th style="text-align:center">দিলাম</th><th>পেলাম</th></tr></thead>
+        <tbody>
+          ${rows.length ? rows.map((x) => {
+            const gave = x.type === "বাকি" ? Math.max(0, Number(x.amount) || 0) : 0;
+            const got = x.type === "জমা" ? Math.max(0, Number(x.amount) || 0) : Math.max(0, Number(x.paid) || 0);
+            const dueAfter = ledgerRunningBalances.get(String(x.id)) || 0;
+            return `<tr class="e24-ledger-transaction" data-txid="${esc(x.id)}" role="button" tabindex="0" aria-label="লেনদেনের বিস্তারিত দেখুন">
+              <td><div class="e24-ledger-date">${esc(x.date || "")}</div>${x.time ? `<div class="e24-ledger-time">${esc(x.time)}</div>` : ""}${x.note ? `<div class="e24-ledger-note">${esc(x.note)}</div>` : ""}<span class="e24-ledger-due">${dueAfter > 0 ? "পাবো " + money(dueAfter) : "পরিশোধিত"}</span></td>
+              <td class="e24-ledger-gave">${gave > 0 ? money(gave) : "—"}</td><td class="e24-ledger-got">${got > 0 ? money(got) : "—"}</td>
+            </tr>`;
+          }).join("") : '<tr><td colspan="3" style="text-align:center;color:#888;padding:20px">এখনো কোনো লেনদেন নেই</td></tr>'}
+          <tr class="e24-ledger-total"><td>মোট</td><td class="e24-ledger-gave">${money(rows.reduce((sum,x)=>sum+(x.type==="বাকি"?(Number(x.amount)||0):0),0))}</td><td class="e24-ledger-got">${money(rows.reduce((sum,x)=>sum+(x.type==="জমা"?(Number(x.amount)||0):(Number(x.paid)||0)),0))}</td></tr>
+        </tbody></table></div>
+      <div class="e24-ledger-management">
+        <button class="btn btn-blue" id="edit-customer" type="button"><i class="fa-solid fa-pen"></i> তথ্য এডিট</button>
+        <button class="btn btn-logout" id="remove-customer" type="button"><i class="fa-solid fa-trash"></i> গ্রাহক মুছুন</button>
+        <button class="btn btn-blue" id="change-customer-photo" type="button"><i class="fa-solid fa-camera"></i> ছবি</button>
+      </div>
+      ${paymentQrHtml}
+      <div class="action-btn-group"><button class="btn btn-blue" onclick="beginTransaction('বাকি')"><i class="fa-solid fa-plus"></i> নতুন লেনদেন</button></div>
+    </div>`;
+    const backBtn = document.getElementById("e24-ledger-back");
+    if (backBtn) backBtn.onclick = () => switchPage("2");
+    const downloadBtn = document.getElementById("e24-ledger-download");
+    if (downloadBtn) downloadBtn.onclick = () => printLedger();
+    const reminderBtn = document.getElementById("e24-ledger-reminder");
+    if (reminderBtn) reminderBtn.onclick = () => {
+      window.e24MessageOpenedFromCustomer = true;
+      switchPage("6");
+      const smsSelect = document.getElementById("sms-customer-select");
+      if (smsSelect && c && c.id != null) {
+        const customerId = String(c.id);
+        let customerOption = Array.from(smsSelect.options).find((option) => option.value === customerId);
+        if (!customerOption) {
+          customerOption = document.createElement("option");
+          customerOption.value = customerId;
+          customerOption.textContent = c.name || "নির্বাচিত গ্রাহক";
+          smsSelect.appendChild(customerOption);
         }
-      };
-    }
+        smsSelect.value = customerId;
+        e24ApplySmsCustomer(c);
+      }
+    };
+    const shareToggle = document.getElementById("e24-ledger-share-toggle");
+    if (shareToggle) shareToggle.onchange = () => { if (shareToggle.checked) printLedger(); };
     const demoResult = document.getElementById("e24-demo-payment-result");
     const demoSuccess = document.getElementById("e24-demo-payment-success"),
       demoFail = document.getElementById("e24-demo-payment-fail");
