@@ -107,3 +107,11 @@
 @keyframes e24DemoLeft{0%,100%{transform:translateX(0) rotate(0)}35%,70%{transform:translateX(-13px) rotate(-13deg)}}
 @keyframes e24DemoRight{0%,100%{transform:translateX(0) rotate(0)}35%,70%{transform:translateX(13px) rotate(13deg)}}
 @media(prefers-reduced-motion:reduce){.e24-qr-live-demo-art svg{animation:none!important}}
+
+
+/* Portrait face guide for live selfie verification (selfie step only) */
+.e24-qr-camera-frame.e24-qr-selfie-mode{background:#08090d}
+.e24-qr-camera-frame.e24-qr-selfie-mode .e24-qr-camera-guide{inset:4% 22% !important;border:2.5px solid #fff !important;border-radius:50% !important;box-shadow:0 0 0 999px rgba(0,0,0,.58),0 0 0 5px rgba(255,255,255,.12) !important}
+.e24-qr-camera-frame.e24-qr-selfie-mode video{object-fit:cover}
+.e24-qr-camera-frame.e24-qr-selfie-mode .e24-qr-live-demo{border-radius:16px}
+@media(max-width:360px){.e24-qr-camera-frame.e24-qr-selfie-mode .e24-qr-camera-guide{inset:4% 19% !important}}
