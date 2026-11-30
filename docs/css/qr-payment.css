@@ -82,15 +82,3 @@
 .e24-qr-liveness-status b{font-size:14px;font-weight:700}
 .e24-qr-liveness-status span{font-size:12px;line-height:1.45;color:#52645a}
 .e24-qr-liveness-status button{align-self:center;min-height:36px;padding:7px 16px;border:0;border-radius:9px;background:#167347;color:#fff;font:inherit;font-size:13px;font-weight:600}
-
-
-/* One-at-a-time camera demos before each capture */
-.e24-qr-step-demo{margin:14px 0;padding:20px 16px;border:1px solid #ead9e1;border-radius:16px;background:linear-gradient(180deg,#fff9fc,#fff);text-align:center;color:#30232a}
-.e24-qr-step-demo[hidden]{display:none!important}
-.e24-qr-step-demo-count{display:inline-block;padding:5px 10px;border-radius:20px;background:#fbe5ef;color:#b51259;font-size:11px;font-weight:700}
-.e24-qr-step-demo-visual{display:flex;align-items:center;justify-content:center;min-height:112px;margin:12px auto;font-size:44px;font-weight:700;color:#c8105b;letter-spacing:3px}
-.e24-qr-step-demo h3{margin:8px 0;font-size:17px;color:inherit}
-.e24-qr-step-demo p{margin:0 auto 16px;max-width:320px;font-size:12px;line-height:1.65;color:#667085}
-.e24-qr-step-demo button{width:100%;min-height:44px}
-.dark .e24-qr-step-demo,.dark-mode .e24-qr-step-demo{background:#241c22;border-color:#604052;color:#fff}
-.dark .e24-qr-step-demo p,.dark-mode .e24-qr-step-demo p{color:#d0c2ca}
