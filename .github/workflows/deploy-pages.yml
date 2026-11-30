@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feature/free-open-source-liveness
+      - feature/step-by-step-qr-camera-demos
     paths:
       - "docs/**"
       - "shared/js/**"
