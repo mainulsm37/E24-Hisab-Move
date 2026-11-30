@@ -1,6 +1,8 @@
 package com.e24hisab;
 
 import android.app.Activity;
+import android.Manifest;
+import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.graphics.Color;
 import android.graphics.Bitmap;
@@ -14,6 +16,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.webkit.WebChromeClient;
+import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -43,6 +46,8 @@ public class MainActivity extends Activity {
     private static final int REQUEST_PICK_PHONE = 2401;
     private static final int REQUEST_SAVE_BACKUP = 2402;
     private static final int REQUEST_TRANSACTION_IMAGE = 2403;
+    private static final int REQUEST_CAMERA_PERMISSION = 2404;
+    private PermissionRequest pendingCameraPermissionRequest;
     private ValueCallback<Uri[]> transactionImageCallback;
     private Uri transactionCameraUri;
     private String pendingBackupJson;
@@ -114,6 +119,39 @@ public class MainActivity extends Activity {
                 transactionImageCallback = filePathCallback;
                 openTransactionImagePicker();
                 return true;
+            }
+
+            @Override
+            public void onPermissionRequest(PermissionRequest request) {
+                runOnUiThread(() -> {
+                    Uri currentPage = webView == null ? null : Uri.parse(webView.getUrl());
+                    Uri origin = request.getOrigin();
+                    boolean trustedPage = isTrustedAppAsset(currentPage);
+                    boolean trustedOrigin = origin != null
+                        && "file".equalsIgnoreCase(origin.getScheme())
+                        && origin.getPath() != null
+                        && origin.getPath().startsWith("/android_asset");
+                    boolean requestsVideo = false;
+                    for (String resource : request.getResources()) {
+                        if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resource)) requestsVideo = true;
+                    }
+                    if (!trustedPage || !trustedOrigin || !requestsVideo) {
+                        request.deny();
+                        return;
+                    }
+                    if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+                        if (pendingCameraPermissionRequest != null) pendingCameraPermissionRequest.deny();
+                        pendingCameraPermissionRequest = request;
+                        requestPermissions(new String[] { Manifest.permission.CAMERA }, REQUEST_CAMERA_PERMISSION);
+                        return;
+                    }
+                    request.grant(new String[] { PermissionRequest.RESOURCE_VIDEO_CAPTURE });
+                });
+            }
+
+            @Override
+            public void onPermissionRequestCanceled(PermissionRequest request) {
+                if (pendingCameraPermissionRequest == request) pendingCameraPermissionRequest = null;
             }
         });
         installAppJavascriptInterfaces();
@@ -407,6 +445,20 @@ public class MainActivity extends Activity {
         } catch (Exception e) {
             pendingBackupJson = null;
             if (webView != null) webView.evaluateJavascript("showToast('Backup সংরক্ষণের জায়গা খোলা যায়নি')", null);
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != REQUEST_CAMERA_PERMISSION) return;
+        PermissionRequest pending = pendingCameraPermissionRequest;
+        pendingCameraPermissionRequest = null;
+        if (pending == null) return;
+        if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            pending.grant(new String[] { PermissionRequest.RESOURCE_VIDEO_CAPTURE });
+        } else {
+            pending.deny();
         }
     }
 
