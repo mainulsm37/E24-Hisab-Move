@@ -1600,6 +1600,7 @@ function printLedger() {
       };
     if (customerSearch && customerSelect) {
       let filteringCustomers = false;
+      const originalSelectedId = String(customerSelect.value || "");
       const renderCustomerOptions = (customers, selectedId = "") => {
         customerSelect.innerHTML =
           `<option value="">${customers.length ? "গ্রাহক নির্বাচন করুন" : "কোনো গ্রাহক পাওয়া যায়নি"}</option>` +
@@ -1619,49 +1620,17 @@ function printLedger() {
                 (() => { const phoneQuery = q.replace(/\D/g, ""); return phoneQuery && (c.phone || "").replace(/\D/g, "").includes(phoneQuery); })(),
             )
           : db.customers;
-        // Search only filters the list; it must not select a customer automatically.
-        renderCustomerOptions(matches, "");
+        const autoSelectedId = q ? String(matches[0]?.id || "") : originalSelectedId;
+        renderCustomerOptions(matches, autoSelectedId);
+        filteringCustomers = true;
+        customerSelect.dispatchEvent(new Event("change", { bubbles: true }));
+        filteringCustomers = false;
       });
       customerSelect.addEventListener("change", () => {
-        const selectedId = customerSelect.value;
-        if (!selectedId) {
-          if (filteringCustomers) {
-            const balance = { due: 0, advance: 0 };
-            const balanceElement = document.querySelector("#page-3 .e24-ref-balance strong");
-            if (balanceElement) balanceElement.textContent = "হিসাব পরিশোধিত";
-            document.querySelectorAll("#page-3 [data-payment-qr-index]").forEach((image) => {
-              const item = paymentQrItems[Number(image.dataset.paymentQrIndex)];
-              if (item) image.src = paymentQrUrl(item, balance.due);
-            });
-            const demoAmount = document.getElementById("e24-demo-payment-amount");
-            if (demoAmount) demoAmount.textContent = "পরীক্ষার পরিমাণ: " + money(balance.due);
-            if (remaining) remaining.textContent = money(balance.due);
-          }
-          return;
-        }
-        db.selectedCustomerId = selectedId;
-        if (filteringCustomers) {
-          const balance = customerTotals(selectedId);
-          const balanceElement = document.querySelector("#page-3 .e24-ref-balance strong");
-          if (balanceElement)
-            balanceElement.textContent =
-              balance.due > 0
-                ? "পাবো " + money(balance.due)
-                : balance.advance > 0
-                  ? "অগ্রিম " + money(balance.advance)
-                  : "হিসাব পরিশোধিত";
-          document.querySelectorAll("#page-3 [data-payment-qr-index]").forEach((image) => {
-            const item = paymentQrItems[Number(image.dataset.paymentQrIndex)];
-            if (item) image.src = paymentQrUrl(item, balance.due);
-          });
-          const demoAmount = document.getElementById("e24-demo-payment-amount");
-          if (demoAmount)
-            demoAmount.textContent = "পরীক্ষার পরিমাণ: " + money(balance.due);
-          if (remaining) remaining.textContent = money(balance.due);
-          return;
-        }
+        if (filteringCustomers) return;
+        const selectedId = String(customerSelect.value || "");
         customerSearch.value = "";
-        renderCustomerTransactionPage("বাকি", selectedId);
+        renderCustomerOptions(db.customers, selectedId);
       });
     }
     const amountField = document.getElementById("tx-amount"),
