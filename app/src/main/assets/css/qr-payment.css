@@ -74,3 +74,11 @@
 .e24-qr-selfie-guide button{border:0;border-radius:8px;background:#d91670;color:#fff;padding:7px 10px;font-size:10px;white-space:nowrap}
 .dark .e24-qr-selfie-guide,.dark-mode .e24-qr-selfie-guide{background:#30232b;color:#fff;border-color:#694055}
 .dark .e24-qr-selfie-guide span,.dark-mode .e24-qr-selfie-guide span{color:#d0c2ca}
+
+
+/* Open-source on-device liveness status */
+.e24-qr-liveness-status{display:flex;flex-direction:column;gap:7px;margin:10px 0;padding:12px;border:1px solid #dce8df;border-radius:12px;background:#f5faf6;color:#174b30;text-align:center}
+.e24-qr-liveness-status[hidden],.e24-qr-camera-controls[hidden],.e24-qr-liveness-status button[hidden]{display:none!important}
+.e24-qr-liveness-status b{font-size:14px;font-weight:700}
+.e24-qr-liveness-status span{font-size:12px;line-height:1.45;color:#52645a}
+.e24-qr-liveness-status button{align-self:center;min-height:36px;padding:7px 16px;border:0;border-radius:9px;background:#167347;color:#fff;font:inherit;font-size:13px;font-weight:600}
