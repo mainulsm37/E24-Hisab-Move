@@ -1,8 +1,8 @@
 (function(){
- const KEY="e24-qr-demo-v1";
+ const KEY=()=>"e24-qr-demo-v1:"+String(window.e24ActivePageUid||"device");
  const $=id=>document.getElementById(id);
- const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{"application":null,"transactions":[],"withdrawals":[]}')}catch(_){return {application:null,transactions:[],withdrawals:[]}}};
- const save=data=>localStorage.setItem(KEY,JSON.stringify(data));
+ const read=()=>{try{return JSON.parse(localStorage.getItem(KEY())||'{"application":null,"transactions":[],"withdrawals":[]}')}catch(_){return {application:null,transactions:[],withdrawals:[]}}};
+ const save=data=>localStorage.setItem(KEY(),JSON.stringify(data));
  const escape=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  function toast(msg){if(typeof window.showToast==="function")window.showToast(msg);else alert(msg)}
  function show(view){["account","transactions","withdraw","help"].forEach(v=>{const el=$("e24-qr-"+v+"-panel");if(el)el.hidden=v!==view});}
