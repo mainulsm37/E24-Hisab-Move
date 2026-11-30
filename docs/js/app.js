@@ -1384,8 +1384,9 @@ function printLedger() {
     const p = document.getElementById("page-3");
     if (!p) return;
     const isSale = true;
-    const customer = explicitCustomerId
-      ? db.customers.find((item) => String(item.id) === String(explicitCustomerId)) || null
+    const targetCustomerId = String(explicitCustomerId || db.selectedCustomerId || "");
+    const customer = targetCustomerId
+      ? db.customers.find((item) => String(item.id) === targetCustomerId) || null
       : null;
     const customerBalance = customer
       ? customerTotals(customer.id)
