@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - feature/free-open-source-liveness
     paths:
       - "docs/**"
       - "shared/js/**"
@@ -19,7 +20,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "pages"
+  group: "pages-${{ github.ref }}"
   cancel-in-progress: true
 
 jobs:
@@ -54,6 +55,7 @@ jobs:
           path: "./site"
 
   deploy:
+    if: github.ref == 'refs/heads/main'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
