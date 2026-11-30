@@ -30,6 +30,7 @@ def e24Pages = [
     "12": "customer-report.html",
     "13": "page-13.html",
     "14": "customer-entry.html",
+    "15": "qr-payment.html",
 ]
 
 tasks.register("assembleE24Pages") {
