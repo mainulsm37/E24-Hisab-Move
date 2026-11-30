@@ -6198,3 +6198,96 @@ body.e24-long-page #page-10 .purchase-page-content {
   padding-top: 58px !important;
   box-sizing: border-box !important;
 }
+
+
+/* E24 reminder actions and customer report visual refresh */
+#page-3 .e24-ref-balance-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 7px;
+  margin: 4px 0 12px;
+  padding: 11px;
+  border: 1px solid #d4ebdc;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #eaf7ef, #f7fbf8);
+  box-shadow: 0 2px 9px rgba(7, 122, 53, 0.05);
+}
+#page-3 .e24-ref-balance strong {
+  color: #087a35;
+  font-size: 15px;
+  line-height: 1.35;
+}
+#page-3 .e24-ref-balance small {
+  color: #648171;
+  font-size: 10px;
+}
+#page-3 .e24-ref-action {
+  min-height: 36px;
+  padding: 7px 11px;
+  border: 1px solid #9bcdae;
+  border-radius: 20px;
+  background: #fff;
+  color: #087a35;
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: none;
+  transition: background .15s ease, border-color .15s ease;
+}
+#page-3 .e24-ref-action i {
+  margin-right: 3px;
+}
+#page-3 .e24-ref-action:active {
+  background: #e1f2e7;
+  border-color: #087a35;
+}
+#page-3 .e24-ref-confirm {
+  min-height: 47px;
+  border-radius: 12px !important;
+  background: linear-gradient(120deg, #087a35, #119653) !important;
+  color: #fff !important;
+  box-shadow: 0 3px 9px rgba(8, 122, 53, .16) !important;
+}
+#page-12 .customer-report-table {
+  border-color: #d9e9de;
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(7, 85, 42, .045);
+}
+#page-12 .customer-report-head {
+  background: #e6f4eb;
+  color: #075b2d;
+}
+#page-12 .customer-report-head > div {
+  border-color: #d2e7d9;
+}
+#page-12 .customer-report-row {
+  background: #fff;
+  border-top-color: #e4eee7;
+}
+#page-12 .customer-report-cell {
+  border-right-color: #e4eee7;
+}
+#page-12 .customer-report-date,
+#page-12 .customer-report-note {
+  color: #24392c;
+}
+#page-12 .customer-report-balance.advance,
+#page-12 .customer-report-paid {
+  color: #087a35;
+}
+#page-12 .customer-report-sale {
+  color: #326b49;
+}
+@media (max-width: 360px) {
+  #page-3 .e24-ref-balance-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  #page-3 .e24-ref-balance {
+    grid-column: 1 / -1;
+    padding: 0 2px 3px;
+  }
+  #page-3 .e24-ref-action {
+    width: 100%;
+    justify-content: center;
+  }
+}
