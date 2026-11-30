@@ -8,6 +8,8 @@ on:
       - "docs/**"
       - "shared/js/**"
       - "scripts/sync_shared_js.py"
+      - "scripts/build_liveness_assets.sh"
+      - "shared/js/**"
       - "scripts/assemble_pages.py"
       - ".github/workflows/deploy-pages.yml"
   workflow_dispatch:
@@ -30,6 +32,13 @@ jobs:
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build open-source liveness SDK and model assets
+        run: bash scripts/build_liveness_assets.sh
 
       - name: Sync shared JavaScript
         run: python3 scripts/sync_shared_js.py
