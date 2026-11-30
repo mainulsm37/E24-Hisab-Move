@@ -3732,9 +3732,12 @@ function printLedger() {
     activeDataUid = null,
     isAdmin = false,
     isMainAdmin = false,
-  Object.defineProperty(window, "e24IsMainAdmin", { configurable: true, get: () => isMainAdmin });
     e24AdminRole = "user",
     authMode = "login";
+  Object.defineProperty(window, "e24IsMainAdmin", {
+    configurable: true,
+    get: () => isMainAdmin,
+  });
   async function e24AdminApi(path, options = {}) {
     if (!e24Auth.currentUser) throw new Error("AUTH_REQUIRED");
     const token = await e24Auth.currentUser.getIdToken();
