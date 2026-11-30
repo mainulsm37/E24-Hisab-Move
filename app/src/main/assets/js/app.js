@@ -1612,12 +1612,8 @@ function printLedger() {
                 (() => { const phoneQuery = q.replace(/\D/g, ""); return phoneQuery && (c.phone || "").replace(/\D/g, "").includes(phoneQuery); })(),
             )
           : db.customers;
-        const autoSelectedId = q ? String(matches[0]?.id || "") : "";
-        renderCustomerOptions(matches, autoSelectedId);
-        db.selectedCustomerId = autoSelectedId;
-        filteringCustomers = true;
-        customerSelect.dispatchEvent(new Event("change"));
-        filteringCustomers = false;
+        // Search only filters the list; it must not select a customer automatically.
+        renderCustomerOptions(matches, "");
       });
       customerSelect.addEventListener("change", () => {
         const selectedId = customerSelect.value;
