@@ -9,7 +9,6 @@ on:
       - "shared/js/**"
       - "scripts/sync_shared_js.py"
       - "scripts/build_liveness_assets.sh"
-      - "shared/js/**"
       - "scripts/assemble_pages.py"
       - ".github/workflows/deploy-pages.yml"
   workflow_dispatch:
