@@ -3279,7 +3279,7 @@ function printLedger() {
       const due = t._balance > 0 ? "পাবো " + money(t._balance) : t._balance < 0 ? "অগ্রিম " + money(Math.abs(t._balance)) : "পরিশোধিত";
       const gave = t.type === "বাকি" ? money(t.amount) : "—";
       const got = t.type === "বাকি" ? (Number(t.paid) > 0 ? money(t.paid) : "—") : t.type === "জমা" ? money(t.amount) : "—";
-      return '<tr data-txid="' + esc(t.id) + '" role="button" tabindex="0" aria-label="লেনদেনের বিস্তারিত ও এডিট দেখুন"><td><div class="details"><strong>' + dateLabel + '</strong><span class="time">' + timeLabel + '</span>' + note + image + '<span class="e24-ledger-balance">' + due + '</span></div></td><td class="e24-ledger-gave">' + gave + '</td><td class="e24-ledger-got">' + got + '</td></tr>';
+      return '<tr class="customer-report-row" data-txid="' + esc(t.id) + '" role="button" tabindex="0" aria-label="লেনদেনের বিস্তারিত ও এডিট দেখুন"><td><div class="details"><strong>' + dateLabel + '</strong><span class="time">' + timeLabel + '</span>' + note + image + '<span class="e24-ledger-balance">' + due + '</span></div></td><td class="e24-ledger-gave">' + gave + '</td><td class="e24-ledger-got">' + got + '</td></tr>';
     }).join("") : '<tr><td colspan="3" class="empty">এই গ্রাহকের কোনো লেনদেন নেই</td></tr>';
     const view = document.createElement("section");
     view.id = "e24-customer-ledger-view";
