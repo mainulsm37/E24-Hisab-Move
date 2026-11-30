@@ -1,6 +1,8 @@
 package com.e24hisab;
 
 import android.app.Activity;
+import android.Manifest;
+import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.graphics.Color;
 import android.graphics.Bitmap;
@@ -14,11 +16,14 @@ import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.webkit.WebChromeClient;
+import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import androidx.webkit.WebViewAssetLoader;
 import android.webkit.SslErrorHandler;
 import android.net.http.SslError;
 import android.webkit.JavascriptInterface;
@@ -38,11 +43,14 @@ import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     private WebView webView;
+    private WebViewAssetLoader assetLoader;
     private FrameLayout rootLayout;
     private View navigationBarBackground;
     private static final int REQUEST_PICK_PHONE = 2401;
     private static final int REQUEST_SAVE_BACKUP = 2402;
     private static final int REQUEST_TRANSACTION_IMAGE = 2403;
+    private static final int REQUEST_CAMERA_PERMISSION = 2404;
+    private PermissionRequest pendingCameraPermissionRequest;
     private ValueCallback<Uri[]> transactionImageCallback;
     private Uri transactionCameraUri;
     private String pendingBackupJson;
@@ -115,8 +123,48 @@ public class MainActivity extends Activity {
                 openTransactionImagePicker();
                 return true;
             }
+
+            @Override
+            public void onPermissionRequest(PermissionRequest request) {
+                runOnUiThread(() -> {
+                    Uri currentPage = webView == null ? null : Uri.parse(webView.getUrl());
+                    Uri origin = request.getOrigin();
+                    boolean trustedPage = isTrustedAppAsset(currentPage);
+                    // WebView may report a file-origin camera request with an empty
+                    // path even when the top-level page is our bundled app. Trust only
+                    // file:// origins from the already-verified local app page.
+                    boolean trustedOrigin = origin != null
+                        && "https".equalsIgnoreCase(origin.getScheme())
+                        && "appassets.androidplatform.net".equalsIgnoreCase(origin.getHost());
+                    boolean requestsVideo = false;
+                    for (String resource : request.getResources()) {
+                        if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resource)) requestsVideo = true;
+                    }
+                    if (!trustedPage || !trustedOrigin || !requestsVideo) {
+                        request.deny();
+                        return;
+                    }
+                    if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+                        if (pendingCameraPermissionRequest != null) pendingCameraPermissionRequest.deny();
+                        pendingCameraPermissionRequest = request;
+                        requestPermissions(new String[] { Manifest.permission.CAMERA }, REQUEST_CAMERA_PERMISSION);
+                        return;
+                    }
+                    request.grant(new String[] { PermissionRequest.RESOURCE_VIDEO_CAPTURE });
+                });
+            }
+
+            @Override
+            public void onPermissionRequestCanceled(PermissionRequest request) {
+                if (pendingCameraPermissionRequest == request) pendingCameraPermissionRequest = null;
+            }
         });
         installAppJavascriptInterfaces();
+        // Serve bundled app files from a secure HTTPS-like origin. Android WebView
+        // does not reliably expose getUserMedia to file:// pages on all devices.
+        assetLoader = new WebViewAssetLoader.Builder()
+            .addPathHandler("/", new WebViewAssetLoader.AssetsPathHandler(this))
+            .build();
         webView.setWebViewClient(new E24SecureWebViewClient());
 
         FrameLayout.LayoutParams webParams = new FrameLayout.LayoutParams(
@@ -174,7 +222,7 @@ public class MainActivity extends Activity {
         }
         boolean restored = savedInstanceState != null && webView.restoreState(savedInstanceState) != null;
         if (!restored) {
-            webView.loadUrl("file:///android_asset/index.html");
+            webView.loadUrl("https://appassets.androidplatform.net/index.html");
         }
     }
 
@@ -191,9 +239,9 @@ public class MainActivity extends Activity {
 
     private boolean isTrustedAppAsset(Uri uri) {
         return uri != null
-            && "file".equalsIgnoreCase(uri.getScheme())
-            && uri.getHost() == null
-            && "/android_asset/index.html".equals(uri.getPath());
+            && "https".equalsIgnoreCase(uri.getScheme())
+            && "appassets.androidplatform.net".equalsIgnoreCase(uri.getHost())
+            && "/index.html".equals(uri.getPath());
     }
 
     private void installAppJavascriptInterfaces() {
@@ -226,6 +274,11 @@ public class MainActivity extends Activity {
     }
 
     private final class E24SecureWebViewClient extends WebViewClient {
+        @Override
+        public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+            return assetLoader == null ? null : assetLoader.shouldInterceptRequest(request.getUrl());
+        }
+
         @Override
         public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
             Uri uri = request.getUrl();
@@ -407,6 +460,20 @@ public class MainActivity extends Activity {
         } catch (Exception e) {
             pendingBackupJson = null;
             if (webView != null) webView.evaluateJavascript("showToast('Backup সংরক্ষণের জায়গা খোলা যায়নি')", null);
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != REQUEST_CAMERA_PERMISSION) return;
+        PermissionRequest pending = pendingCameraPermissionRequest;
+        pendingCameraPermissionRequest = null;
+        if (pending == null) return;
+        if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            pending.grant(new String[] { PermissionRequest.RESOURCE_VIDEO_CAPTURE });
+        } else {
+            pending.deny();
         }
     }
 

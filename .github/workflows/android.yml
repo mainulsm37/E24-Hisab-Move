@@ -2,11 +2,12 @@ name: Build E24 Hisab APK
 on:
   workflow_dispatch:
   push:
-    branches: [ main, master ]
+    branches: [ main, master, feature/free-open-source-liveness ]
     paths:
       - 'app/**'
       - 'shared/js/**'
       - 'scripts/sync_shared_js.py'
+      - 'scripts/build_liveness_assets.sh'
       - 'gradle/**'
       - 'build.gradle'
       - 'settings.gradle'
@@ -27,6 +28,16 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Validate QR JavaScript and liveness build script
+        run: |
+          node --check docs/js/qr-payment.js
+          node --check app/src/main/assets/js/qr-payment.js
+          bash -n scripts/build_liveness_assets.sh
+      - name: Build open-source liveness SDK and model assets
+        run: bash scripts/build_liveness_assets.sh
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
