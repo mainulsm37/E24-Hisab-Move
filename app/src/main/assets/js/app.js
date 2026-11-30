@@ -1152,6 +1152,9 @@ function printLedger() {
           ? String(matches[0]?.id || "")
           : originalSelectedId;
         renderCustomerOptions(matches, autoSelectedId);
+        if (q && matches.length) {
+          customerSelect.selectedIndex = 1;
+        }
         filteringCustomers = true;
         customerSelect.dispatchEvent(new Event("change"));
         filteringCustomers = false;
