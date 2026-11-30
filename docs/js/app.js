@@ -1483,7 +1483,17 @@ function printLedger() {
       window.e24OpenCustomerMessage();
       const smsSelect = document.getElementById("sms-customer-select");
       if (smsSelect && customer && customer.id != null) {
-        smsSelect.value = String(customer.id);
+        const customerId = String(customer.id);
+        let customerOption = Array.from(smsSelect.options).find(
+          (option) => option.value === customerId,
+        );
+        if (!customerOption) {
+          customerOption = document.createElement("option");
+          customerOption.value = customerId;
+          customerOption.textContent = customer.name || "নির্বাচিত গ্রাহক";
+          smsSelect.appendChild(customerOption);
+        }
+        smsSelect.value = customerId;
         e24ApplySmsCustomer(customer);
       }
     };
