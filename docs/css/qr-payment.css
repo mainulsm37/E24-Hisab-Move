@@ -40,3 +40,9 @@
 .e24-qr-step-instruction span{font-size:13px}
 .dark .e24-qr-step-instruction,.dark-mode .e24-qr-step-instruction{background:#30232b;color:#fff;border-color:rgba(255,105,165,.35)}
 .dark .e24-qr-step-instruction b,.dark-mode .e24-qr-step-instruction b{color:#ff8cba}
+
+/* Step-specific instruction overlay inside the live camera frame */
+.e24-qr-live-tip{position:absolute;z-index:4;left:10px;right:10px;bottom:10px;display:flex;flex-direction:column;gap:3px;padding:9px 12px;border-radius:10px;background:rgba(20,16,20,.82);color:#fff;text-align:left;pointer-events:none;line-height:1.35}
+.e24-qr-live-tip b{font-size:11px;color:#ff9bc2}
+.e24-qr-live-tip span{font-size:12px;color:#fff}
+.e24-qr-camera-frame{position:relative}
