@@ -10,7 +10,7 @@
 
 ## Licensing
 
-The `open-face-liveness` source is MIT. Its third-party notice identifies the MediaPipe models, MiniFASNet models and TensorFlow.js WASM runtime as Apache-2.0. The build script installs the pinned package and copies its model/runtime assets into both app targets. Keep the upstream `THIRD_PARTY_NOTICES.md` and `licenses/` files with the copied assets.
+The `open-face-liveness` source is MIT. Its third-party notice identifies the MediaPipe models, MiniFASNet models and TensorFlow.js WASM runtime as Apache-2.0. The build script bundles the pinned runtime into both app targets. Version-pinned model and WASM assets are fetched from jsDelivr's public npm CDN; no camera frames are sent to that CDN. Keep the upstream `THIRD_PARTY_NOTICES.md` and `licenses/` files with the copied assets.
 
 Upstream:
 - https://github.com/abhigyaan-jha/open-face-liveness
@@ -20,9 +20,9 @@ Upstream:
 
 Run `bash scripts/build_liveness_assets.sh` before the Pages assembly or Android Gradle build. It creates:
 - `docs/js/qr-liveness-sdk.js`
-- `docs/open-face-liveness/`
+- `docs/licenses/open-face-liveness/`
 - `app/src/main/assets/js/qr-liveness-sdk.js`
-- `app/src/main/assets/open-face-liveness/`
+- `app/src/main/assets/licenses/open-face-liveness/`
 
 Generated SDK/model files are build artifacts and are not committed as duplicate binaries.
 
