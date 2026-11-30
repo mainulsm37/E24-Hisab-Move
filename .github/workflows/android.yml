@@ -7,6 +7,7 @@ on:
       - 'app/**'
       - 'shared/js/**'
       - 'scripts/sync_shared_js.py'
+      - 'scripts/build_liveness_assets.sh'
       - 'gradle/**'
       - 'build.gradle'
       - 'settings.gradle'
@@ -27,6 +28,11 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Build open-source liveness SDK and model assets
+        run: bash scripts/build_liveness_assets.sh
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
