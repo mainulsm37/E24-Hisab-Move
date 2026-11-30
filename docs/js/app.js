@@ -506,108 +506,76 @@ function printLedger() {
     const isReceipt = /বাকি আদায়|পেমেন্ট/i.test(String(item.title || ""));
     const given = Number(item.given != null ? item.given : (isReceipt ? 0 : item.amount)) || 0;
     const received = Number(item.received != null ? item.received : item.paid) || 0;
-    const moneyText = (value) => Number(value || 0).toLocaleString("bn-BD", {minimumFractionDigits:2, maximumFractionDigits:2});
+    const moneyText = (value) => "৳ " + Number(value || 0).toLocaleString("en-IN");
     const shareText = [
       "E24 Hisab — লেনদেনটি রেকর্ড করা হয়েছে।",
       String(item.partyLabel || "গ্রাহক") + ": " + String(item.name || "—"),
       "মোবাইল: " + String(item.phone || "—"),
-      "পূর্বের পাওনা: ৳ " + moneyText(item.previousDue),
-      "দিলাম: ৳ " + moneyText(given),
-      "পেলাম: ৳ " + moneyText(received),
-      "বর্তমান পাওনা: ৳ " + moneyText(item.currentDue),
+      "পূর্বের পাওনা: " + moneyText(item.previousDue),
+      "দিলাম: " + moneyText(given),
+      "পেলাম: " + moneyText(received),
+      "বর্তমান পাওনা: " + moneyText(item.currentDue),
       "তারিখ: " + String(item.date || new Date().toLocaleDateString("bn-BD"))
     ].join("\n");
     const overlay = document.createElement("div");
     overlay.id = "e24-transaction-confirmation";
-    overlay.style.cssText = "position:fixed;inset:0;z-index:99999;background:#fff;display:flex;flex-direction:column;align-items:center;overflow:auto;padding:0 16px calc(94px + env(safe-area-inset-bottom));box-sizing:border-box;color:#171717";
+    overlay.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(12,25,18,.62);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto";
+    const panel = document.createElement("div");
+    panel.style.cssText = "position:relative;width:min(100%,430px);max-height:92vh;overflow:auto;background:#fff;border-radius:22px;padding:26px 20px 20px;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.25);color:#202124";
     const close = document.createElement("button");
     close.type = "button"; close.textContent = "×";
     close.setAttribute("aria-label", "বন্ধ করুন");
-    close.style.cssText = "position:absolute;right:18px;top:calc(18px + env(safe-area-inset-top));width:48px;height:48px;border:0;border-radius:50%;background:#f5f5f5;color:#111;font-size:34px;line-height:1;cursor:pointer";
+    close.style.cssText = "position:absolute;right:14px;top:8px;border:0;background:transparent;font-size:30px;color:#667085;cursor:pointer";
     close.onclick = () => overlay.remove();
-    const card = document.createElement("section");
-    card.style.cssText = "position:relative;width:min(100%,630px);box-sizing:border-box;margin: min(22vh,210px) auto 0;background:#f5f5f5;border-radius:20px;padding:76px 22px 22px;text-align:center";
     const mark = document.createElement("div");
     mark.textContent = "✓";
-    mark.style.cssText = "position:absolute;top:-49px;left:50%;transform:translateX(-50%);width:98px;height:98px;border:4px solid #fff;border-radius:50%;background:#079653;color:#fff;font-size:58px;line-height:90px;font-weight:700;box-sizing:border-box";
+    mark.style.cssText = "width:72px;height:72px;margin:8px auto 14px;border-radius:50%;background:#e6f6ec;color:#159447;font-size:48px;line-height:72px;font-weight:700";
     const heading = document.createElement("h2");
     heading.textContent = "লেনদেনটি রেকর্ড করা হয়েছে।";
-    heading.style.cssText = "font-size:clamp(19px,5vw,26px);font-weight:700;margin:0 0 22px;color:#171717";
+    heading.style.cssText = "font-size:21px;margin:0 20px 18px;color:#173b27";
     const details = document.createElement("div");
-    details.style.cssText = "text-align:left;background:#fff;border-radius:20px;padding:18px 20px 16px;font-size:clamp(17px,4.5vw,24px)";
-    const identity = document.createElement("div");
-    identity.style.cssText = "display:flex;align-items:center;gap:14px;padding:0 0 14px;margin-bottom:12px;border-bottom:1px solid #e8e8e8";
-    const avatar = document.createElement("div");
-    const initials = String(item.name || "গ্রাহক").trim().slice(0,2) || "গ্র";
-    avatar.textContent = initials;
-    avatar.style.cssText = "flex:0 0 66px;width:66px;height:66px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#f28b35;color:#fff;font-size:20px;font-weight:600";
-    const identityText = document.createElement("div");
-    identityText.style.cssText = "min-width:0;display:flex;flex-direction:column;gap:5px;font-size:16px;line-height:1.35";
-    const customerName = document.createElement("strong");
-    customerName.textContent = String(item.name || "—");
-    customerName.style.cssText = "font-size:18px;font-weight:500;overflow-wrap:anywhere";
-    const phone = document.createElement("span");
-    phone.textContent = String(item.phone || "—");
-    phone.style.cssText = "color:#666;font-size:15px";
-    identityText.append(customerName, phone);
-    identity.append(avatar, identityText);
+    details.style.cssText = "text-align:left;background:#f7faf8;border:1px solid #e5eee8;border-radius:14px;padding:13px 15px;margin-bottom:17px;font-size:14px";
     const rows = [
-      ["পূর্বের পাওনা", item.previousDue, "#b32635"],
-      ["দিলাম", given, "#b32635"],
-      ["পেলাম", received, "#079653"],
-      ["বর্তমান পাওনা", item.currentDue, "#b32635"]
+      [String(item.partyLabel || "গ্রাহক"), item.name || "—"],
+      ["মোবাইল নম্বর", item.phone || "—"],
+      ["পূর্বের পাওনা", moneyText(item.previousDue)],
+      ["দিলাম", moneyText(given)],
+      ["পেলাম", moneyText(received)],
+      ["বর্তমান পাওনা", moneyText(item.currentDue)]
     ];
     rows.forEach(([label, value], index) => {
       const row = document.createElement("div");
-      row.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;" + (index === 2 ? "border-bottom:1px solid #e8e8e8;margin-bottom:7px;padding-bottom:14px;" : "");
-      const left = document.createElement("span");
-      left.textContent = label;
-      left.style.cssText = "color:#222";
-      const right = document.createElement("strong");
-      right.textContent = moneyText(value);
-      right.style.cssText = "color:" + rows[index][2] + ";font-weight:600;text-align:right;white-space:nowrap";
-      row.append(left, right);
-      details.appendChild(row);
+      row.style.cssText = "display:flex;justify-content:space-between;gap:12px;padding:8px 0;" + (index < rows.length - 1 ? "border-bottom:1px solid #e8eee9" : "");
+      const left = document.createElement("span"); left.textContent = label; left.style.color = "#667085";
+      const right = document.createElement("strong"); right.textContent = String(value); right.style.textAlign = "right";
+      row.append(left, right); details.appendChild(row);
     });
-    details.prepend(identity);
-    card.append(mark, heading, details);
-    const shareArea = document.createElement("div");
-    shareArea.style.cssText = "position:fixed;left:16px;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));width:min(calc(100% - 32px),630px);margin:0 auto;background:#fff;text-align:center";
-    const shareTitle = document.createElement("div");
-    shareTitle.textContent = "লেনদেন রেকর্ড শেয়ার করি";
-    shareTitle.style.cssText = "display:flex;align-items:center;gap:14px;justify-content:center;font-size:clamp(17px,4.5vw,22px);font-weight:600;margin:0 0 18px;white-space:nowrap";
-    const shareButtons = document.createElement("div");
-    shareButtons.style.cssText = "display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px";
+    const actions = document.createElement("div");
+    actions.style.cssText = "display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px";
+    const makeButton = (label, color, callback) => {
+      const button = document.createElement("button");
+      button.type = "button"; button.textContent = label;
+      button.style.cssText = "border:0;border-radius:11px;padding:12px 8px;background:" + color + ";color:#fff;font-size:14px;font-weight:700;cursor:pointer";
+      button.onclick = callback; return button;
+    };
     const encoded = encodeURIComponent(shareText);
     const copy = (message) => {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(shareText).then(() => showToast(message)).catch(() => showToast("কপি করা যায়নি"));
       } else showToast("এই ডিভাইসে কপি সুবিধা পাওয়া যাচ্ছে না");
     };
-    const makeShare = (label, symbol, bg, callback) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.style.cssText = "min-width:0;border:0;border-radius:16px;background:#fff;padding:10px 3px 8px;display:flex;flex-direction:column;align-items:center;gap:7px;color:#333;font-size:14px;cursor:pointer";
-      const icon = document.createElement("span");
-      icon.textContent = symbol;
-      icon.style.cssText = "width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;background:" + bg + ";font-size:25px";
-      const caption = document.createElement("span");
-      caption.textContent = label;
-      caption.style.cssText = "white-space:nowrap;font-size:clamp(11px,3.2vw,15px)";
-      button.append(icon, caption);
-      button.onclick = callback;
-      shareButtons.appendChild(button);
-    };
-    makeShare("টালি-মেসেজ", "৳", "#fbe8e9", () => copy("টালি-মেসেজ কপি হয়েছে"));
-    makeShare("এসএমএস", "•••", "#fff0bd", () => { window.location.href = "sms:?body=" + encoded; });
-    makeShare("হোয়াটসঅ্যাপ", "☎", "#e5f8eb", () => window.open("https://wa.me/?text=" + encoded, "_blank"));
-    makeShare("মেসেঞ্জার", "➤", "#eee8ff", () => {
-      const messengerUrl = "fb-messenger://share?link=" + encodeURIComponent("https://mainulsm37.github.io/E24-Hisab-Move/");
-      window.location.href = messengerUrl;
-      setTimeout(() => window.open("https://www.facebook.com/messages/", "_blank"), 700);
-    });
-    shareArea.append(shareTitle, shareButtons);
-    overlay.append(close, card, shareArea);
+    actions.append(
+      makeButton("টালি-মেসেজ", "#536579", () => copy("টালি-মেসেজ কপি হয়েছে")),
+      makeButton("SMS", "#1877f2", () => { window.location.href = "sms:?body=" + encoded; }),
+      makeButton("WhatsApp", "#20a464", () => window.open("https://wa.me/?text=" + encoded, "_blank")),
+      makeButton("Messenger", "#0866ff", () => {
+        const messengerUrl = "fb-messenger://share?link=" + encodeURIComponent("https://mainulsm37.github.io/E24-Hisab-Move/");
+        window.location.href = messengerUrl;
+        setTimeout(() => window.open("https://www.facebook.com/messages/", "_blank"), 700);
+      })
+    );
+    panel.append(close, mark, heading, details, actions);
+    overlay.appendChild(panel);
     overlay.addEventListener("click", (event) => { if (event.target === overlay) overlay.remove(); });
     document.body.appendChild(overlay);
   }
