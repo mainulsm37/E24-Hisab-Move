@@ -29,6 +29,7 @@
     <link rel="stylesheet" href="css/settings.css" />
     <link rel="stylesheet" href="css/components.css?v=20261129-fixed-supplier-purchase-headers-v15" />
     <link rel="stylesheet" href="css/dark-mode.css" />
+    <link rel="stylesheet" href="css/qr-payment.css?v=20261130-qr-v1" />
   </head>
   <body>
     <div class="card-wrapper">
@@ -322,6 +323,7 @@
           <!-- 12. SELECTED CUSTOMER REPORT PAGE; existing all-business report on Page-7 remains unchanged -->
           <!-- E24_PAGE:12 -->
           <!-- E24_PAGE:13 -->
+          <!-- E24_PAGE:15 -->
           <!-- Page-2: রেফারেন্স-স্টাইল গ্রাহক তালিকা -->
           <!-- E24_PAGE:2 -->
           <!-- পুরোনো গ্রাহকের খাতা Page-3 আপাতত comment করে hide রাখা হলো।
@@ -408,6 +410,16 @@
           >
             <i class="fa-solid fa-arrow-right-arrow-left"></i
             ><span>লেনদেন</span>
+          </div>
+          <div
+            class="nav-item"
+            id="nav-15"
+            role="button"
+            tabindex="0"
+            aria-label="QR পেমেন্ট"
+            onclick="switchPage('15')"
+          >
+            <i class="fa-solid fa-qrcode"></i><span>QR পে</span>
           </div>
           <div
             class="nav-item"
@@ -508,6 +520,7 @@
     <script src="js/notification.js?v=20261130-dynamic-admin-auth-v5"></script>
     <script src="js/setting.js?v=20261130-dynamic-admin-auth-v5"></script>
     <script src="js/app.js?v=20261130-supplier-popup-placeholder-v1"></script>
+    <script src="js/qr-payment.js?v=20261130-qr-v1"></script>
 
     <div class="e24-auth-screen" id="e24-auth-screen">
       <div class="e24-auth-card launching">
