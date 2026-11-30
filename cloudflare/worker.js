@@ -466,6 +466,146 @@ async function handleVerifyEmailOTP(request, env) {
   });
 }
 __name(handleVerifyEmailOTP, "handleVerifyEmailOTP");
+
+async function ensureEmailChangeOtpTable(db) {
+  await db.prepare(`
+    CREATE TABLE IF NOT EXISTS email_change_otps (
+      uid TEXT PRIMARY KEY,
+      new_email TEXT NOT NULL,
+      otp_hash TEXT NOT NULL,
+      created_at INTEGER NOT NULL,
+      expires_at INTEGER NOT NULL,
+      attempts INTEGER NOT NULL DEFAULT 0,
+      last_sent_at INTEGER NOT NULL
+    )
+  `).run();
+}
+async function sendBrevoEmailChangeOTP(env, email, otp) {
+  if (!env.BREVO_API_KEY || !env.BREVO_SENDER_EMAIL) throw new Error("Brevo configuration missing.");
+  const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: { "accept": "application/json", "api-key": env.BREVO_API_KEY, "content-type": "application/json" },
+    body: JSON.stringify({
+      sender: { name: "E24 Hisab", email: env.BREVO_SENDER_EMAIL },
+      to: [{ email }],
+      subject: "E24 Hisab - Email Change Verification Code",
+      htmlContent: `<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;padding:24px;color:#333">
+        <h2 style="color:#087a35">E24 Hisab</h2>
+        <p>Your email change verification code is:</p>
+        <div style="font-size:32px;font-weight:bold;letter-spacing:8px;padding:16px 0;color:#087a35">${otp}</div>
+        <p>This code expires in 5 minutes. Do not share this code with anyone.</p>
+        <p>If you did not request this change, you can ignore this email.</p>
+      </div>`
+    })
+  });
+  if (!response.ok) {
+    const details = await response.text();
+    console.error("Brevo email-change OTP failed:", response.status, details);
+    throw new Error("Brevo email request failed.");
+  }
+}
+async function handleSendEmailChangeOTP(request, env) {
+  const auth = await getAuthenticatedFirebaseUser(request, env);
+  if (auth.error) return auth.error;
+  const user = auth.user;
+  const body = await request.json().catch(() => ({}));
+  const newEmail = String(body.newEmail || "").trim().toLowerCase();
+  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(newEmail)) {
+    return json({ success: false, message: "Enter a valid new email address." }, 400);
+  }
+  if (newEmail === user.email) return json({ success: false, message: "This is already your current email." }, 400);
+  if (!env.E24_HISAB_OTP_DB) return json({ success: false, message: "OTP database is not configured." }, 500);
+  await ensureEmailChangeOtpTable(env.E24_HISAB_OTP_DB);
+  const existingAccount = await getFirebaseUserByEmail(env, newEmail);
+  if (existingAccount && existingAccount.uid !== user.uid) {
+    return json({ success: false, message: "This email is already used by another account." }, 409);
+  }
+  const now = Math.floor(Date.now() / 1e3);
+  const existing = await env.E24_HISAB_OTP_DB.prepare(
+    "SELECT last_sent_at FROM email_change_otps WHERE uid = ?"
+  ).bind(user.uid).first();
+  if (existing && now - Number(existing.last_sent_at) < RESEND_WAIT) {
+    return json({ success: false, message: "Please wait before requesting another code.", retryAfter: RESEND_WAIT - (now - Number(existing.last_sent_at)) }, 429);
+  }
+  const otp = generateOTP();
+  const otpHash = await hashOTP(`${user.uid}:email-change:${newEmail}:${otp}`);
+  await env.E24_HISAB_OTP_DB.prepare(`
+    INSERT INTO email_change_otps (uid, new_email, otp_hash, created_at, expires_at, attempts, last_sent_at)
+    VALUES (?, ?, ?, ?, ?, 0, ?)
+    ON CONFLICT(uid) DO UPDATE SET
+      new_email = excluded.new_email,
+      otp_hash = excluded.otp_hash,
+      created_at = excluded.created_at,
+      expires_at = excluded.expires_at,
+      attempts = 0,
+      last_sent_at = excluded.last_sent_at
+  `).bind(user.uid, newEmail, otpHash, now, now + OTP_TTL, now).run();
+  try {
+    await sendBrevoEmailChangeOTP(env, newEmail, otp);
+  } catch (error) {
+    console.error("Email-change OTP delivery failed:", error.message);
+    await env.E24_HISAB_OTP_DB.prepare("DELETE FROM email_change_otps WHERE uid = ?").bind(user.uid).run();
+    return json({ success: false, message: "Email could not be sent. Please try again later." }, 502);
+  }
+  return json({ success: true, message: "A verification code was sent to the new email.", expiresIn: OTP_TTL, resendAfter: RESEND_WAIT });
+}
+async function handleVerifyEmailChangeOTP(request, env) {
+  const auth = await getAuthenticatedFirebaseUser(request, env);
+  if (auth.error) return auth.error;
+  const user = auth.user;
+  const body = await request.json().catch(() => ({}));
+  const newEmail = String(body.newEmail || "").trim().toLowerCase();
+  const otp = String(body.otp || "").trim();
+  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(newEmail) || !/^\\d{6}$/.test(otp)) {
+    return json({ success: false, message: "Enter the valid new email and 6-digit code." }, 400);
+  }
+  if (newEmail === user.email) return json({ success: false, message: "This is already your current email." }, 400);
+  if (!env.E24_HISAB_OTP_DB) return json({ success: false, message: "OTP database is not configured." }, 500);
+  await ensureEmailChangeOtpTable(env.E24_HISAB_OTP_DB);
+  const record = await env.E24_HISAB_OTP_DB.prepare(
+    "SELECT new_email, otp_hash, expires_at, attempts FROM email_change_otps WHERE uid = ?"
+  ).bind(user.uid).first();
+  const now = Math.floor(Date.now() / 1e3);
+  if (!record || record.new_email !== newEmail || Number(record.expires_at) <= now) {
+    await env.E24_HISAB_OTP_DB.prepare("DELETE FROM email_change_otps WHERE uid = ?").bind(user.uid).run();
+    return json({ success: false, message: "Code is invalid or expired. Request a new code." }, 400);
+  }
+  if (Number(record.attempts) >= MAX_ATTEMPTS) {
+    await env.E24_HISAB_OTP_DB.prepare("DELETE FROM email_change_otps WHERE uid = ?").bind(user.uid).run();
+    return json({ success: false, message: "Too many attempts. Request a new code." }, 429);
+  }
+  const suppliedHash = await hashOTP(`${user.uid}:email-change:${newEmail}:${otp}`);
+  if (suppliedHash !== record.otp_hash) {
+    const attempts = Number(record.attempts) + 1;
+    if (attempts >= MAX_ATTEMPTS) {
+      await env.E24_HISAB_OTP_DB.prepare("DELETE FROM email_change_otps WHERE uid = ?").bind(user.uid).run();
+      return json({ success: false, message: "Too many incorrect attempts. Request a new code." }, 429);
+    }
+    await env.E24_HISAB_OTP_DB.prepare("UPDATE email_change_otps SET attempts = ? WHERE uid = ?").bind(attempts, user.uid).run();
+    return json({ success: false, message: "Incorrect verification code.", attemptsRemaining: MAX_ATTEMPTS - attempts }, 400);
+  }
+  const existingAccount = await getFirebaseUserByEmail(env, newEmail);
+  if (existingAccount && existingAccount.uid !== user.uid) {
+    await env.E24_HISAB_OTP_DB.prepare("DELETE FROM email_change_otps WHERE uid = ?").bind(user.uid).run();
+    return json({ success: false, message: "This email is already used by another account." }, 409);
+  }
+  const accessToken = await getFirebaseAdminAccessToken(env);
+  const serviceAccount = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT);
+  const projectId = serviceAccount.project_id;
+  const response = await fetch("https://identitytoolkit.googleapis.com/v1/projects/" + encodeURIComponent(projectId) + "/accounts:update", {
+    method: "POST",
+    headers: { "Authorization": `Bearer ${accessToken}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ localId: user.uid, email: newEmail, emailVerified: true })
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    console.error("Firebase email-change update failed:", response.status, result.error?.message || "Unknown error");
+    return json({ success: false, message: "Firebase email could not be updated. Please try again." }, 502);
+  }
+  await env.E24_HISAB_OTP_DB.prepare("DELETE FROM email_change_otps WHERE uid = ?").bind(user.uid).run();
+  return json({ success: true, email: newEmail, emailVerified: true, message: "Email updated successfully." });
+}
+
 function normalizePhone(phone) {
   let p = String(phone || "").replace(/[\s\-()]/g, "");
   if (p.startsWith("01") && p.length === 11) {
@@ -848,6 +988,12 @@ var worker_default = {
       }, 405);
     }
     try {
+      if (url.pathname === "/send-email-change-otp") {
+        return await handleSendEmailChangeOTP(request, env);
+      }
+      if (url.pathname === "/verify-email-change-otp") {
+        return await handleVerifyEmailChangeOTP(request, env);
+      }
       if (url.pathname === "/send-email-otp") {
         return await handleSendEmailOTP(
           request,
