@@ -506,14 +506,18 @@ function printLedger() {
     const isReceipt = /বাকি আদায়|পেমেন্ট/i.test(String(item.title || ""));
     const given = Number(item.given != null ? item.given : (isReceipt ? 0 : item.amount)) || 0;
     const received = Number(item.received != null ? item.received : item.paid) || 0;
+    const amountInput = document.getElementById("tx-amount");
+    const paidInput = document.getElementById("tx-initial-paid");
+    const givenLabel = String(item.givenLabel || amountInput?.placeholder || "দিলাম");
+    const receivedLabel = String(item.receivedLabel || paidInput?.placeholder || "নিলাম");
     const moneyText = (value) => "৳ " + Number(value || 0).toLocaleString("en-IN");
     const shareText = [
       "E24 Hisab — লেনদেনটি রেকর্ড করা হয়েছে।",
       String(item.partyLabel || "গ্রাহক") + ": " + String(item.name || "—"),
       "মোবাইল: " + String(item.phone || "—"),
       "পূর্বের পাওনা: " + moneyText(item.previousDue),
-      "দিলাম: " + moneyText(given),
-      "পেলাম: " + moneyText(received),
+      givenLabel + ": " + moneyText(given),
+      receivedLabel + ": " + moneyText(received),
       "বর্তমান পাওনা: " + moneyText(item.currentDue),
       "তারিখ: " + String(item.date || new Date().toLocaleDateString("bn-BD"))
     ].join("\n");
@@ -556,8 +560,8 @@ function printLedger() {
       [String(item.partyLabel || "গ্রাহক"), item.name || "—"],
       ["মোবাইল নম্বর", item.phone || "—"],
       ["পূর্বের পাওনা", moneyText(item.previousDue)],
-      ["দিলাম", moneyText(given)],
-      ["পেলাম", moneyText(received)]
+      [givenLabel, moneyText(given)],
+      [receivedLabel, moneyText(received)]
     ];
     rows.forEach(([label, value]) => {
       const row = document.createElement("div");
