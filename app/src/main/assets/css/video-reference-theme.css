@@ -1,0 +1,236 @@
+/* E24 video-reference visual system — intentionally excludes Home (#page-1) and Customer List (#page-2). */
+.screen-body .app-page:not(#page-1):not(#page-2) {
+  --e24-screen-green: #087a35;
+  --e24-screen-green-dark: #075f2b;
+  --e24-screen-green-soft: #eaf6ee;
+  --e24-screen-border: #dce7df;
+  --e24-screen-muted: #66756b;
+  color: #26352b;
+}
+.screen-body .app-page:not(#page-1):not(#page-2) .profile-header,
+.screen-body .app-page:not(#page-1):not(#page-2) .payment-header,
+.screen-body .app-page:not(#page-1):not(#page-2) .settings-app-info,
+.screen-body .app-page:not(#page-1):not(#page-2) .sms-wallet-panel,
+.screen-body .app-page:not(#page-1):not(#page-2) .e24-settings-card,
+.screen-body .app-page:not(#page-1):not(#page-2) .pay-option,
+.screen-body .app-page:not(#page-1):not(#page-2) .chart-container,
+.screen-body .app-page:not(#page-1):not(#page-2) .month-picker,
+.screen-body .app-page:not(#page-1):not(#page-2) .customer-report-table {
+  background: #fff;
+  border: 1px solid var(--e24-screen-border);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(24, 65, 38, .045);
+}
+.screen-body .app-page:not(#page-1):not(#page-2) .profile-header,
+.screen-body .app-page:not(#page-1):not(#page-2) .payment-header {
+  padding: 10px 12px;
+  gap: 10px;
+}
+.screen-body .app-page:not(#page-1):not(#page-2) .profile-avatar-large,
+.screen-body .app-page:not(#page-1):not(#page-2) .profile-avatar-small {
+  background: var(--e24-screen-green-soft);
+  color: var(--e24-screen-green);
+}
+.screen-body .app-page:not(#page-1):not(#page-2) .profile-name,
+.screen-body .app-page:not(#page-1):not(#page-2) .payment-user-info .name {
+  color: #26352b;
+  font-size: 13px;
+}
+.screen-body .app-page:not(#page-1):not(#page-2) .profile-phone,
+.screen-body .app-page:not(#page-1):not(#page-2) .payment-user-info .due-text {
+  color: var(--e24-screen-muted);
+  font-size: 10px;
+}
+.screen-body .app-page:not(#page-1):not(#page-2) .form-label {
+  color: #34483a;
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+.screen-body .app-page:not(#page-1):not(#page-2) .form-input,
+.screen-body .app-page:not(#page-1):not(#page-2) input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.screen-body .app-page:not(#page-1):not(#page-2) select,
+.screen-body .app-page:not(#page-1):not(#page-2) textarea {
+  min-height: 40px;
+  border: 1px solid #cfded2;
+  border-radius: 9px;
+  background: #fff;
+  color: #26352b;
+  padding: 8px 10px;
+  font-size: 12px;
+  box-shadow: none;
+}
+.screen-body .app-page:not(#page-1):not(#page-2) textarea {
+  min-height: 76px;
+}
+.screen-body .app-page:not(#page-1):not(#page-2) .form-input:focus,
+.screen-body .app-page:not(#page-1):not(#page-2) input:focus,
+.screen-body .app-page:not(#page-1):not(#page-2) select:focus,
+.screen-body .app-page:not(#page-1):not(#page-2) textarea:focus {
+  outline: 0;
+  border-color: var(--e24-screen-green);
+  box-shadow: 0 0 0 2px rgba(8, 122, 53, .10);
+}
+.screen-body .app-page:not(#page-1):not(#page-2) .btn,
+.screen-body .app-page:not(#page-1):not(#page-2) button.btn {
+  min-height: 38px;
+  border-radius: 22px;
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: none;
+}
+.screen-body .app-page:not(#page-1):not(#page-2) .btn-green,
+.screen-body .app-page:not(#page-1):not(#page-2) .active-green {
+  background: var(--e24-screen-green);
+  color: #fff;
+}
+.screen-body .app-page:not(#page-1):not(#page-2) .btn-blue,
+.screen-body .app-page:not(#page-1):not(#page-2) .btn-purple,
+.screen-body .app-page:not(#page-1):not(#page-2) .btn-pink {
+  background: #fff;
+  color: var(--e24-screen-green);
+  border: 1px solid #91c6a2;
+}
+.screen-body .app-page:not(#page-1):not(#page-2) .type-selector {
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.screen-body .app-page:not(#page-1):not(#page-2) .type-btn {
+  min-height: 38px;
+  border: 1px solid #b8d7c1;
+  border-radius: 22px;
+  font-size: 12px;
+}
+.screen-body .app-page:not(#page-1):not(#page-2) .inactive-red {
+  background: #fff;
+  color: #59685e;
+  border-color: var(--e24-screen-border);
+}
+.screen-body .app-page:not(#page-1):not(#page-2) .payment-amount-box {
+  background: var(--e24-screen-green-soft);
+  color: var(--e24-screen-green-dark);
+  border: 1px solid #d4eadb;
+  border-radius: 11px;
+  padding: 12px;
+}
+.screen-body .app-page:not(#page-1):not(#page-2) .pay-option {
+  padding: 10px 11px;
+  border-radius: 10px;
+  font-size: 11px;
+}
+.screen-body .app-page:not(#page-1):not(#page-2) .msg-tab,
+.screen-body .app-page:not(#page-1):not(#page-2) .rep-tab {
+  min-height: 36px;
+  border: 1px solid var(--e24-screen-border);
+  border-radius: 20px;
+  background: #fff;
+  color: #536258;
+  font-size: 11px;
+}
+.screen-body .app-page:not(#page-1):not(#page-2) .msg-tab.active,
+.screen-body .app-page:not(#page-1):not(#page-2) .rep-tab.active {
+  background: var(--e24-screen-green);
+  color: #fff;
+  border-color: var(--e24-screen-green);
+}
+.screen-body .app-page:not(#page-1):not(#page-2) .message-preview-box {
+  background: var(--e24-screen-green-soft);
+  color: #285a39;
+  border-left-color: var(--e24-screen-green);
+  border-radius: 10px;
+  padding: 11px;
+  font-size: 11px;
+}
+.screen-body .app-page:not(#page-1):not(#page-2) .sms-wallet-panel {
+  padding: 12px;
+  border-radius: 12px;
+}
+.screen-body .app-page:not(#page-1):not(#page-2) .sms-test-badge {
+  background: var(--e24-screen-green-soft);
+  color: var(--e24-screen-green-dark);
+  border-color: #cfe7d6;
+}
+.screen-body .app-page:not(#page-1):not(#page-2) .month-picker {
+  padding: 9px 11px;
+  border-radius: 10px;
+}
+.screen-body .app-page:not(#page-1):not(#page-2) .chart-container {
+  padding: 12px;
+  margin: 10px 0;
+}
+.screen-body .app-page:not(#page-1):not(#page-2) .action-btn-group {
+  gap: 8px;
+}
+.screen-body .app-page:not(#page-1):not(#page-2) .action-btn-group .btn {
+  flex: 1;
+  min-width: 0;
+}
+.screen-body .app-page:not(#page-1):not(#page-2) .customer-report-head {
+  background: var(--e24-screen-green-soft);
+  color: var(--e24-screen-green-dark);
+  border-radius: 10px 10px 0 0;
+}
+.screen-body .app-page:not(#page-1):not(#page-2) .customer-report-table {
+  overflow: hidden;
+}
+.screen-body .app-page:not(#page-1):not(#page-2) .e24-settings-card {
+  overflow: hidden;
+}
+.screen-body .app-page:not(#page-1):not(#page-2) .e24-settings-card > summary {
+  min-height: 54px;
+}
+.screen-body .app-page:not(#page-1):not(#page-2) .e24-settings-content {
+  background: #fbfdfb;
+}
+.screen-body .app-page:not(#page-1):not(#page-2) .supplier-page-shell,
+.screen-body .app-page:not(#page-1):not(#page-2) .purchase-page-shell {
+  border-radius: 12px;
+  border: 1px solid var(--e24-screen-border);
+}
+.screen-body .app-page:not(#page-1):not(#page-2) .supplier-page-top,
+.screen-body .app-page:not(#page-1):not(#page-2) .purchase-page-top {
+  background: var(--e24-screen-green);
+  border-radius: 11px 11px 0 0;
+}
+.screen-body .app-page:not(#page-1):not(#page-2) .supplier-summary-card,
+.screen-body .app-page:not(#page-1):not(#page-2) .purchase-total-box,
+.screen-body .app-page:not(#page-1):not(#page-2) .purchase-supplier-label {
+  background: var(--e24-screen-green-soft);
+  border-color: #d4eadb;
+  color: var(--e24-screen-green-dark);
+}
+.screen-body .app-page:not(#page-1):not(#page-2) .supplier-detail-header {
+  background: #fff;
+  border-color: var(--e24-screen-border);
+}
+.phone-screen.e24-dark .screen-body .app-page:not(#page-1):not(#page-2) {
+  color: #e5eee7;
+}
+.phone-screen.e24-dark .screen-body .app-page:not(#page-1):not(#page-2) .profile-header,
+.phone-screen.e24-dark .screen-body .app-page:not(#page-1):not(#page-2) .payment-header,
+.phone-screen.e24-dark .screen-body .app-page:not(#page-1):not(#page-2) .sms-wallet-panel,
+.phone-screen.e24-dark .screen-body .app-page:not(#page-1):not(#page-2) .e24-settings-card,
+.phone-screen.e24-dark .screen-body .app-page:not(#page-1):not(#page-2) .pay-option,
+.phone-screen.e24-dark .screen-body .app-page:not(#page-1):not(#page-2) .chart-container,
+.phone-screen.e24-dark .screen-body .app-page:not(#page-1):not(#page-2) .month-picker,
+.phone-screen.e24-dark .screen-body .app-page:not(#page-1):not(#page-2) .customer-report-table {
+  background: #17251c;
+  border-color: #345440;
+  color: #e5eee7;
+}
+.phone-screen.e24-dark .screen-body .app-page:not(#page-1):not(#page-2) .form-input,
+.phone-screen.e24-dark .screen-body .app-page:not(#page-1):not(#page-2) input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.phone-screen.e24-dark .screen-body .app-page:not(#page-1):not(#page-2) select,
+.phone-screen.e24-dark .screen-body .app-page:not(#page-1):not(#page-2) textarea {
+  background: #1b3022;
+  border-color: #45684f;
+  color: #e5eee7;
+}
+.phone-screen.e24-dark .screen-body .app-page:not(#page-1):not(#page-2) .message-preview-box,
+.phone-screen.e24-dark .screen-body .app-page:not(#page-1):not(#page-2) .payment-amount-box,
+.phone-screen.e24-dark .screen-body .app-page:not(#page-1):not(#page-2) .supplier-summary-card,
+.phone-screen.e24-dark .screen-body .app-page:not(#page-1):not(#page-2) .purchase-total-box,
+.phone-screen.e24-dark .screen-body .app-page:not(#page-1):not(#page-2) .purchase-supplier-label {
+  background: #203d2a;
+  color: #c8efd3;
+}
