@@ -81,7 +81,7 @@ async function getFirebaseAdminAccessToken(env) {
   }));
   const claims = base64UrlText(JSON.stringify({
     iss: serviceAccount.client_email,
-    scope: "https://www.googleapis.com/auth/identitytoolkit",
+    scope: "https://www.googleapis.com/auth/identitytoolkit https://www.googleapis.com/auth/datastore",
     aud: "https://oauth2.googleapis.com/token",
     iat: now,
     exp: now + 3600
@@ -620,8 +620,52 @@ async function handleVerifyEmailChangeOTP(request, env) {
     console.error("Firebase email-change update failed:", response.status, result.error?.message || "Unknown error");
     return json({ success: false, message: "Firebase email could not be updated. Please try again." }, 502);
   }
+
+  // Keep the Firestore profile in sync using the Firebase Admin service account.
+  // The user's old ID token may be invalid immediately after the Auth email update.
+  let profileSynced = false;
+  try {
+    const firestoreUrl = new URL(
+      "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(projectId) +
+      "/databases/(default)/documents/users/" + encodeURIComponent(user.uid)
+    );
+    ["email", "emailVerified", "updatedAt"].forEach((field) => {
+      firestoreUrl.searchParams.append("updateMask.fieldPaths", field);
+    });
+    const profileResponse = await fetch(firestoreUrl.toString(), {
+      method: "PATCH",
+      headers: {
+        "Authorization": `Bearer ${accessToken}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        fields: {
+          email: { stringValue: newEmail },
+          emailVerified: { booleanValue: true },
+          updatedAt: { timestampValue: new Date().toISOString() }
+        }
+      })
+    });
+    if (!profileResponse.ok) {
+      const profileError = await profileResponse.json().catch(() => ({}));
+      console.error("Firestore email profile sync failed:", profileResponse.status, profileError.error?.message || "Unknown error");
+    } else {
+      profileSynced = true;
+    }
+  } catch (profileError) {
+    console.error("Firestore email profile sync failed:", profileError.message || "Unknown error");
+  }
+
   await env.E24_HISAB_OTP_DB.prepare("DELETE FROM email_change_otps WHERE uid = ?").bind(user.uid).run();
-  return json({ success: true, email: newEmail, emailVerified: true, message: "Email updated successfully." });
+  return json({
+    success: true,
+    email: newEmail,
+    emailVerified: true,
+    profileSynced,
+    message: profileSynced
+      ? "Email updated and profile synchronized."
+      : "Email updated, but profile synchronization needs attention."
+  });
 }
 
 function normalizePhone(phone) {
