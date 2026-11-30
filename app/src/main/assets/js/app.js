@@ -535,7 +535,7 @@ function printLedger() {
       "পূর্বের পাওনা: " + moneyText(item.previousDue),
       givenLabel + ": " + moneyText(given),
       receivedLabel + ": " + moneyText(received),
-      "বর্তমান পাওনা: " + moneyText(item.currentDue),
+      "বর্তমান " + (isSupplier && Number(item.currentDue) < 0 ? "অগ্রিম জমা" : "পাওনা") + ": " + moneyText(Math.abs(Number(item.currentDue) || 0)),
       "তারিখ: " + String(item.date || new Date().toLocaleDateString("bn-BD"))
     ].join("\n");
 
@@ -589,8 +589,8 @@ function printLedger() {
     });
     const due = document.createElement("div");
     due.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0 1px";
-    const dueLabel = document.createElement("strong"); dueLabel.textContent = "বর্তমান পাওনা"; dueLabel.style.cssText = "font-size:13px;color:#26362c";
-    const dueValue = document.createElement("strong"); dueValue.textContent = moneyText(item.currentDue); dueValue.style.cssText = "font-size:18px;color:#d94848;text-align:right";
+    const dueLabel = document.createElement("strong"); dueLabel.textContent = isSupplier && Number(item.currentDue) < 0 ? "অগ্রিম জমা" : "বর্তমান পাওনা"; dueLabel.style.cssText = "font-size:13px;color:#26362c";
+    const dueValue = document.createElement("strong"); dueValue.textContent = moneyText(Math.abs(Number(item.currentDue) || 0)); dueValue.style.cssText = "font-size:18px;color:#d94848;text-align:right";
     due.append(dueLabel, dueValue); details.appendChild(due);
 
     const shareSection = document.createElement("div");
@@ -2364,6 +2364,12 @@ function printLedger() {
         0,
       );
   }
+  function supplierOutstanding(sid) {
+    return Math.max(0, Math.round(supplierBalance(sid) * 100) / 100);
+  }
+  function supplierAdvance(sid) {
+    return Math.max(0, Math.round(-supplierBalance(sid) * 100) / 100);
+  }
   function renderSupplierPage() {
     const ul = document.getElementById("supplier-list"),
       list = document.getElementById("supplier-list-view"),
@@ -2383,7 +2389,7 @@ function printLedger() {
       paid = txs
         .filter((x) => x.type === 2 || x.type === "payment")
         .reduce((n, x) => n + (+x.amount || 0), 0),
-      due = suppliers.reduce((n, x) => n + supplierBalance(x.id), 0);
+      due = suppliers.reduce((n, x) => n + supplierOutstanding(x.id), 0);
     const put = (id, value) => {
       const el = document.getElementById(id);
       if (el) el.textContent = money(value);
@@ -2407,8 +2413,10 @@ function printLedger() {
             esc(s.name) +
             "</strong><small>" +
             esc(s.phone || s.address || "") +
-            '</small></span><span class="supplier-row-balance"><small>বকেয়া</small><strong>' +
-            money(supplierBalance(s.id)) +
+            '</small></span><span class="supplier-row-balance"><small>' +
+            (supplierAdvance(s.id) > 0 ? "অগ্রিম জমা" : "বকেয়া") +
+            '</small><strong>' +
+            money(supplierAdvance(s.id) > 0 ? supplierAdvance(s.id) : supplierOutstanding(s.id)) +
             '</strong></span><i class="fa-solid fa-chevron-right supplier-row-arrow"></i></li>',
         )
         .join("") ||
@@ -2819,9 +2827,13 @@ function printLedger() {
       "</small>" +
       (s.address ? "<small>" + esc(s.address) + "</small>" : "") +
       "</div></div>" +
-      '<div class="supplier-detail-due"><span>বর্তমান বকেয়া</span><strong>' +
-      money(supplierBalance(sid)) +
-      "</strong><small>সাপ্লায়ারকে মোট পরিশোধযোগ্য</small></div>" +
+      '<div class="supplier-detail-due"><span>' +
+      (supplierAdvance(sid) > 0 ? "অগ্রিম জমা" : "বর্তমান বকেয়া") +
+      '</span><strong>' +
+      money(supplierAdvance(sid) > 0 ? supplierAdvance(sid) : supplierOutstanding(sid)) +
+      "</strong><small>" +
+      (supplierAdvance(sid) > 0 ? "সাপ্লায়ারের কাছে আপনার অগ্রিম জমা" : "সাপ্লায়ারকে মোট পরিশোধযোগ্য") +
+      "</small></div>" +
       '<div class="supplier-detail-stats"><div class="supplier-detail-stat"><span><i class="fa-solid fa-cart-shopping"></i> মোট ক্রয়</span><strong>' +
       money(purchases) +
       '</strong></div><div class="supplier-detail-stat"><span><i class="fa-solid fa-wallet"></i> মোট পরিশোধ</span><strong>' +
@@ -3037,8 +3049,13 @@ function printLedger() {
       showToast("ক্রয়ের টাকার পরিমাণ সঠিকভাবে লিখুন");
       return;
     }
-    if (!Number.isFinite(paid) || paid < 0 || paid > amount) {
-      showToast("জমার টাকা ক্রয়ের টাকার সমান বা কম হতে হবে");
+    const previousDueForValidation = supplierBalance(selectedSupplier);
+    const maximumPayment = Math.max(
+      0,
+      Math.round((previousDueForValidation + amount) * 100) / 100,
+    );
+    if (!Number.isFinite(paid) || paid < 0 || paid > maximumPayment) {
+      showToast("জমার টাকা পূর্বের বকেয়া ও নতুন ক্রয়ের মোট টাকার বেশি হতে পারবে না");
       return;
     }
     if (
@@ -3058,6 +3075,10 @@ function printLedger() {
     const supplierId = db.selectedSupplierId;
     const supplier = (db.suppliers || []).find((item) => String(item.id) === String(supplierId));
     const previousDue = supplierBalance(supplierId);
+    const originalSupplierTransactions = db.supplierTransactions;
+    const originalTransactionCount = Array.isArray(originalSupplierTransactions)
+      ? originalSupplierTransactions.length
+      : 0;
     db.supplierTransactions = db.supplierTransactions || [];
     db.supplierTransactions.push({
       id: id(),
@@ -3082,7 +3103,15 @@ function printLedger() {
         ? "ক্রয় ও জমা সংরক্ষিত হয়েছে, বাকি হিসাব যোগ হয়েছে"
         : "ক্রয় ও জমা সংরক্ষিত হয়েছে",
     );
-    if (!saved) return;
+    if (!saved) {
+      if (Array.isArray(originalSupplierTransactions)) {
+        originalSupplierTransactions.length = originalTransactionCount;
+        db.supplierTransactions = originalSupplierTransactions;
+      } else {
+        delete db.supplierTransactions;
+      }
+      return;
+    }
     const currentDue = supplierBalance(supplierId);
     e24ShowSupplier(supplierId);
     refreshHome();
