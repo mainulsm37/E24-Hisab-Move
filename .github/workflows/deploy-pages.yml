@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feature/free-open-source-liveness
+      - feature/selfie-step-demo-guide
     paths:
       - "docs/**"
       - "shared/js/**"
