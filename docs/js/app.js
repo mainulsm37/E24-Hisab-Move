@@ -1745,10 +1745,27 @@ function printLedger() {
         );
       }
       db.selectedCustomerId = cid;
-      save("লেনদেন সংরক্ষিত হয়েছে");
+      const saved = await save("লেনদেন সংরক্ষিত হয়েছে");
+      if (!saved) {
+        db.transactions = db.transactions.filter((item) => String(item.id) !== String(transactionId));
+        return;
+      }
       refreshAll();
       e24RenderNotifications();
       renderCustomerTransactionPage("বাকি");
+      const savedCustomer = db.customers.find((item) => String(item.id) === String(cid));
+      e24ShowTransactionConfirmation({
+        title: "বিক্রির হিসাব রেকর্ড হয়েছে",
+        partyLabel: "গ্রাহক",
+        name: savedCustomer?.name || "নাম নেই",
+        phone: savedCustomer?.phone || "—",
+        amount,
+        given: amount,
+        received: initialPaid,
+        previousDue,
+        currentDue: updatedDue,
+        date: selectedDate.toLocaleDateString("bn-BD"),
+      });
     };
   }
   function refreshHome() {
