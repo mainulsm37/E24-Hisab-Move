@@ -127,6 +127,14 @@ window.e24HandleHeaderBack = () => {
 };
 
 function switchPage(pageKey) {
+  if (String(pageKey) === "6") {
+    const referralPanel = document.getElementById("e24-referral-panel");
+    if (referralPanel) {
+      referralPanel.hidden = window.e24MessageOpenedFromCustomer === true;
+      referralPanel.style.display = referralPanel.hidden ? "none" : "";
+    }
+    window.e24MessageOpenedFromCustomer = false;
+  }
   const screenBody = document.querySelector(".screen-body");
   const customerEntryPage = document.getElementById("page-14");
   if (
