@@ -22,6 +22,8 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import androidx.webkit.WebViewAssetLoader;
 import android.webkit.SslErrorHandler;
 import android.net.http.SslError;
 import android.webkit.JavascriptInterface;
@@ -41,6 +43,7 @@ import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     private WebView webView;
+    private WebViewAssetLoader assetLoader;
     private FrameLayout rootLayout;
     private View navigationBarBackground;
     private static final int REQUEST_PICK_PHONE = 2401;
@@ -131,8 +134,8 @@ public class MainActivity extends Activity {
                     // path even when the top-level page is our bundled app. Trust only
                     // file:// origins from the already-verified local app page.
                     boolean trustedOrigin = origin != null
-                        && "file".equalsIgnoreCase(origin.getScheme())
-                        && origin.getHost() == null;
+                        && "https".equalsIgnoreCase(origin.getScheme())
+                        && "appassets.androidplatform.net".equalsIgnoreCase(origin.getHost());
                     boolean requestsVideo = false;
                     for (String resource : request.getResources()) {
                         if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resource)) requestsVideo = true;
@@ -157,6 +160,11 @@ public class MainActivity extends Activity {
             }
         });
         installAppJavascriptInterfaces();
+        // Serve bundled app files from a secure HTTPS-like origin. Android WebView
+        // does not reliably expose getUserMedia to file:// pages on all devices.
+        assetLoader = new WebViewAssetLoader.Builder()
+            .addPathHandler("/", new WebViewAssetLoader.AssetsPathHandler(this))
+            .build();
         webView.setWebViewClient(new E24SecureWebViewClient());
 
         FrameLayout.LayoutParams webParams = new FrameLayout.LayoutParams(
@@ -214,7 +222,7 @@ public class MainActivity extends Activity {
         }
         boolean restored = savedInstanceState != null && webView.restoreState(savedInstanceState) != null;
         if (!restored) {
-            webView.loadUrl("file:///android_asset/index.html");
+            webView.loadUrl("https://appassets.androidplatform.net/index.html");
         }
     }
 
@@ -231,9 +239,9 @@ public class MainActivity extends Activity {
 
     private boolean isTrustedAppAsset(Uri uri) {
         return uri != null
-            && "file".equalsIgnoreCase(uri.getScheme())
-            && uri.getHost() == null
-            && "/android_asset/index.html".equals(uri.getPath());
+            && "https".equalsIgnoreCase(uri.getScheme())
+            && "appassets.androidplatform.net".equalsIgnoreCase(uri.getHost())
+            && "/index.html".equals(uri.getPath());
     }
 
     private void installAppJavascriptInterfaces() {
@@ -266,6 +274,11 @@ public class MainActivity extends Activity {
     }
 
     private final class E24SecureWebViewClient extends WebViewClient {
+        @Override
+        public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+            return assetLoader == null ? null : assetLoader.shouldInterceptRequest(request.getUrl());
+        }
+
         @Override
         public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
             Uri uri = request.getUrl();
