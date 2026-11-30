@@ -149,10 +149,19 @@ window.e24OpenCustomerMessage = function () {
 
 function switchPage(pageKey) {
   if (String(pageKey) === "6") {
+    const openedFromCustomer = window.e24MessageOpenedFromCustomer === true;
     const referralPanel = document.getElementById("e24-referral-panel");
     if (referralPanel) {
-      referralPanel.hidden = window.e24MessageOpenedFromCustomer === true;
+      referralPanel.hidden = openedFromCustomer;
       referralPanel.style.display = referralPanel.hidden ? "none" : "";
+    }
+    if (!openedFromCustomer) {
+      const customerSelect = document.getElementById("sms-customer-select");
+      const phoneInput = document.getElementById("sms-test-phone");
+      const messageInput = document.getElementById("sms-test-message");
+      if (customerSelect) customerSelect.value = "";
+      if (phoneInput) phoneInput.value = "";
+      if (messageInput) messageInput.value = "";
     }
     window.e24MessageOpenedFromCustomer = false;
   }
