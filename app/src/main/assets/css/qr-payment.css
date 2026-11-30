@@ -33,3 +33,10 @@
  .e24-qr-capture{background:#d91670;border-color:#5c2941}
  .e24-qr-wizard-actions .e24-qr-primary{background:#d91670}
 }
+
+/* Clear, step-by-step photo guidance for QR application */
+.e24-qr-step-instruction{display:flex;flex-direction:column;gap:5px;margin:12px 0;padding:12px 14px;border:1px solid rgba(226,30,105,.2);border-left:4px solid #e2136e;border-radius:12px;background:#fff5f9;color:#25212a;font-size:14px;line-height:1.5}
+.e24-qr-step-instruction b{font-size:14px;font-weight:700;color:#c8105b}
+.e24-qr-step-instruction span{font-size:13px}
+.dark .e24-qr-step-instruction,.dark-mode .e24-qr-step-instruction{background:#30232b;color:#fff;border-color:rgba(255,105,165,.35)}
+.dark .e24-qr-step-instruction b,.dark-mode .e24-qr-step-instruction b{color:#ff8cba}
