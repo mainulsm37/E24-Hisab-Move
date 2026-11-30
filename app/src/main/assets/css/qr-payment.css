@@ -152,3 +152,14 @@
 @media(max-width:360px){
  .e24-qr-camera-frame.e24-qr-selfie-mode .e24-qr-camera-guide{width:clamp(190px,68vw,250px)!important}
 }
+
+/* Sequential selfie guide: animated cartoon, then one static instruction picture */
+.e24-qr-demo-animation,.e24-qr-demo-picture{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px}
+.e24-qr-demo-animation[hidden],.e24-qr-demo-picture[hidden]{display:none!important}
+.e24-qr-demo-animation small{font-size:11px;color:#52705d}
+.e24-qr-demo-picture-art{width:150px;height:116px;border:2px solid #b8d9c2;border-radius:18px;background:#fff;display:flex;align-items:center;justify-content:center;gap:12px;box-shadow:0 5px 18px #174b2914}
+.e24-qr-demo-picture-face{font-size:55px;line-height:1}
+.e24-qr-demo-picture-art strong{font-size:42px;color:#16834b}
+.e24-qr-demo-picture button{width:min(100%,300px);min-height:44px}
+.dark .e24-qr-demo-picture-art,.dark-mode .e24-qr-demo-picture-art{background:#edf8f0}
+@media(prefers-reduced-motion:reduce){.e24-qr-live-demo-art .e24-cartoon-head{animation:none!important}}
