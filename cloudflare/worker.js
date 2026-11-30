@@ -176,11 +176,21 @@ async function getAuthenticatedFirebaseUser(request, env) {
       }, 401)
     };
   }
+  let authTime = 0;
+  try {
+    const encodedPayload = match[1].split(".")[1];
+    const normalizedPayload = encodedPayload.replace(/-/g, "+").replace(/_/g, "/");
+    const claims = JSON.parse(atob(normalizedPayload.padEnd(Math.ceil(normalizedPayload.length / 4) * 4, "=")));
+    authTime = Number(claims.auth_time || 0);
+  } catch (_) {
+    authTime = 0;
+  }
   return {
     user: {
       uid: firebaseUser.localId,
       email: String(firebaseUser.email).trim().toLowerCase(),
-      emailVerified: firebaseUser.emailVerified === true
+      emailVerified: firebaseUser.emailVerified === true,
+      authTime
     }
   };
 }
@@ -508,6 +518,10 @@ async function handleSendEmailChangeOTP(request, env) {
   const auth = await getAuthenticatedFirebaseUser(request, env);
   if (auth.error) return auth.error;
   const user = auth.user;
+  const currentTime = Math.floor(Date.now() / 1e3);
+  if (!user.authTime || currentTime - user.authTime > 300 || user.authTime > currentTime + 60) {
+    return json({ success: false, message: "For security, re-enter your current password and request a new code." }, 401);
+  }
   const body = await request.json().catch(() => ({}));
   const newEmail = String(body.newEmail || "").trim().toLowerCase();
   if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(newEmail)) {
