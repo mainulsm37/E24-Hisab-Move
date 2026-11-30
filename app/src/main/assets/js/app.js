@@ -927,7 +927,7 @@ function printLedger() {
         <label class="e24-ledger-share"><span>রিপোর্ট শেয়ার</span><input type="checkbox" id="e24-ledger-share-toggle" checked></label>
       </div>
       <div class="e24-ledger-table-wrap"><table class="e24-ledger-table">
-        <thead><tr><th>লেনদেনের বিবরণ</th><th style="text-align:center">দিলাম</th><th>পেলাম</th></tr></thead>
+        <thead><tr><th>লেনদেনের বিবরণ</th><th style="text-align:center">বাকি</th><th>জমা</th></tr></thead>
         <tbody>
           ${rows.length ? rows.map((x) => {
             const gave = x.type === "বাকি" ? Math.max(0, Number(x.amount) || 0) : 0;
@@ -2463,7 +2463,7 @@ function printLedger() {
       return;
     }
     const row = event.target.closest(
-      "#page-legacy-ledger .transaction-history .history-item[data-txid]",
+      "#page-legacy-ledger .e24-ledger-transaction[data-txid]",
     );
     if (row) window.e24OpenReportTransaction(row.dataset.txid, "3");
   });
@@ -2490,7 +2490,7 @@ function printLedger() {
     const row =
       event.target.closest &&
       event.target.closest(
-        "#page-legacy-ledger .transaction-history .history-item[data-txid]",
+        "#page-legacy-ledger .e24-ledger-transaction[data-txid]",
       );
     if (row) {
       event.preventDefault();
