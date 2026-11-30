@@ -3222,126 +3222,97 @@ function printLedger() {
     e24ShowSupplier(db.selectedSupplierId);
     refreshHome();
   };
-  function e24EnsureCustomerReportPage() {
-    const screenBody = document.querySelector(".screen-body");
-    if (!screenBody) return null;
-    let page = document.getElementById("page-12");
-    if (!page) {
-      page = document.createElement("section");
-      page.id = "page-12";
-      page.className = "app-page";
-      screenBody.appendChild(page);
-    }
-    if (!document.getElementById("e24-customer-report-style")) {
-      const style = document.createElement("style");
-      style.id = "e24-customer-report-style";
-      style.textContent = [
-        "#page-12{padding:14px 12px 28px;background:#f4f7f5;min-height:100%;box-sizing:border-box}",
-        "#page-12 .e24-ledger-paper{max-width:760px;margin:0 auto;background:#fff;border:1px solid #e4ebe6;border-radius:16px;overflow:hidden;box-shadow:0 5px 22px rgba(20,65,40,.06)}",
-        "#page-12 .e24-ledger-brand{padding:17px 16px 14px;background:linear-gradient(135deg,#087a35,#0c9850);color:#fff}",
-        "#page-12 .e24-ledger-brandline{display:flex;align-items:center;justify-content:space-between;gap:10px}",
-        "#page-12 .e24-ledger-brandline strong{font-size:18px;letter-spacing:.2px}",
-        "#page-12 .e24-ledger-brandline span{font-size:10px;opacity:.85;letter-spacing:1.2px}",
-        "#page-12 .e24-ledger-customer{margin-top:14px;display:flex;align-items:center;gap:11px}",
-        "#page-12 .e24-ledger-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.2);overflow:hidden;font-size:18px}",
-        "#page-12 .e24-ledger-avatar img{width:100%;height:100%;object-fit:cover}",
-        "#page-12 .e24-ledger-customer strong{display:block;font-size:15px;font-weight:700}",
-        "#page-12 .e24-ledger-customer small{display:block;font-size:11px;opacity:.88;margin-top:3px}",
-        "#page-12 .e24-ledger-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px}",
-        "#page-12 .e24-ledger-stat{padding:11px 8px;border:1px solid #e8eee9;border-radius:11px;background:#fbfdfb;min-width:0}",
-        "#page-12 .e24-ledger-stat span{display:block;color:#6b7b70;font-size:10px;margin-bottom:5px}",
-        "#page-12 .e24-ledger-stat strong{display:block;color:#183b28;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
-        "#page-12 .e24-ledger-stat.due strong{color:#c13d37}",
-        "#page-12 .e24-ledger-section{padding:0 12px 12px}",
-        "#page-12 .e24-ledger-section-title{display:flex;align-items:center;justify-content:space-between;padding:8px 2px 10px;font-size:13px;font-weight:700;color:#203c2c}",
-        "#page-12 .e24-ledger-section-title small{font-size:10px;color:#87958b;font-weight:500}",
-        "#page-12 .e24-ledger-table-head,#page-12 .customer-report-row{display:grid;grid-template-columns:minmax(0,1fr) 76px 76px;gap:7px;align-items:center}",
-        "#page-12 .e24-ledger-table-head{padding:9px 10px;background:#edf5ef;color:#607367;font-size:10px;font-weight:700;border-radius:8px 8px 0 0}",
-        "#page-12 .customer-report-row{padding:11px 10px;border-bottom:1px solid #edf1ee;cursor:pointer;min-height:66px}",
-        "#page-12 .customer-report-row:active{background:#f5faf6}",
-        "#page-12 .customer-report-detail{min-width:0}",
-        "#page-12 .customer-report-date{font-size:12px;font-weight:700;color:#263d30}",
-        "#page-12 .customer-report-time{font-size:10px;color:#8a978e;margin-top:3px}",
-        "#page-12 .customer-report-note{font-size:10px;color:#68776d;margin-top:5px;overflow-wrap:anywhere}",
-        "#page-12 .customer-report-image{display:block;max-width:100%;width:auto;height:auto;max-height:110px;object-fit:contain;margin-top:7px;border-radius:7px}",
-        "#page-12 .customer-report-balance{display:inline-block;margin-top:6px;padding:3px 7px;border-radius:20px;background:#fff1ef;color:#bd4039;font-size:10px;font-weight:700}",
-        "#page-12 .customer-report-balance.advance{background:#edf7f0;color:#17824a}",
-        "#page-12 .customer-report-amount{text-align:right;font-size:11px;font-weight:700;white-space:nowrap;color:#243d2d}",
-        "#page-12 .customer-report-sale{color:#c4473e}",
-        "#page-12 .customer-report-paid{color:#16824a}",
-        "#page-12 .customer-report-empty{padding:30px 12px;text-align:center;color:#89968d;font-size:12px;background:#fbfdfb;border:1px dashed #dce7df;border-top:0;border-radius:0 0 9px 9px}",
-        "#page-12 .e24-ledger-footer{padding:10px 14px;background:#f8fbf8;color:#89968d;text-align:center;font-size:9px;border-top:1px solid #edf1ee}",
-        "@media(max-width:360px){#page-12 .e24-ledger-table-head,#page-12 .customer-report-row{grid-template-columns:minmax(0,1fr) 63px 63px;gap:4px}#page-12 .e24-ledger-summary{gap:5px;padding:9px}#page-12 .e24-ledger-stat{padding:9px 6px}#page-12 .e24-ledger-stat strong{font-size:11px}}",
-        "@media print{body.customer-report-printing *{visibility:hidden!important}body.customer-report-printing #page-12,body.customer-report-printing #page-12 *{visibility:visible!important}body.customer-report-printing #page-12{position:absolute!important;left:0!important;top:0!important;width:100%!important;padding:0!important;background:#fff!important}body.customer-report-printing #page-12 .e24-ledger-paper{max-width:none;border:0;box-shadow:none}body.customer-report-printing #page-12 .customer-report-row{break-inside:avoid}body.customer-report-printing #page-12 .e24-ledger-footer{display:block}}"
-      ].join("");
-      document.head.appendChild(style);
-    }
-    return page;
-  }
-
   function renderCustomerReport() {
-    const page = e24EnsureCustomerReportPage();
-    if (!page) return;
-    const customer = selected();
+    const list = document.getElementById("customer-report-rows"),
+      customer = selected();
+    if (!list) return;
     if (!customer) {
-      page.innerHTML = '<div class="e24-ledger-paper"><div class="e24-ledger-brand"><div class="e24-ledger-brandline"><strong>E24 Hisab</strong><span>TRANSACTION LEDGER</span></div></div><div class="customer-report-empty">প্রথমে একজন গ্রাহক নির্বাচন করুন।</div></div>';
+      list.innerHTML =
+        '<div class="customer-report-empty">প্রথমে একজন গ্রাহক নির্বাচন করুন।</div>';
       return;
     }
-    const transactions = db.transactions
-      .filter((t) => String(t.customerId) === String(customer.id));
     let balance = 0;
-    const chronological = transactions.map((t) => {
-      const amount = Number(t.amount) || 0;
-      const paid = Number(t.paid) || 0;
-      if (t.type === "বাকি") balance += amount - paid;
-      else if (t.type === "জমা") balance -= amount;
-      return { ...t, _balance: balance };
-    });
-    const rows = chronological.slice().reverse();
-    const totalSale = transactions.reduce((sum, t) => sum + (t.type === "বাকি" ? Number(t.amount) || 0 : 0), 0);
-    const totalPaid = transactions.reduce((sum, t) => sum + (t.type === "বাকি" ? Number(t.paid) || 0 : t.type === "জমা" ? Number(t.amount) || 0 : 0), 0);
-    const currentBalance = chronological.length ? chronological[chronological.length - 1]._balance : 0;
-    const balanceText = currentBalance > 0 ? "বাকি " + money(currentBalance) : currentBalance < 0 ? "অগ্রিম " + money(Math.abs(currentBalance)) : "পরিশোধিত";
-    const customerPhoto = typeof customer.photo === "string" && customer.photo.startsWith("data:image/")
-      ? '<img src="' + esc(customer.photo) + '" alt="">'
-      : '<i class="fa-solid fa-user" aria-hidden="true"></i>';
-    page.innerHTML =
-      '<div class="e24-ledger-paper">' +
-        '<div class="e24-ledger-brand">' +
-          '<div class="e24-ledger-brandline"><strong>E24 Hisab</strong><span>TRANSACTION LEDGER</span></div>' +
-          '<div class="e24-ledger-customer"><div class="e24-ledger-avatar">' + customerPhoto + '</div><div><strong>' + esc(customer.name || "গ্রাহক") + '</strong><small>' + esc(customer.phone || "মোবাইল নম্বর নেই") + '</small></div></div>' +
-        '</div>' +
-        '<div class="e24-ledger-summary">' +
-          '<div class="e24-ledger-stat"><span>মোট বাকি বিক্রি</span><strong>' + money(totalSale) + '</strong></div>' +
-          '<div class="e24-ledger-stat"><span>মোট জমা</span><strong>' + money(totalPaid) + '</strong></div>' +
-          '<div class="e24-ledger-stat due"><span>বর্তমান হিসাব</span><strong>' + esc(balanceText) + '</strong></div>' +
-        '</div>' +
-        '<div class="e24-ledger-section">' +
-          '<div class="e24-ledger-section-title"><span>লেনদেনের বিবরণ</span><small>' + rows.length + ' টি লেনদেন</small></div>' +
-          '<div class="e24-ledger-table-head"><span>তারিখ ও বিবরণ</span><span style="text-align:right">বাকি</span><span style="text-align:right">জমা</span></div>' +
-          '<div id="customer-report-rows">' +
-            (rows.length ? rows.map((t) => {
-              const parsed = reportDate(t.date);
-              const dateLabel = parsed ? parsed.toLocaleDateString("bn-BD", { day: "numeric", month: "short", year: "numeric" }) : esc(t.date || "তারিখ নেই");
-              const timeLabel = t.time ? esc(t.time) : "সময় সংরক্ষিত নেই";
-              const validImage = typeof t.image === "string" && /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(t.image);
-              const image = '<img class="customer-report-image" ' + (validImage ? 'src="' + t.image + '"' : 'style="width:1px;height:1px;opacity:0" data-e24-image-id="' + esc(t.id) + '"') + ' alt="লেনদেনের ছবি">';
-              const note = t.note ? '<div class="customer-report-note">' + esc(t.note) + '</div>' : "";
-              const dueLabel = t._balance > 0 ? "বাকি " + money(t._balance) : t._balance < 0 ? "অগ্রিম " + money(Math.abs(t._balance)) : "পরিশোধিত";
-              const balanceClass = t._balance < 0 ? "customer-report-balance advance" : "customer-report-balance";
-              const sale = t.type === "বাকি" ? money(t.amount) : "—";
-              const deposit = t.type === "বাকি" ? (Number(t.paid) > 0 ? money(t.paid) : "—") : t.type === "জমা" ? money(t.amount) : "—";
-              return '<div class="customer-report-row" data-txid="' + esc(t.id) + '" role="button" tabindex="0" aria-label="লেনদেনের বিস্তারিত ও এডিট দেখুন">' +
-                '<div class="customer-report-cell customer-report-detail"><div class="customer-report-date">' + dateLabel + '</div><div class="customer-report-time">' + timeLabel + '</div>' + note + image + '<div class="' + balanceClass + '">' + dueLabel + '</div></div>' +
-                '<div class="customer-report-cell customer-report-amount customer-report-sale">' + sale + '</div>' +
-                '<div class="customer-report-cell customer-report-amount customer-report-paid">' + deposit + '</div></div>';
-            }).join("") : '<div class="customer-report-empty">এই গ্রাহকের কোনো লেনদেন নেই</div>') +
-          '</div>' +
-        '</div>' +
-        '<div class="e24-ledger-footer">E24 Hisab · গ্রাহক লেনদেনের রিপোর্ট</div>' +
-      '</div>';
-    const list = document.getElementById("customer-report-rows");
-    if (list) e24LoadVisibleReportImages(list);
+    const rows = db.transactions
+      .filter((t) => String(t.customerId) === String(customer.id))
+      .map((t) => {
+        const amount = Number(t.amount) || 0,
+          paid = Number(t.paid) || 0;
+        if (t.type === "বাকি") balance += amount - paid;
+        else if (t.type === "জমা") balance -= amount;
+        return { ...t, _balance: balance };
+      })
+      .reverse();
+    list.innerHTML = rows.length
+      ? rows
+          .map((t) => {
+            const parsed = reportDate(t.date),
+              dateLabel = parsed
+                ? parsed.toLocaleDateString("bn-BD", {
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                  })
+                : esc(t.date || "তারিখ নেই");
+            const timeLabel = t.time ? esc(t.time) : "সময় সংরক্ষিত নেই";
+            const validImage =
+              typeof t.image === "string" &&
+              /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(
+                t.image,
+              );
+            const image =
+              '<img class="customer-report-image" ' +
+              (validImage
+                ? 'src="' + t.image + '"'
+                : 'style="width:1px;height:1px;opacity:0" data-e24-image-id="' +
+                  esc(t.id) +
+                  '"') +
+              ' alt="লেনদেনের ছবি">';
+            const note = t.note
+              ? '<div class="customer-report-note">' + esc(t.note) + "</div>"
+              : "";
+            const dueLabel =
+              t._balance > 0
+                ? "বাকি " + money(t._balance)
+                : t._balance < 0
+                  ? "অগ্রিম " + money(Math.abs(t._balance))
+                  : "পরিশোধিত";
+            const balanceClass =
+              t._balance < 0
+                ? "customer-report-balance advance"
+                : "customer-report-balance";
+            const sale = t.type === "বাকি" ? money(t.amount) : "—",
+              deposit =
+                t.type === "বাকি"
+                  ? Number(t.paid) > 0
+                    ? money(t.paid)
+                    : "—"
+                  : t.type === "জমা"
+                    ? money(t.amount)
+                    : "—";
+            return (
+              '<div class="customer-report-row" data-txid="' +
+              esc(t.id) +
+              '" role="button" tabindex="0" aria-label="লেনদেনের বিস্তারিত ও এডিট দেখুন"><div class="customer-report-cell customer-report-detail"><div class="customer-report-date">' +
+              dateLabel +
+              '</div><div class="customer-report-time">' +
+              timeLabel +
+              "</div>" +
+              note +
+              image +
+              '<div class="' +
+              balanceClass +
+              '">' +
+              dueLabel +
+              '</div></div><div class="customer-report-cell customer-report-amount customer-report-sale">' +
+              sale +
+              '</div><div class="customer-report-cell customer-report-amount customer-report-paid">' +
+              deposit +
+              "</div></div>"
+            );
+          })
+          .join("")
+      : '<div class="customer-report-empty">এই গ্রাহকের কোনো লেনদেন নেই</div>';
+    e24LoadVisibleReportImages(list);
   }
   function e24LoadVisibleReportImages(container) {
     const images = container.querySelectorAll("img[data-e24-image-id]");
