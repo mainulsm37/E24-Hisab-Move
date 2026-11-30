@@ -3274,7 +3274,7 @@ function printLedger() {
       const dateLabel = parsed ? parsed.toLocaleDateString("bn-BD", {day:"numeric",month:"long",year:"numeric"}) : esc(t.date || "তারিখ নেই");
       const timeLabel = t.time ? esc(t.time) : "সময় সংরক্ষিত নেই";
       const imageOk = typeof t.image === "string" && (t.image.indexOf("data:image/jpeg;base64,") === 0 || t.image.indexOf("data:image/png;base64,") === 0 || t.image.indexOf("data:image/webp;base64,") === 0);
-      const image = imageOk ? '<img class="e24-ledger-attachment" src="' + t.image + '" alt="লেনদেনের ছবি">' : '<img class="e24-ledger-attachment" data-e24-image-id="' + esc(t.id) + '" alt="লেনদেনের ছবি" style="display:none">';
+      const image = imageOk ? '<img class="e24-ledger-attachment" src="' + t.image + '" alt="লেনদেনের ছবি">' : '<img class="e24-ledger-attachment" data-e24-image-id="' + esc(t.id) + '" alt="লেনদেনের ছবি">';
       const note = t.note ? '<div class="note">' + esc(t.note) + '</div>' : "";
       const due = t._balance > 0 ? "পাবো " + money(t._balance) : t._balance < 0 ? "অগ্রিম " + money(Math.abs(t._balance)) : "পরিশোধিত";
       const gave = t.type === "বাকি" ? money(t.amount) : "—";
