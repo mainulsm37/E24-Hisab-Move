@@ -79,7 +79,7 @@ function e24SaveActivePage(uid) {
   const owner = uid || window.e24ActivePageUid;
   if (!owner) return;
   const active = document.querySelector(".app-page.active-page");
-  const match = active && /^page-([1-9]|1[0-2]|14)$/.exec(active.id);
+  const match = active && /^page-([1-9]|1[0-2]|14|15)$/.exec(active.id);
   if (match) {
     try {
       sessionStorage.setItem("e24-session-page-" + String(owner), match[1]);
@@ -176,7 +176,7 @@ function switchPage(pageKey) {
     } catch (_) {}
   }
   // Hide all pages & remove active navs
-  for (let i = 1; i <= 14; i++) {
+  for (let i = 1; i <= 15; i++) {
     const p = document.getElementById("page-" + i);
     const n = document.getElementById("nav-" + i);
     if (p) p.classList.remove("active-page");
@@ -189,7 +189,7 @@ function switchPage(pageKey) {
   const targetPage = document.getElementById("page-" + pageKey);
   const targetNav = document.getElementById("nav-" + pageKey);
   if (targetPage) targetPage.classList.add("active-page");
-  if (targetNav && ["1", "2", "4"].includes(String(pageKey)))
+  if (targetNav && ["1", "2", "4", "15"].includes(String(pageKey)))
     targetNav.classList.add("active");
   else if (moreNav) moreNav.classList.add("active");
   // Update Header Title
@@ -208,6 +208,7 @@ function switchPage(pageKey) {
     10: "নতুন ক্রয়",
     12: "গ্রাহকের রিপোর্ট",
     13: "লেনদেন",
+    15: "QR পেমেন্ট",
   };
 
   if (pageKey === "14") {
@@ -3776,6 +3777,7 @@ function printLedger() {
     activeDataUid = null,
     isAdmin = false,
     isMainAdmin = false,
+  Object.defineProperty(window, "e24IsMainAdmin", { configurable: true, get: () => isMainAdmin });
     e24AdminRole = "user",
     authMode = "login";
   async function e24AdminApi(path, options = {}) {
