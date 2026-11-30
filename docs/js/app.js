@@ -506,8 +506,9 @@ function printLedger() {
     const isReceipt = /বাকি আদায়|পেমেন্ট/i.test(String(item.title || ""));
     const given = Number(item.given != null ? item.given : (isReceipt ? 0 : item.amount)) || 0;
     const received = Number(item.received != null ? item.received : item.paid) || 0;
-    const amountInput = document.getElementById("tx-amount");
-    const paidInput = document.getElementById("tx-initial-paid");
+    const isSupplier = /সাপ্লায়ার/i.test(String(item.partyLabel || ""));
+    const amountInput = document.getElementById(isSupplier ? "purchase-entry-amount" : "tx-amount");
+    const paidInput = document.getElementById(isSupplier ? "purchase-paid-amount" : "tx-initial-paid");
     const givenLabel = String(item.givenLabel || amountInput?.placeholder || "দিলাম");
     const receivedLabel = String(item.receivedLabel || paidInput?.placeholder || "নিলাম");
     const moneyText = (value) => "৳ " + Number(value || 0).toLocaleString("en-IN");
