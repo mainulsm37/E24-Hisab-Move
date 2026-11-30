@@ -120,3 +120,15 @@
 
 /* Live selfie verification progress */
 .e24-qr-liveness-progress{display:grid;gap:7px;width:100%;margin:10px 0 4px}.e24-qr-liveness-progress-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:inherit}.e24-qr-liveness-progress-meta small{font-size:12px;opacity:.82}.e24-qr-liveness-progress-meta b{font-size:12px;font-variant-numeric:tabular-nums}.e24-qr-liveness-progress-track{height:8px;width:100%;overflow:hidden;border-radius:99px;background:rgba(120,140,130,.22)}.e24-qr-liveness-progress-track span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#15965b,#39c982);transition:width .35s ease}
+
+/* Selfie verification progress stays visible inside the live camera preview. */
+.e24-qr-camera-frame .e24-qr-liveness-status{position:absolute;z-index:5;left:10px;right:10px;bottom:10px;margin:0;padding:10px 12px;border:1px solid #ffffff35;border-radius:12px;background:rgba(12,18,28,.82);backdrop-filter:blur(8px);color:#fff;box-shadow:0 4px 18px #0004;}
+.e24-qr-camera-frame .e24-qr-liveness-status>b,.e24-qr-camera-frame .e24-qr-liveness-status>span{display:block;color:#fff;}
+.e24-qr-camera-frame .e24-qr-liveness-status>span{font-size:11px;line-height:1.4;margin-top:3px;}
+.e24-qr-camera-frame .e24-qr-liveness-progress{margin-top:8px;}
+.e24-qr-camera-frame .e24-qr-liveness-progress-meta{display:flex;justify-content:space-between;gap:8px;color:#fff;font-size:11px;}
+.e24-qr-camera-frame .e24-qr-liveness-progress-meta small{color:#e5e7eb;}
+.e24-qr-camera-frame .e24-qr-liveness-progress-track{height:7px;border-radius:20px;background:#ffffff45;overflow:hidden;}
+.e24-qr-camera-frame .e24-qr-liveness-progress-track span{display:block;height:100%;width:0;background:linear-gradient(90deg,#34d399,#86efac);border-radius:20px;transition:width .25s ease;}
+.e24-qr-camera-frame #e24-qr-liveness-retry{margin-top:8px;border:0;border-radius:8px;padding:7px 10px;background:#fff;color:#263238;font-weight:700;}
+@media(max-width:380px){.e24-qr-camera-frame .e24-qr-liveness-status{left:7px;right:7px;bottom:7px;padding:8px 9px}.e24-qr-camera-frame .e24-qr-liveness-status>span{font-size:10px}}
