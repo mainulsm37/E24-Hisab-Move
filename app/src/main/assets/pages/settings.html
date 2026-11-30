@@ -12,7 +12,7 @@
     <details class="e24-settings-card">
       <summary>
         <span class="e24-settings-icon"><i class="fa-solid fa-user"></i></span>
-        অ্যাকাউন্ট সেটিংস
+        প্রোফাইল সেটিংস
         <i class="fa-solid fa-chevron-down e24-settings-chevron"></i>
       </summary>
       <div class="e24-settings-content">
@@ -74,6 +74,39 @@
         <div class="e24-settings-actions">
           <button id="e24-save-profile" type="button" onclick="window.e24SaveProfile()">প্রোফাইল সংরক্ষণ</button>
         </div>
+      </div>
+    </details>
+    <details class="e24-settings-card" id="e24-account-security-settings">
+      <summary>
+        <span class="e24-settings-icon"><i class="fa-solid fa-user-lock"></i></span>
+        Account &amp; Security
+        <i class="fa-solid fa-chevron-down e24-settings-chevron"></i>
+      </summary>
+      <div class="e24-settings-content">
+        <section class="sms-wallet-panel" aria-label="Account access settings">
+          <strong
+            ><i class="fa-solid fa-user-lock"></i> Account & Security</strong
+          >
+          <label>বর্তমান Email</label>
+          <div class="e24-account-email" id="e24-account-email">লগইন হয়নি</div>
+          <label class="e24-admin-label" for="e24-account-current-password">বর্তমান Password</label>
+          <input id="e24-account-current-password" type="password" class="form-input" autocomplete="current-password" placeholder="বর্তমান Password লিখুন" />
+          <label class="e24-admin-label" for="e24-account-new-email">নতুন Email</label>
+          <input id="e24-account-new-email" type="email" class="form-input" autocomplete="email" placeholder="নতুন Email address" />
+          <button class="secondary" id="e24-account-change-email" type="button" onclick="window.e24ChangeEmail()">Email পরিবর্তন</button>
+          <div id="e24-account-email-otp-wrap" hidden>
+            <label class="e24-admin-label" for="e24-account-email-otp">নতুন Email-এর OTP</label>
+            <input id="e24-account-email-otp" type="text" class="form-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="৬ সংখ্যার OTP লিখুন" />
+            <button class="secondary" id="e24-account-verify-email-otp" type="button" onclick="window.e24VerifyEmailChangeOTP()">OTP যাচাই করে Email পরিবর্তন</button>
+          </div>
+          <div style="height:1px;background:var(--border-color,#ddd);margin:14px 0"></div>
+          <label class="e24-admin-label" for="e24-account-new-password">নতুন Password</label>
+          <input id="e24-account-new-password" type="password" class="form-input" autocomplete="new-password" placeholder="নতুন Password (কমপক্ষে ৬ অক্ষর)" />
+          <label class="e24-admin-label" for="e24-account-confirm-password">Confirm Password</label>
+          <input id="e24-account-confirm-password" type="password" class="form-input" autocomplete="new-password" placeholder="নতুন Password আবার লিখুন" />
+          <button class="secondary" id="e24-account-change-password" type="button" onclick="window.e24ChangePassword()">Password পরিবর্তন</button>
+          <div class="e24-admin-label" id="e24-account-role">—</div>
+        </section>
       </div>
     </details>
     <details class="e24-settings-card">
@@ -377,30 +410,6 @@
       </summary>
       <!-- Developer note: এই settings বিভাগটি অনুমোদিত Admin role-এর জন্য সীমাবদ্ধ। -->
       <div class="e24-settings-content">
-        <section class="sms-wallet-panel" aria-label="Account access settings">
-          <strong
-            ><i class="fa-solid fa-user-lock"></i> Account & Security</strong
-          >
-          <label>বর্তমান Email</label>
-          <div class="e24-account-email" id="e24-account-email">লগইন হয়নি</div>
-          <label class="e24-admin-label" for="e24-account-current-password">বর্তমান Password</label>
-          <input id="e24-account-current-password" type="password" class="form-input" autocomplete="current-password" placeholder="বর্তমান Password লিখুন" />
-          <label class="e24-admin-label" for="e24-account-new-email">নতুন Email</label>
-          <input id="e24-account-new-email" type="email" class="form-input" autocomplete="email" placeholder="নতুন Email address" />
-          <button class="secondary" id="e24-account-change-email" type="button" onclick="window.e24ChangeEmail()">Email পরিবর্তন</button>
-          <div id="e24-account-email-otp-wrap" hidden>
-            <label class="e24-admin-label" for="e24-account-email-otp">নতুন Email-এর OTP</label>
-            <input id="e24-account-email-otp" type="text" class="form-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="৬ সংখ্যার OTP লিখুন" />
-            <button class="secondary" id="e24-account-verify-email-otp" type="button" onclick="window.e24VerifyEmailChangeOTP()">OTP যাচাই করে Email পরিবর্তন</button>
-          </div>
-          <div style="height:1px;background:var(--border-color,#ddd);margin:14px 0"></div>
-          <label class="e24-admin-label" for="e24-account-new-password">নতুন Password</label>
-          <input id="e24-account-new-password" type="password" class="form-input" autocomplete="new-password" placeholder="নতুন Password (কমপক্ষে ৬ অক্ষর)" />
-          <label class="e24-admin-label" for="e24-account-confirm-password">Confirm Password</label>
-          <input id="e24-account-confirm-password" type="password" class="form-input" autocomplete="new-password" placeholder="নতুন Password আবার লিখুন" />
-          <button class="secondary" id="e24-account-change-password" type="button" onclick="window.e24ChangePassword()">Password পরিবর্তন</button>
-          <div class="e24-admin-label" id="e24-account-role">—</div>
-        </section>
         <section class="sms-wallet-panel" id="sms-admin-recharge-panel" hidden>
           <strong
             ><i class="fa-solid fa-user-shield"></i> Admin: Recharge
