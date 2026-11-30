@@ -1511,25 +1511,43 @@ function printLedger() {
     })()}"><input class="tx-hidden-input" id="tx-image" type="file" accept="image/*" capture="environment" aria-label="লেনদেনের ছবি"><div id="tx-image-preview" style="margin-top:8px"></div><button type="button" class="btn btn-green shadow-btn e24-ref-confirm" id="tx-save"><i class="fa-solid fa-check"></i> নিশ্চিত করুন</button><div class="e24-ref-qr"><p>এই QR কোডে বিকাশ, নগদ ও ব্যাংক অ্যাপ থেকে পেমেন্টের তথ্য দেখুন।</p><a href="javascript:void(0)" id="e24-ref-no-cost">আপনার কোন খরচ নাই* <i class="fa-solid fa-chevron-right"></i></a>${paymentQrHtml}</div>`;
 
     document.getElementById("e24-ref-reminder").onclick = () => {
-      const selectedId = document.getElementById("tx-customer")?.value || "";
+      const selectedId =
+        document.getElementById("tx-customer")?.value ||
+        db.selectedCustomerId ||
+        "";
       const selectedCustomer = (db.customers || []).find(
         (item) => String(item.id) === String(selectedId),
       );
-      window.e24OpenCustomerMessage();
+      if (!selectedCustomer) {
+        showToast("আগে একজন গ্রাহক নির্বাচন করুন");
+        return;
+      }
+
+      window.e24MessageOpenedFromCustomer = true;
+      window.e24MessagePrefillCustomerId = String(selectedCustomer.id);
+      switchPage("6");
+
       const smsSelect = document.getElementById("sms-customer-select");
-      if (smsSelect && selectedCustomer) {
-        const customerId = String(selectedCustomer.id);
+      const phoneInput = document.getElementById("sms-test-phone");
+      const messageInput = document.getElementById("sms-test-message");
+      const customerId = String(selectedCustomer.id);
+      if (smsSelect) {
         let customerOption = Array.from(smsSelect.options).find(
           (option) => option.value === customerId,
         );
         if (!customerOption) {
           customerOption = document.createElement("option");
           customerOption.value = customerId;
-          customerOption.textContent = selectedCustomer.name || "নির্বাচিত গ্রাহক";
+          customerOption.textContent =
+            selectedCustomer.name || "নির্বাচিত গ্রাহক";
           smsSelect.appendChild(customerOption);
         }
         smsSelect.value = customerId;
-        e24ApplySmsCustomer(selectedCustomer);
+        smsSelect.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      if (phoneInput) phoneInput.value = selectedCustomer.phone || "";
+      if (messageInput) {
+        messageInput.value = e24SmsDefaultMessage(selectedCustomer);
       }
     };
     document.getElementById("e24-ref-report").onclick = () => switchPage("12");
