@@ -388,6 +388,11 @@
           <label class="e24-admin-label" for="e24-account-new-email">নতুন Email</label>
           <input id="e24-account-new-email" type="email" class="form-input" autocomplete="email" placeholder="নতুন Email address" />
           <button class="secondary" id="e24-account-change-email" type="button" onclick="window.e24ChangeEmail()">Email পরিবর্তন</button>
+          <div id="e24-account-email-otp-wrap" hidden>
+            <label class="e24-admin-label" for="e24-account-email-otp">নতুন Email-এর OTP</label>
+            <input id="e24-account-email-otp" type="text" class="form-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="৬ সংখ্যার OTP লিখুন" />
+            <button class="secondary" id="e24-account-verify-email-otp" type="button" onclick="window.e24VerifyEmailChangeOTP()">OTP যাচাই করে Email পরিবর্তন</button>
+          </div>
           <div style="height:1px;background:var(--border-color,#ddd);margin:14px 0"></div>
           <label class="e24-admin-label" for="e24-account-new-password">নতুন Password</label>
           <input id="e24-account-new-password" type="password" class="form-input" autocomplete="new-password" placeholder="নতুন Password (কমপক্ষে ৬ অক্ষর)" />
