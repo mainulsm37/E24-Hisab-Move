@@ -2,7 +2,7 @@ name: Build E24 Hisab APK
 on:
   workflow_dispatch:
   push:
-    branches: [ main, master, feature/free-open-source-liveness ]
+    branches: [ main, master, feature/free-open-source-liveness, feature/step-by-step-qr-camera-demos ]
     paths:
       - 'app/**'
       - 'shared/js/**'
