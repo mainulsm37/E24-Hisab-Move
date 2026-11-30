@@ -7,6 +7,10 @@ npm install --no-save --no-package-lock --no-audit --no-fund open-face-liveness@
 
 rm -rf docs/open-face-liveness
 npx --no-install open-face-liveness init docs/open-face-liveness
+cp node_modules/open-face-liveness/THIRD_PARTY_NOTICES.md docs/open-face-liveness/
+cp node_modules/open-face-liveness/LICENSE docs/open-face-liveness/OPEN-FACE-LIVENESS-LICENSE.txt
+cp -R node_modules/open-face-liveness/licenses docs/open-face-liveness/
+printf "open-face-liveness@0.1.0\\nhttps://github.com/abhigyaan-jha/open-face-liveness\\n" > docs/open-face-liveness/SDK-SOURCE.txt
 npx --no-install esbuild shared/js/qr-liveness-sdk-entry.js \
   --bundle --format=iife --platform=browser --target=es2020 \
   --outfile=docs/js/qr-liveness-sdk.js
