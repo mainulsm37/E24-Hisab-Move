@@ -1,0 +1,54 @@
+<div class="app-page e24-qr-page" id="page-15">
+  <div class="e24-qr-top">
+    <div><span class="e24-qr-brand">E24 <b>QR Pay</b></span><small>এক QR-এ সব পেমেন্ট</small></div>
+    <span class="e24-qr-demo">DEMO</span>
+  </div>
+  <div class="e24-qr-shortcuts">
+    <button type="button" data-qr-view="account"><i class="fa-solid fa-qrcode"></i><span>QR অ্যাকাউন্ট</span></button>
+    <button type="button" data-qr-view="transactions"><i class="fa-solid fa-clock-rotate-left"></i><span>লেনদেন</span></button>
+    <button type="button" data-qr-view="withdraw"><i class="fa-solid fa-money-bill-transfer"></i><span>উত্তোলন</span></button>
+    <button type="button" data-qr-view="help"><i class="fa-solid fa-headset"></i><span>সহায়তা</span></button>
+  </div>
+  <section class="e24-qr-hero">
+    <div class="e24-qr-art"><i class="fa-solid fa-qrcode"></i><span>৳</span></div>
+    <h2>একটি QR কোডেই পেমেন্ট গ্রহণ করুন</h2>
+    <p>বিকাশ, নগদ ও ব্যাংক—সমর্থিত পেমেন্ট মাধ্যমের জন্য QR অ্যাকাউন্টের আবেদন করুন।</p>
+    <button type="button" class="e24-qr-primary" id="e24-qr-open-application">QR অ্যাকাউন্ট খুলুন <i class="fa-solid fa-arrow-right"></i></button>
+    <small>আবেদন যাচাই ও অনুমোদনের পর QR ইস্যু করা হবে।</small>
+  </section>
+  <div class="e24-qr-status" id="e24-qr-status-card">
+    <div><strong>আপনার QR অ্যাকাউন্ট</strong><span id="e24-qr-status-label">এখনো আবেদন করা হয়নি</span></div>
+    <i class="fa-solid fa-circle-info"></i>
+  </div>
+  <section class="e24-qr-section" id="e24-qr-account-panel" hidden>
+    <div class="e24-qr-section-head"><h3>QR অ্যাকাউন্ট আবেদন</h3><button type="button" data-qr-close>বন্ধ</button></div>
+    <form id="e24-qr-application-form">
+      <label>ব্যক্তি / প্রতিষ্ঠানের নাম<input name="businessName" required maxlength="100" placeholder="আপনার নাম বা প্রতিষ্ঠানের নাম"></label>
+      <label>মোবাইল নম্বর<input name="mobile" required inputmode="numeric" pattern="01[3-9][0-9]{8}" placeholder="01XXXXXXXXX"></label>
+      <label>জাতীয় পরিচয়পত্র নম্বর<input name="nid" required inputmode="numeric" minlength="10" maxlength="17" placeholder="NID নম্বর"></label>
+      <label>ব্যবসার ধরন<select name="businessType" required><option value="">নির্বাচন করুন</option><option>খুচরা দোকান</option><option>পাইকারি ব্যবসা</option><option>অনলাইন ব্যবসা</option><option>সেবা প্রতিষ্ঠান</option><option>অন্যান্য</option></select></label>
+      <label>ব্যবসার ঠিকানা<textarea name="address" required rows="2" placeholder="সম্পূর্ণ ঠিকানা"></textarea></label>
+      <label>প্রয়োজনীয় কাগজপত্র (ডেমো)<input name="documents" type="file" accept="image/*,.pdf" multiple></label>
+      <p class="e24-qr-privacy">ডেমো সংস্করণে NID/ডকুমেন্টের ফাইল সার্ভারে পাঠানো হয় না। বাস্তব KYC চালুর আগে নিরাপদ আপলোড ও অনুমোদিত যাচাই সেবা যুক্ত হবে।</p>
+      <button class="e24-qr-primary" type="submit">আবেদন জমা দিন</button>
+    </form>
+  </section>
+  <section class="e24-qr-section" id="e24-qr-transactions-panel" hidden><div class="e24-qr-section-head"><h3>পেমেন্ট ইতিহাস</h3><b id="e24-qr-total">মোট ৳০</b></div><div id="e24-qr-transactions-list" class="e24-qr-empty">এখনো কোনো পেমেন্ট নেই।</div></section>
+  <section class="e24-qr-section" id="e24-qr-withdraw-panel" hidden>
+    <div class="e24-qr-section-head"><h3>টাকা উত্তোলন</h3></div>
+    <form id="e24-qr-withdraw-form">
+      <label>উত্তোলনের পরিমাণ (৳)<input name="amount" type="number" min="1" step="0.01" required placeholder="পরিমাণ লিখুন"></label>
+      <label>উত্তোলন মাধ্যম<select name="method" required><option value="">নির্বাচন করুন</option><option>ব্যাংক</option><option>বিকাশ</option><option>নগদ</option></select></label>
+      <label>অ্যাকাউন্ট / ব্যাংক তথ্য<input name="account" required maxlength="80" placeholder="অ্যাকাউন্ট নম্বর"></label>
+      <button class="e24-qr-primary" type="submit">উত্তোলনের আবেদন</button>
+      <p class="e24-qr-privacy">ডেমো আবেদন; বাস্তব উত্তোলন বা Settlement হবে না।</p>
+    </form>
+    <div id="e24-qr-withdraw-list"></div>
+  </section>
+  <section class="e24-qr-section" id="e24-qr-help-panel" hidden><h3>QR পেমেন্ট সহায়তা</h3><p>বাস্তব পেমেন্ট গ্রহণ, NID যাচাই, QR ইস্যু ও Settlement চালুর জন্য অনুমোদিত Payment Acquirer-এর API ও চুক্তি প্রয়োজন।</p></section>
+  <section class="e24-qr-section" id="e24-qr-admin-panel" hidden>
+    <div class="e24-qr-section-head"><h3>অ্যাডমিন আবেদন পর্যালোচনা</h3><span>ডেমো</span></div>
+    <div id="e24-qr-admin-list"></div>
+  </section>
+  <p class="e24-qr-disclaimer"><i class="fa-solid fa-shield-halved"></i> এটি পরীক্ষামূলক UI। এখানে কোনো বাস্তব পেমেন্ট গ্রহণ, NID যাচাই বা ব্যাংক Settlement চালু নেই।</p>
+</div>
