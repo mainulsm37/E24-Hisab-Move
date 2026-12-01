@@ -182,7 +182,7 @@ function switchPage(pageKey) {
     } catch (_) {}
   }
   // Hide all pages & remove active navs
-  for (let i = 1; i <= 15; i++) {
+  for (let i = 1; i <= 16; i++) {
     const p = document.getElementById("page-" + i);
     const n = document.getElementById("nav-" + i);
     if (p) p.classList.remove("active-page");
@@ -215,6 +215,7 @@ function switchPage(pageKey) {
     12: "গ্রাহকের রিপোর্ট",
     13: "লেনদেন",
     15: "QR পেমেন্ট",
+    16: "গ্রাহকের লেনদেন খাতা",
   };
 
   if (pageKey === "14") {
@@ -1551,7 +1552,7 @@ function printLedger() {
         messageInput.value = e24SmsDefaultMessage(selectedCustomer);
       }
     };
-    document.getElementById("e24-ref-report").onclick = () => switchPage("12");
+    document.getElementById("e24-ref-report").onclick = () => switchPage("16");
     const customerSearch = document.getElementById("tx-customer-search"),
       customerSelect = document.getElementById("tx-customer");
     const txAddCustomerButton = document.getElementById("tx-add-customer");
@@ -3222,6 +3223,113 @@ function printLedger() {
     e24ShowSupplier(db.selectedSupplierId);
     refreshHome();
   };
+  function e24RenderCustomerLedgerPage() {
+    const page = document.getElementById("page-16");
+    if (!page) return;
+    const customer = selected();
+    const name = page.querySelector("#lotif-customer-name");
+    const phone = page.querySelector("#lotif-customer-phone");
+    const balanceBox = page.querySelector("#lotif-current-balance");
+    const salesBox = page.querySelector("#lotif-total-sales");
+    const paidBox = page.querySelector("#lotif-total-paid");
+    const dueBox = page.querySelector("#lotif-total-due");
+    const rowsBox = page.querySelector("#lotif-ledger-rows");
+    if (!customer) {
+      if (name) name.textContent = "গ্রাহকের লেনদেন খাতা";
+      if (phone) phone.textContent = "প্রথমে একজন গ্রাহক নির্বাচন করুন";
+      if (rowsBox) rowsBox.innerHTML = '<div class="lotif-empty">কোনো গ্রাহক নির্বাচন করা হয়নি</div>';
+      return;
+    }
+    const totals = customerTotals(customer.id);
+    if (name) name.textContent = customer.name || "নাম নেই";
+    if (phone) phone.textContent = customer.phone || "মোবাইল নম্বর নেই";
+    if (balanceBox) balanceBox.textContent = money(totals.due || 0);
+    if (salesBox) salesBox.textContent = money(totals.sales || 0);
+    if (paidBox) paidBox.textContent = money(totals.paid || 0);
+    if (dueBox) dueBox.textContent = money(totals.due || 0);
+    let running = 0;
+    const rows = validTransactions()
+      .filter((t) => String(t.customerId) === String(customer.id))
+      .map((t) => {
+        const amount = Number(t.amount) || 0;
+        const paid = Number(t.paid) || 0;
+        if (t.type === "বাকি") running += amount - paid;
+        else if (t.type === "জমা") running -= amount;
+        return { ...t, _running: running };
+      })
+      .reverse();
+    if (!rowsBox) return;
+    rowsBox.innerHTML = rows.length ? rows.map((t) => {
+      const parsed = reportDate(t.date);
+      const dateText = parsed
+        ? parsed.toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric" })
+        : esc(t.date || "তারিখ নেই");
+      const balanceText = t._running > 0
+        ? "বাকি " + money(t._running)
+        : t._running < 0
+          ? "অগ্রিম " + money(Math.abs(t._running))
+          : "পরিশোধিত";
+      const balanceClass = t._running < 0 ? "lotif-running advance" : "lotif-running";
+      const sale = t.type === "বাকি" ? money(t.amount) : "—";
+      const deposit = t.type === "বাকি"
+        ? (Number(t.paid) > 0 ? money(t.paid) : "—")
+        : t.type === "জমা" ? money(t.amount) : "—";
+      return '<div class="lotif-row" data-txid="' + esc(t.id) + '" role="button" tabindex="0" aria-label="লেনদেনের বিস্তারিত দেখুন">' +
+        '<div class="lotif-cell lotif-detail"><div class="lotif-date">' + dateText + '</div>' +
+        '<div class="lotif-time">' + esc(t.time || "সময় সংরক্ষিত নেই") + '</div>' +
+        (t.note ? '<div class="lotif-note">' + esc(t.note) + '</div>' : '') +
+        '<div class="' + balanceClass + '">' + balanceText + '</div></div>' +
+        '<div class="lotif-cell lotif-amount lotif-sale">' + sale + '</div>' +
+        '<div class="lotif-cell lotif-amount lotif-paid">' + deposit + '</div></div>';
+    }).join("") : '<div class="lotif-empty">এই গ্রাহকের কোনো লেনদেন নেই</div>';
+    const toggle = page.querySelector("#lotif-share-toggle");
+    if (toggle) {
+      toggle.checked = false;
+      page.classList.remove("lotif-share-mode");
+      toggle.onchange = () => page.classList.toggle("lotif-share-mode", toggle.checked);
+    }
+    const reminder = page.querySelector("#lotif-reminder");
+    if (reminder) reminder.onclick = () => {
+      window.e24MessageOpenedFromCustomer = true;
+      window.e24MessagePrefillCustomerId = String(customer.id);
+      switchPage("6");
+      const smsSelect = document.getElementById("sms-customer-select");
+      if (smsSelect) {
+        smsSelect.value = String(customer.id);
+        smsSelect.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    };
+    const share = page.querySelector("#lotif-share");
+    if (share) share.onclick = async () => {
+      const lines = [
+        "গ্রাহক: " + (customer.name || ""),
+        "মোবাইল: " + (customer.phone || ""),
+        "মোট বিক্রি: " + money(totals.sales || 0),
+        "মোট জমা: " + money(totals.paid || 0),
+        "বর্তমান বকেয়া: " + money(totals.due || 0),
+        "",
+        ...rows.map((t) => (t.date || "") + " | " + (t.type === "বাকি" ? "বিক্রি " + money(t.amount) : "জমা " + money(t.amount))),
+      ];
+      const text = lines.join("\n");
+      try {
+        if (navigator.share) await navigator.share({ title: "গ্রাহকের লেনদেন খাতা", text });
+        else if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(text);
+          showToast("রিপোর্ট কপি হয়েছে");
+        } else {
+          const field = document.createElement("textarea");
+          field.value = text;
+          document.body.appendChild(field);
+          field.select();
+          document.execCommand("copy");
+          field.remove();
+          showToast("রিপোর্ট কপি হয়েছে");
+        }
+      } catch (error) {
+        if (error?.name !== "AbortError") showToast("রিপোর্ট শেয়ার করা যায়নি");
+      }
+    };
+  }
   function renderCustomerReport() {
     const list = document.getElementById("customer-report-rows"),
       customer = selected();
@@ -3392,6 +3500,7 @@ function printLedger() {
       if (String(pageKey) === "13") e24RenderReportTransactionDetail();
       if (String(pageKey) === "3") renderCustomerTransactionPage("বাকি");
       if (String(pageKey) === "12") renderCustomerReport();
+      if (String(pageKey) === "16") e24RenderCustomerLedgerPage();
       if (String(pageKey) === "4") {
         db.txType = "বাকি";
         renderTransactionForm("বাকি");
