@@ -132,3 +132,16 @@
 .e24-qr-camera-frame .e24-qr-liveness-progress-track span{display:block;height:100%;width:0;background:linear-gradient(90deg,#34d399,#86efac);border-radius:20px;transition:width .25s ease;}
 .e24-qr-camera-frame #e24-qr-liveness-retry{margin-top:8px;border:0;border-radius:8px;padding:7px 10px;background:#fff;color:#263238;font-weight:700;}
 @media(max-width:380px){.e24-qr-camera-frame .e24-qr-liveness-status{left:7px;right:7px;bottom:7px;padding:8px 9px}.e24-qr-camera-frame .e24-qr-liveness-status>span{font-size:10px}}
+
+
+/* Keep cartoon guidance and verification progress outside the live camera image. */
+.e24-qr-camera-card>.e24-qr-live-demo{position:relative!important;inset:auto!important;z-index:1;display:flex;width:auto;min-height:270px;height:auto;margin:8px 0 12px;padding:12px 14px;border-radius:14px;box-sizing:border-box}
+.e24-qr-camera-card>.e24-qr-live-demo .e24-qr-live-demo-art{height:145px;max-width:190px}
+.e24-qr-camera-card>.e24-qr-live-demo p{margin-bottom:2px}
+.e24-qr-camera-card>.e24-qr-liveness-status{position:relative!important;inset:auto!important;z-index:1;width:auto;margin:10px 0 0;padding:12px;border:1px solid #dce8df;border-radius:12px;background:#f5faf6;color:#174b30;box-sizing:border-box;backdrop-filter:none;box-shadow:none;text-align:center}
+.e24-qr-camera-card>.e24-qr-liveness-status>b,.e24-qr-camera-card>.e24-qr-liveness-status>span{display:block;color:#174b30}
+.e24-qr-camera-card>.e24-qr-liveness-status>span{font-size:12px;line-height:1.45;margin-top:3px}
+.e24-qr-camera-card>.e24-qr-liveness-status .e24-qr-liveness-progress-meta{color:#174b30}
+.e24-qr-camera-card>.e24-qr-liveness-status .e24-qr-liveness-progress-meta small{color:#52645a}
+.e24-qr-camera-card>.e24-qr-liveness-status .e24-qr-liveness-progress-track{background:rgba(120,140,130,.22)}
+@media(prefers-color-scheme:dark){.e24-qr-camera-card>.e24-qr-liveness-status{background:#202d26;border-color:#3d5948;color:#e5f5e9}.e24-qr-camera-card>.e24-qr-liveness-status>b,.e24-qr-camera-card>.e24-qr-liveness-status>span,.e24-qr-camera-card>.e24-qr-liveness-status .e24-qr-liveness-progress-meta{color:#e5f5e9}.e24-qr-camera-card>.e24-qr-liveness-status .e24-qr-liveness-progress-meta small{color:#c4d8ca}}
