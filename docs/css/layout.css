@@ -234,3 +234,15 @@ body {
   border-radius: 5px;
   padding: 3px 6px;
 }
+
+/* PAGE 12: bounded vertical scroll viewport inside the fixed phone screen. */
+body.e24-customer-report-active .screen-body {
+  flex: 1 1 0% !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
