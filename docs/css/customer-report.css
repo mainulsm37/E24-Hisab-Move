@@ -551,3 +551,14 @@ body.e24-customer-report-active #page-12 .e24-report-table-wrap {
   #page-12 .e24-report-reminder { padding:5px 6px !important; }
   #page-12 .e24-report-share-row { padding:5px 5px !important; }
 }
+
+
+/* PAGE 12: center the gave/got amounts and total columns. */
+#page-12 .e24-report-gave,
+#page-12 .e24-report-got {
+  text-align:center !important;
+}
+#page-12 .e24-report-total-table td:nth-child(2),
+#page-12 .e24-report-total-table td:last-child {
+  text-align:center !important;
+}
