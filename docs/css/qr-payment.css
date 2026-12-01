@@ -185,8 +185,7 @@ body.e24-qr-liveness-active .e24-qr-wizard{overflow:visible!important}
 @media(max-width:380px){.e24-qr-camera-frame.e24-qr-live-fullscreen .e24-qr-face-outline{inset:10% 5% 19%}.e24-qr-camera-frame.e24-qr-live-fullscreen .e24-qr-liveness-status{left:9px!important;right:9px!important;padding:10px!important}.e24-qr-camera-frame.e24-qr-live-fullscreen .e24-qr-live-demo{left:8px!important;right:8px!important}.e24-qr-camera-frame.e24-qr-live-fullscreen .e24-qr-live-demo-art{width:54px!important;height:54px!important;flex-basis:54px!important}}
 
 
-/* No cartoon/demo artwork in the real camera liveness flow. */
-.e24-qr-camera-frame .e24-qr-live-demo{display:none!important;visibility:hidden!important}
+/* Cartoon guide is displayed during the live camera verification. */
 
 
 /* Liveness progress is drawn directly along the white face-guide stroke. */
@@ -219,3 +218,18 @@ body.e24-qr-liveness-active .e24-qr-wizard{overflow:visible!important}
 .e24-qr-camera-frame .e24-qr-face-instructions li.is-active{background:rgba(18,183,106,.34)!important;border-color:#6ce9a6!important;font-weight:700!important;}
 .e24-qr-camera-frame .e24-qr-face-instructions li.is-done{background:rgba(18,183,106,.18)!important;border-color:rgba(108,233,166,.48)!important;}
 @media(max-width:380px){.e24-qr-camera-frame .e24-qr-face-instructions{left:7px!important;right:7px!important;padding:8px!important}.e24-qr-camera-frame .e24-qr-face-instructions ol{gap:4px!important}.e24-qr-camera-frame .e24-qr-face-instructions li{font-size:9px!important;padding:6px 2px!important}}
+
+/* Live cartoon guide and oval face frame */
+.e24-qr-camera-frame .e24-qr-live-demo{display:flex!important;visibility:visible!important;}
+.e24-qr-camera-frame .e24-qr-live-demo[hidden]{display:none!important;visibility:hidden!important;}
+.e24-qr-camera-frame.e24-qr-live-fullscreen .e24-qr-face-instructions{display:none!important;}
+.e24-qr-live-demo-copy{min-width:0;flex:1;}
+.e24-qr-live-demo-copy h3{margin:0;font-size:14px;font-weight:800;}
+.e24-qr-live-demo-copy p{margin:4px 0 0;font-size:11px;line-height:1.4;}
+.e24-qr-live-demo-copy #e24-qr-live-demo-success{display:inline-flex;align-items:center;gap:5px;margin-top:4px;padding:3px 8px;border-radius:20px;background:#d8fbe6;color:#087a35;font-size:11px;font-weight:800;}
+.e24-qr-live-demo.is-success .e24-cartoon-head{animation:e24CartoonSuccess .8s ease-in-out 1!important;}
+@keyframes e24CartoonSuccess{0%{transform:scale(1) translateY(0)}45%{transform:scale(1.08) translateY(-8px)}75%{transform:scale(.98) translateY(1px)}100%{transform:scale(1) translateY(0)}}
+.e24-qr-camera-frame.e24-qr-live-fullscreen .e24-qr-live-demo{top:calc(env(safe-area-inset-top,0px) + 12px)!important;left:12px!important;right:12px!important;}
+.e24-qr-camera-frame.e24-qr-live-fullscreen .e24-qr-live-demo-copy h3{font-size:13px!important;color:#fff!important;}
+.e24-qr-camera-frame.e24-qr-live-fullscreen .e24-qr-live-demo-copy p{font-size:10px!important;color:#f0f3f6!important;}
+.e24-qr-camera-frame.e24-qr-live-fullscreen .e24-qr-live-demo-copy #e24-qr-live-demo-success{background:#d8fbe6!important;color:#087a35!important;}
