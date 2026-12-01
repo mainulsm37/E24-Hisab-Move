@@ -2246,9 +2246,15 @@ function e24RenderPage13() {
       const gotInput = document.getElementById("e24-edit-got");
       let calcExpression = "";
       const setActiveField = (id) => {
+        const previousInput = document.getElementById(activeField);
+        if (previousInput && /[+*/%-]/.test(calcExpression)) {
+          const previousResult = calculateAmount(calcExpression);
+          if (previousResult === null) { showToast("সঠিক হিসাব লিখুন"); return; }
+          previousInput.value = String(previousResult);
+        }
         activeField = id;
         const selectedInput = document.getElementById(id);
-        calcExpression = selectedInput && /^\\d+$/.test(selectedInput.value) ? selectedInput.value : "";
+        calcExpression = selectedInput && /^\d+$/.test(selectedInput.value) ? selectedInput.value : "";
         gaveInput.classList.toggle("e24-edit-active-amount", id === "e24-edit-gave");
         gotInput.classList.toggle("e24-edit-active-amount", id === "e24-edit-got");
       };
@@ -2395,6 +2401,12 @@ function e24RenderPage13() {
       document.getElementById("e24-tx-edit-cancel").onclick = () =>
         e24RenderReportTransactionDetail();
       document.getElementById("e24-tx-edit-save").onclick = async () => {
+        if (/[+*/%-]/.test(calcExpression)) {
+          const calculated = calculateAmount(calcExpression);
+          if (calculated === null) { showToast("সঠিক হিসাব লিখুন"); return; }
+          document.getElementById(activeField).value = String(calculated);
+          calcExpression = String(calculated);
+        }
         const nextGave = Number(document.getElementById("e24-edit-gave").value.replace(/[×÷−]/g, (ch) => ch === "×" ? "*" : ch === "÷" ? "/" : "-")),
           nextGot = Number(document.getElementById("e24-edit-got").value),
           nextNote = document.getElementById("e24-edit-note").value.trim();
