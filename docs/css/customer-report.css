@@ -356,5 +356,5 @@
   }
   body.customer-report-printing #page-12 .e24-report-ledger tr { display: table-row !important; }
   body.customer-report-printing #page-12 .e24-report-ledger th,
-  body.customer-reporting #page-12 .e24-report-ledger td { display: table-cell !important; }
+  body.customer-report-printing #page-12 .e24-report-ledger td { display: table-cell !important; }
 }
