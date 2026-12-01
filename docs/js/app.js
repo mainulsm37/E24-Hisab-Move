@@ -4744,6 +4744,7 @@ function printLedger() {
         }
       }
       const limitedRole = e24AdminRole === "limited";
+      window.dispatchEvent(new Event("e24-admin-role-ready"));
       const smsHistoryPanel = document.getElementById("sms-history-panel"),
         walletHistoryPanel = document.getElementById(
           "sms-wallet-transactions-panel",
