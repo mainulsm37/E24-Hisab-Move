@@ -1,62 +1,42 @@
-# E24 Hisab QR API — Firebase Storage সেটআপ (বাংলা)
+# E24 Hisab QR API — Firestore-এ ছবি সংরক্ষণ (বাংলা)
 
-এই নির্দেশনা শুধু নতুন `e24-qr-api` Worker-এর জন্য। বিদ্যমান Admin, OTP, SMS Wallet বা Payment Worker-এ কোনো পরিবর্তন করবেন না।
+QR KYC-এর NID সামনে-পেছন, সেলফি ও ব্যবসার ছবি Firebase Storage Bucket-এ নয়; আগের `profilePhotoData`-এর মতো Firestore-এ data URL হিসেবে রাখা হবে। প্রতিটি ছবি আলাদা `qrApplicationDocuments` ডকুমেন্টে থাকবে, আর আবেদন ও অন্যান্য তথ্য থাকবে `qrApplications`-এ।
 
-## ১. Firebase Storage প্রস্তুত করুন (যখন নিজের Firebase bucket সেট করবেন)
+## যা লাগবে
 
-1. Firebase Console-এ সঠিক E24 Firebase Project খুলুন।
-2. Build → Storage থেকে Storage চালু করুন এবং একটি bucket নির্বাচন/তৈরি করুন।
-3. Bucket-এর সঠিক নাম কপি করুন। সাধারণত `PROJECT_ID.firebasestorage.app` অথবা `PROJECT_ID.appspot.com` ফরম্যাট হয়।
-4. মনে রাখবেন: Cloud Storage for Firebase ব্যবহারের জন্য Firebase-এর বর্তমান billing policy অনুযায়ী Blaze plan/billing account লাগতে পারে। শুধু Spark free plan রাখলে Storage আপলোড চালু নাও হতে পারে।
-5. এই repository-র root-এর `storage.rules` Firebase Storage Rules হিসেবে deploy করুন। এতে browser/Android client থেকে সরাসরি সব read/write বন্ধ থাকবে। QR ছবি শুধু authenticated Worker route দিয়ে পরিবেশন হবে।
+1. আগের E24 Hisab Firebase Project `e24-hisab` ব্যবহার হবে।
+2. Firebase Storage চালু করা, Bucket তৈরি করা বা Storage billing setup করা লাগবে না।
+3. QR API Worker-এর `FIREBASE_SERVICE_ACCOUNT` secret ঠিকভাবে সেট থাকতে হবে এবং service account-এর Firestore data access থাকতে হবে।
+4. `FIREBASE_API_KEY`, `FIREBASE_PROJECT_ID`, `ALLOWED_ORIGINS` আগের মতো Worker config-এ থাকবে।
 
-## ২. Service Account-এর অনুমতি
+## ছবি সংরক্ষণের নিয়ম
 
-Firebase Project-এর Worker Service Account-কে:
-- Firestore metadata access-এর জন্য প্রয়োজনীয় Firestore permission দিন।
-- Firebase Storage bucket-এ bucket-level `Storage Object Admin` permission দিন (অথবা object create/read/update metadata/delete-সমর্থ custom role)।
+- চারটি ছবি আলাদা Firestore document-এ data URL হিসেবে রাখা হবে।
+- Firestore-এর প্রতিটি document-এর 1 MiB সীমা আছে; তাই একটি ছবির data URL সর্বোচ্চ 600,000 character এবং decoded image সর্বোচ্চ 450 KiB রাখা হয়েছে।
+- ছবি application list বা সাধারণ status response-এ ফেরত যাবে না।
+- মালিক নিজের ছবি দেখতে পারবেন; Main Admin ও Full Admin review-এর প্রয়োজনে দেখতে পারবেন। Limited Admin পারবেন না।
+- পূর্ণ NID নম্বর Firestore-এ রাখা হবে না; শুধু শেষ ৪টি সংখ্যা metadata-তে থাকবে।
 
-Service Account JSON বা Private Key কাউকে পাঠাবেন না এবং GitHub-এ commit করবেন না।
+## শুধু QR Worker Deploy
 
-## ৩. Cloudflare Worker variables ও Secret
-
-প্রজেক্টের root folder-এ PowerShell খুলুন। `cloudflare/e24-qr-api/wrangler.toml`-এ `FIREBASE_STORAGE_BUCKET`-এর comment খুলে আপনার bucket-এর সঠিক নাম বসান, অথবা Cloudflare Worker Settings → Variables-এ একই নামের variable যোগ করুন।
-
-তারপর encrypted secret দিন:
+Repository root থেকে PowerShell-এ:
 
 ```powershell
 npx wrangler login
 npx wrangler secret put FIREBASE_SERVICE_ACCOUNT --config cloudflare/e24-qr-api/wrangler.toml
-```
-
-Wrangler prompt এলে Service Account JSON-এর সম্পূর্ণ content দিন। এটি encrypted Worker secret হিসেবে থাকবে; GitHub-এ রাখবেন না।
-
-## ৪. শুধু QR Worker Deploy
-
-```powershell
 npx wrangler deploy --config cloudflare/e24-qr-api/wrangler.toml
 ```
 
-Worker name `e24-qr-api`; endpoint:
+Worker URL: `https://e24-qr-api.ah0788767.workers.dev`
 
-`https://e24-qr-api.ah0788767.workers.dev`
-
-## ৫. Health পরীক্ষা
+Health পরীক্ষা:
 
 ```powershell
 curl.exe https://e24-qr-api.ah0788767.workers.dev/health
 ```
 
-Response-এ `firebaseApiKey`, `firebaseProjectId`, `serviceAccount`, `firebaseStorageBucket` — চারটি flag-ই `true` হতে হবে।
+এটি শুধু QR API Worker-এর নির্দেশনা। বিদ্যমান Admin, OTP, SMS Wallet বা Payment Worker পরিবর্তন/Deploy করবেন না।
 
-## ৬. নিরাপত্তা ও পরীক্ষা
+## গুরুত্বপূর্ণ
 
-- Storage bucket public করবেন না।
-- NID-এর পূর্ণ নম্বর Firestore-এ রাখা হয় না; শুধু শেষ ৪টি সংখ্যা থাকে।
-- NID front/back, selfie ও business photo Firebase Storage-এ private object হিসেবে থাকবে।
-- Owner নিজের আবেদন-সংক্রান্ত ডকুমেন্ট দেখতে পারবেন; Main Admin ও Full Admin review-এর প্রয়োজনে দেখতে পারবেন। Limited Admin পারবেন না।
-- Service Account-এর permission এবং Worker secret সুরক্ষিত রাখুন।
-- ছবি রাখার মেয়াদ/মুছে ফেলার policy নির্ধারণ করুন।
-- প্রথমে test account দিয়ে আবেদন submit, নিজের document access এবং Main Admin review পরীক্ষা করুন।
-
-Approve করলে শুধু internal application reference তৈরি হয়; এটি বাস্তব payment QR নয়। বাস্তব payment গ্রহণ/settlement-এর জন্য acquiring partner-এর API/চুক্তি আলাদা প্রয়োজন।
+Firestore-এর 1 MiB document limit-এর কারণে বড় ছবি reject হবে। KYC ছবি সংবেদনশীল; Firestore access সীমিত রাখুন, ছবি log করবেন না এবং প্রয়োজন শেষে মুছে ফেলার policy রাখুন। Worker deploy ও end-to-end test না হওয়া পর্যন্ত live system হিসেবে ধরে নেবেন না।
