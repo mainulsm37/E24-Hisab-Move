@@ -1,5 +1,5 @@
 (function(){
- const API=()=>String(window.E24_QR_API_URL||"").replace(/\/+$/,"");
+ const API=()=>String(window.E24_QR_API_URL||"https://e24-qr-api.ah0788767.workers.dev").replace(/\/+$/,"");
  const KEY=()=>"e24-qr-demo-v1:"+String(window.e24ActivePageUid||"device");
  let serverApplication=null,adminApplications=[];
  const $=id=>document.getElementById(id);
