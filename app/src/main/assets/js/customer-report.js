@@ -3,7 +3,7 @@
   "use strict";
   const root = document.getElementById("page-12");
   if (!root || window.E24CustomerReport) return;
-  const validPhoto = (v) => typeof v === "string" && v.length <= 512000 && /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(v);
+  const validPhoto = (v) => typeof v === "string" && /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(v);
   function render(data) {
     const rowsHost = root.querySelector("#customer-report-rows");
     if (!rowsHost) return;
