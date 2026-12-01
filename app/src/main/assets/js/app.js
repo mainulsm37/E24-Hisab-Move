@@ -1925,25 +1925,15 @@ function printLedger() {
             .reverse()
             .map((t) => {
               const c = db.customers.find((x) => x.id === t.customerId);
-              return `<li class="transaction-item"><span class="tx-icon ${t.type === "জমা" ? "icon-up" : "icon-down"}"><i class="fa-solid ${t.type === "জমা" ? "fa-arrow-up" : "fa-arrow-down"}"></i></span><div class="tx-info"><span class="tx-name" role="link" tabindex="0" data-customer-id="${esc(t.customerId)}">${esc(c?.name || "গ্রাহক")}</span><span class="tx-sub ${t.type === "বাকি" ? "text-red" : ""}">${t.type === "বাকি" ? "বিক্রি" : "জমা"}: ${money(t.amount)}${t.type === "বাকি" && Number(t.paid) > 0 ? " · জমা: " + money(t.paid) : ""}</span></div><span class="tx-date">${esc(t.date)}</span></li>`;
+              return `<li class="transaction-item" data-customer-id="${esc(t.customerId)}"><span class="tx-icon ${t.type === "জমা" ? "icon-up" : "icon-down"}"><i class="fa-solid ${t.type === "জমা" ? "fa-arrow-up" : "fa-arrow-down"}"></i></span><div class="tx-info"><span class="tx-name">${esc(c?.name || "গ্রাহক")}</span><span class="tx-sub ${t.type === "বাকি" ? "text-red" : ""}">${t.type === "বাকি" ? "বিক্রি" : "জমা"}: ${money(t.amount)}${t.type === "বাকি" && Number(t.paid) > 0 ? " · জমা: " + money(t.paid) : ""}</span></div><span class="tx-date">${esc(t.date)}</span></li>`;
             })
             .join("")
         : '<li style="padding:18px;text-align:center;color:#888">কোনো লেনদেন নেই</li>';
     if (ul) {
       ul.onclick = (event) => {
-        const name = event.target.closest(".tx-name[data-customer-id]");
-        if (!name || !ul.contains(name)) return;
-        const customerId = String(name.dataset.customerId || "");
-        if (!customerId || !db.customers.some((customer) => String(customer.id) === customerId)) return;
-        db.selectedCustomerId = customerId;
-        switchPage("3");
-      };
-      ul.onkeydown = (event) => {
-        if (event.key !== "Enter" && event.key !== " ") return;
-        const name = event.target.closest(".tx-name[data-customer-id]");
-        if (!name || !ul.contains(name)) return;
-        event.preventDefault();
-        const customerId = String(name.dataset.customerId || "");
+        const item = event.target.closest(".transaction-item[data-customer-id]");
+        if (!item || !ul.contains(item)) return;
+        const customerId = String(item.dataset.customerId || "");
         if (!customerId || !db.customers.some((customer) => String(customer.id) === customerId)) return;
         db.selectedCustomerId = customerId;
         switchPage("3");
