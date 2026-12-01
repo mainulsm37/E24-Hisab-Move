@@ -183,3 +183,7 @@ body.e24-qr-liveness-active{overflow:hidden!important;overscroll-behavior:none!i
 body.e24-qr-liveness-active .e24-qr-camera-card{position:static!important}
 body.e24-qr-liveness-active .e24-qr-wizard{overflow:visible!important}
 @media(max-width:380px){.e24-qr-camera-frame.e24-qr-live-fullscreen .e24-qr-face-outline{inset:10% 5% 19%}.e24-qr-camera-frame.e24-qr-live-fullscreen .e24-qr-liveness-status{left:9px!important;right:9px!important;padding:10px!important}.e24-qr-camera-frame.e24-qr-live-fullscreen .e24-qr-live-demo{left:8px!important;right:8px!important}.e24-qr-camera-frame.e24-qr-live-fullscreen .e24-qr-live-demo-art{width:54px!important;height:54px!important;flex-basis:54px!important}}
+
+
+/* No cartoon/demo artwork in the real camera liveness flow. */
+.e24-qr-camera-frame .e24-qr-live-demo{display:none!important;visibility:hidden!important}
