@@ -2339,6 +2339,9 @@ function e24RenderPage13() {
           if (value === "AC" || value === "⌫") input.value = calcExpression.replace(/\*/g, "×").replace(/\//g, "÷").replace(/-/g, "−") || "0";
         });
       });
+      const updateNextReady = () => document.getElementById("e24-tx-edit-save").classList.toggle("ready", gaveInput.value.trim() !== "" || gotInput.value.trim() !== "");
+      updateNextReady();
+      document.querySelectorAll("#page-13 [data-calc-key]").forEach((key) => key.addEventListener("click", updateNextReady));
       const noteInput = document.getElementById("e24-edit-note");
       const noteBox = document.getElementById("e24-edit-note-box");
       const calcKeypad = document.getElementById("e24-edit-calc-keypad");
