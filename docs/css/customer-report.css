@@ -464,3 +464,59 @@ body.e24-customer-report-active #page-12 .e24-report-table-wrap {
   #page-12 .e24-report-share-label { font-size:11px; }
   #page-12 .e24-report-share-button { padding:5px; font-size:10px; }
 }
+
+
+/* Keep both Page 12 action labels on one line on narrow screens. */
+#page-12 .e24-report-reminder {
+  font-size:10px !important;
+  white-space:nowrap;
+  gap:4px;
+  padding-left:5px;
+  padding-right:5px;
+}
+#page-12 .e24-report-reminder span {
+  white-space:nowrap;
+  overflow-wrap:normal;
+}
+#page-12 .e24-report-share-row {
+  gap:4px;
+  padding-left:4px;
+  padding-right:4px;
+}
+#page-12 .e24-report-share-label {
+  flex:0 1 auto;
+  min-width:0;
+  font-size:9px !important;
+  white-space:nowrap;
+  overflow-wrap:normal;
+}
+#page-12 .e24-report-switch {
+  flex:0 0 30px;
+  width:30px;
+  height:20px;
+}
+#page-12 .e24-report-switch-slider::before {
+  width:14px;
+  height:14px;
+}
+#page-12 .e24-report-switch input:checked + .e24-report-switch-slider::before {
+  transform:translateX(10px);
+}
+#page-12 .e24-report-share-button {
+  flex:0 0 auto;
+  min-height:27px;
+  padding:4px 5px;
+  gap:3px;
+  font-size:9px !important;
+  white-space:nowrap;
+}
+#page-12 .e24-report-share-button i,
+#page-12 .e24-report-reminder i {
+  font-size:11px;
+}
+@media (max-width:360px) {
+  #page-12 .e24-report-actions-row { gap:4px; padding-left:6px; padding-right:6px; }
+  #page-12 .e24-report-reminder { font-size:9px !important; }
+  #page-12 .e24-report-share-label { font-size:8px !important; }
+  #page-12 .e24-report-share-button { font-size:8px !important; padding:4px 3px; }
+}
