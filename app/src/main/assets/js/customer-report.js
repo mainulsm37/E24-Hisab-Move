@@ -2,6 +2,7 @@
 (function () {
   "use strict";
 
+  /* STEP 1: Render the selected customer report into the Page 12 table. */
   function renderCustomerReport(options) {
     const list = document.getElementById("customer-report-rows");
     const totalFooter = document.getElementById("customer-report-total");
@@ -20,6 +21,24 @@
       return;
     }
 
+    const name = String(customer.name || "গ্রাহক");
+    const nameNode = document.getElementById("e24-report-customer-name");
+    const avatarNode = document.getElementById("e24-report-avatar");
+    const balanceNode = document.getElementById("e24-report-customer-balance");
+    if (nameNode) nameNode.textContent = name;
+    if (avatarNode) avatarNode.textContent = Array.from(name.trim()).slice(0, 2).join("") || "গ্রা";
+    if (balanceNode) balanceNode.textContent = money(rows.reduce((balance, transaction) => {
+      if (transaction.type === "বাকি") return balance + (Number(transaction.amount) || 0) - (Number(transaction.paid) || 0);
+      if (transaction.type === "জমা") return balance - (Number(transaction.amount) || 0);
+      return balance;
+    }, 0));
+
+    const downloadButton = document.getElementById("e24-report-download");
+    if (downloadButton) downloadButton.onclick = () => {
+      if (typeof window.printCustomerReport === "function") window.printCustomerReport();
+    };
+
+    /* STEP 2: Calculate the report totals from the transaction records. */
     let totalGave = 0;
     let totalGot = 0;
     rows.forEach((transaction) => {
@@ -31,6 +50,7 @@
       }
     });
 
+    /* STEP 3: Build each transaction row, including date, note, image, and balance. */
     const bodyRows = rows.map((transaction) => {
       const parsed = dateParser(transaction.date);
       const dateLabel = parsed
@@ -86,10 +106,12 @@
       totalFooter.innerHTML = "";
     }
 
+    /* STEP 4: Finish rendering and attach the report action handlers. */
     loadImages(list);
     bindReportActions(customer, rows, totalGave, totalGot);
   }
 
+  /* STEP 5: Prepare the text shared by the report-share and reminder actions. */
   function makeShareText(customer, rows, totalGave, totalGot) {
     const name = customer && customer.name ? customer.name : "গ্রাহক";
     const due = totalGave - totalGot;
@@ -103,6 +125,7 @@
     ].join("\n");
   }
 
+  /* STEP 6: Connect the share toggle, share button, and reminder message. */
   function bindReportActions(customer, rows, totalGave, totalGot) {
     const toggle = document.getElementById("e24-report-share-toggle");
     const shareButton = document.getElementById("e24-report-share-button");
@@ -158,5 +181,6 @@
     };
   }
 
+  /* STEP 7: Expose the renderer for the main application controller. */
   window.E24CustomerReport = { renderCustomerReport };
 })();
