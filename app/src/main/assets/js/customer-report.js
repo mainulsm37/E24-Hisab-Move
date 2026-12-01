@@ -37,7 +37,7 @@
     else rowsHost.innerHTML = mapped.map((tx) => {
       const parsed = typeof data.reportDate === "function" ? data.reportDate(tx.date) : null;
       const date = parsed && !Number.isNaN(parsed.getTime()) ? parsed.toLocaleDateString("bn-BD", {day:"numeric",month:"long",year:"numeric"}) : esc(tx.date || "তারিখ নেই");
-      const image = validPhoto(tx.image) ? '<img class="customer-report-image" src="' + esc(tx.image) + '" alt="লেনদেনের ছবি">' : tx.id ? '<img class="customer-report-image" data-e24-image-id="' + esc(tx.id) + '" alt="লেনদেনের ছবি" hidden>' : "";
+      const image = validPhoto(tx.image) ? '<img class="customer-report-image" src="' + esc(tx.image) + '" alt="লেনদেনের ছবি">' : tx.id ? '<img class="customer-report-image" data-e24-image-id="' + esc(tx.id) + '" alt="লেনদেনের ছবি">' : "";
       const note = tx.note ? '<div class="customer-report-note">' + esc(tx.note) + '</div>' : "";
       const due = tx._balance > 0 ? "বাকি " + money(tx._balance) : tx._balance < 0 ? "অগ্রিম " + money(Math.abs(tx._balance)) : "পরিশোধিত";
       const balanceClass = tx._balance < 0 ? "customer-report-balance advance" : "customer-report-balance";
