@@ -1,0 +1,63 @@
+<div class="app-page" id="page-16">
+  <style>
+    #page-16{padding:10px;background:#f5f7f5;color:#24352a}
+    #page-16 .lotif-top{background:#fff;border:1px solid #e5ebe6;border-radius:12px;padding:12px;margin-bottom:10px}
+    #page-16 .lotif-title{font-size:16px;font-weight:800;color:#173d29}
+    #page-16 .lotif-sub{font-size:11px;color:#718078;margin-top:3px}
+    #page-16 .lotif-actions{display:flex;gap:7px;margin-top:11px}
+    #page-16 .lotif-btn{border:0;border-radius:8px;padding:8px 10px;font:600 11px inherit;cursor:pointer;flex:1}
+    #page-16 .lotif-remind{background:#e8f4ec;color:#087a35}
+    #page-16 .lotif-share{background:#087a35;color:#fff}
+    #page-16 .lotif-balance{background:#087a35;color:#fff;border-radius:12px;padding:13px;margin-bottom:9px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+    #page-16 .lotif-balance strong{font-size:18px}
+    #page-16 .lotif-balance small{display:block;font-size:10px;opacity:.85;margin-top:2px}
+    #page-16 .lotif-toggle{display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid #e5ebe6;border-radius:9px;padding:9px 11px;margin-bottom:9px;font-size:11px}
+    #page-16 .lotif-toggle input{accent-color:#087a35;width:17px;height:17px}
+    #page-16 .lotif-ledger{background:#fff;border:1px solid #e2e9e3;border-radius:10px;overflow:hidden}
+    #page-16 .lotif-ledger-head,#page-16 .lotif-row{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(62px,.8fr) minmax(62px,.8fr);align-items:stretch}
+    #page-16 .lotif-ledger-head{background:#edf4ef;color:#315540;font-size:10px;font-weight:800;text-align:center}
+    #page-16 .lotif-ledger-head>div{padding:10px 4px;border-right:1px solid #dce6df}
+    #page-16 .lotif-ledger-head>div:first-child{text-align:left;padding-left:9px}
+    #page-16 .lotif-ledger-head>div:last-child{border:0}
+    #page-16 .lotif-row{border-top:1px solid #e8eee9;min-height:70px;font-size:10px}
+    #page-16 .lotif-cell{padding:9px 6px;border-right:1px solid #edf1ed;min-width:0}
+    #page-16 .lotif-cell:last-child{border:0}
+    #page-16 .lotif-detail{display:flex;flex-direction:column;gap:4px;padding-left:9px}
+    #page-16 .lotif-date{font-weight:800;font-size:11px}
+    #page-16 .lotif-time{font-size:9px;color:#87938b}
+    #page-16 .lotif-note{font-size:10px;overflow-wrap:anywhere}
+    #page-16 .lotif-running{font-size:9px;font-weight:800;color:#b45309}
+    #page-16 .lotif-running.advance{color:#16834b}
+    #page-16 .lotif-amount{display:flex;justify-content:center;padding-top:13px;text-align:center;font-weight:800;overflow-wrap:anywhere}
+    #page-16 .lotif-sale{color:#c2413a}
+    #page-16 .lotif-paid{color:#16834b}
+    #page-16 .lotif-empty{padding:24px 8px;text-align:center;color:#7d8981;font-size:11px}
+    #page-16.lotif-share-mode .lotif-time,#page-16.lotif-share-mode .lotif-note{display:none}
+    #page-16 .lotif-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:9px 0}
+    #page-16 .lotif-summary>div{background:#fff;border:1px solid #e5ebe6;border-radius:9px;padding:8px 5px;text-align:center;min-width:0}
+    #page-16 .lotif-summary span{display:block;font-size:9px;color:#78857d}
+    #page-16 .lotif-summary strong{display:block;font-size:12px;margin-top:3px;overflow-wrap:anywhere}
+  </style>
+  <div class="lotif-top">
+    <div class="lotif-title" id="lotif-customer-name">গ্রাহকের লেনদেন খাতা</div>
+    <div class="lotif-sub" id="lotif-customer-phone">গ্রাহক নির্বাচন করা হয়নি</div>
+    <div class="lotif-actions">
+      <button type="button" class="lotif-btn lotif-remind" id="lotif-reminder"><i class="fa-regular fa-bell"></i> রিমাইন্ডার</button>
+      <button type="button" class="lotif-btn lotif-share" id="lotif-share"><i class="fa-solid fa-share-nodes"></i> শেয়ার</button>
+    </div>
+  </div>
+  <div class="lotif-balance">
+    <div><small>বর্তমান বকেয়া</small><strong id="lotif-current-balance">৳০</strong></div>
+    <i class="fa-solid fa-book-open" style="font-size:24px;opacity:.8"></i>
+  </div>
+  <label class="lotif-toggle"><span><i class="fa-solid fa-eye"></i> শেয়ার ভিউ</span><input type="checkbox" id="lotif-share-toggle"></label>
+  <div class="lotif-summary">
+    <div><span>মোট বিক্রি</span><strong id="lotif-total-sales">৳০</strong></div>
+    <div><span>মোট জমা</span><strong id="lotif-total-paid">৳০</strong></div>
+    <div><span>অবশিষ্ট</span><strong id="lotif-total-due">৳০</strong></div>
+  </div>
+  <div class="lotif-ledger" aria-label="গ্রাহকের লেনদেন তালিকা">
+    <div class="lotif-ledger-head"><div>লেনদেন বিবরণ</div><div>বিক্রি করলাম</div><div>জমা নিলাম</div></div>
+    <div id="lotif-ledger-rows"><div class="lotif-empty">লেনদেন লোড হচ্ছে...</div></div>
+  </div>
+</div>
