@@ -26,7 +26,6 @@ def main():
         "13": "page-13.html",
         "14": "customer-entry.html",
         "15": "qr-payment.html",
-        "16": "customer-ledger.html",
     }
     for page_id, filename in pages.items():
         marker = f"<!-- E24_PAGE:{page_id} -->"
