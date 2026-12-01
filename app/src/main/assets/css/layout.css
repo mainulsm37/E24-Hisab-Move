@@ -248,3 +248,17 @@ body {
   border-radius: 5px;
   padding: 3px 6px;
 }
+
+
+/* Page 12 owns its transaction scrolling; prevent the outer screen from scrolling. */
+.screen-body.e24-customer-report-active {
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+.screen-body.e24-customer-report-active > #page-12.active-page {
+  flex: 1 1 0% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: 100% !important;
+  overflow: hidden !important;
+}
