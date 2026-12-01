@@ -1,6 +1,6 @@
 /* Page 12 — Customer transaction report */
 body.e24-customer-report-active #dynamic-app-bar{display:none!important}
-body.e24-customer-report-active .screen-body{padding-top:0!important}
+body.e24-customer-report-active .phone-screen .screen-body{padding-top:0!important}
 #page-12{width:100%;min-width:0;padding:0;background:#f4f6f8}
 #page-12 .customer-report-table{width:100%;min-width:0;min-height:100%;margin:0;padding:0;border:0;background:#f4f6f8;box-sizing:border-box}
 #page-12 .e24-cr-shell{display:flex;flex-direction:column;width:100%;max-width:400px;min-height:calc(100vh - 60px);max-height:840px;margin:0 auto;overflow:hidden;background:#fff;border:1px solid #e9edf1;border-radius:16px;box-shadow:0 4px 18px rgba(24,39,56,.07);color:#202a35;box-sizing:border-box}
