@@ -195,6 +195,9 @@ function switchPage(pageKey) {
   const targetPage = document.getElementById("page-" + pageKey);
   const targetNav = document.getElementById("nav-" + pageKey);
   if (targetPage) targetPage.classList.add("active-page");
+  // Reset the screen scroller whenever a page is opened.
+  if (screenBody) screenBody.scrollTop = 0;
+  window.scrollTo(0, 0);
   if (targetNav && ["1", "2", "4", "15"].includes(String(pageKey)))
     targetNav.classList.add("active");
   else if (moreNav) moreNav.classList.add("active");
