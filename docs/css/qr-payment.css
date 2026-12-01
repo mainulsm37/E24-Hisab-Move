@@ -270,3 +270,14 @@ body.e24-qr-liveness-active .e24-qr-wizard{overflow:visible!important}
 
 /* Match the selfie camera exactly to the original first-step camera size. */
 .e24-qr-camera-frame,.e24-qr-camera-frame.e24-qr-selfie-mode{height:260px!important;min-height:260px!important;max-height:260px!important;}
+
+
+/* Compact cartoon and instruction overlays on the smaller selfie camera. */
+.e24-qr-camera-frame.e24-qr-selfie-mode .e24-qr-live-demo{inset:6px 6px auto!important;max-height:66px!important;gap:5px!important;padding:4px 6px!important;border-radius:9px!important;}
+.e24-qr-camera-frame.e24-qr-selfie-mode .e24-qr-live-demo-art{width:40px!important;height:40px!important;flex:0 0 40px!important;}
+.e24-qr-camera-frame.e24-qr-selfie-mode .e24-qr-live-demo h3{font-size:10px!important;line-height:1.15!important;}
+.e24-qr-camera-frame.e24-qr-selfie-mode .e24-qr-live-demo p{font-size:8px!important;line-height:1.2!important;margin:1px 0 0!important;}
+.e24-qr-camera-frame.e24-qr-selfie-mode .e24-qr-face-instructions{top:auto!important;bottom:6px!important;left:6px!important;right:6px!important;padding:5px 6px!important;border-radius:8px!important;}
+.e24-qr-camera-frame.e24-qr-selfie-mode .e24-qr-face-instructions>b{font-size:9px!important;margin:0 0 3px!important;}
+.e24-qr-camera-frame.e24-qr-selfie-mode .e24-qr-face-instructions ol{gap:3px!important;}
+.e24-qr-camera-frame.e24-qr-selfie-mode .e24-qr-face-instructions li{font-size:8px!important;line-height:1.15!important;padding:4px 2px!important;border-radius:5px!important;}
