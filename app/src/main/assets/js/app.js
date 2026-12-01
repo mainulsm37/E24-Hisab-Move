@@ -133,6 +133,12 @@ function e24RestoreLastPage(uid) {
   }
 }
 window.e24HandleHeaderBack = () => {
+  if (window.e24MenuPageBackToHome) {
+    window.e24MenuPageBackToHome = false;
+    window.e24PageHistory = [];
+    switchPage("1");
+    return;
+  }
   const page = document.getElementById("page-14");
   if (page && page.classList.contains("active-page")) {
     if (typeof window.e24CloseCustomerModal === "function") window.e24CloseCustomerModal();
@@ -156,7 +162,11 @@ function switchPage(pageKey) {
   const nextPageKey = String(pageKey);
   const activePage = document.querySelector(".app-page.active-page");
   const activePageKey = activePage ? activePage.id.replace("page-", "") : "";
-  if (activePageKey && activePageKey !== nextPageKey && !window.e24RestoringPage) { window.e24PageHistory = window.e24PageHistory || []; window.e24PageHistory.push(activePageKey); }
+  if (activePageKey && activePageKey !== nextPageKey && !window.e24RestoringPage) {
+    if (!window.e24EnteringMenuPage) window.e24MenuPageBackToHome = false;
+    window.e24PageHistory = window.e24PageHistory || [];
+    window.e24PageHistory.push(activePageKey);
+  }
   if (!document.getElementById("e24-back-no-hover-style")) { const style = document.createElement("style"); style.id = "e24-back-no-hover-style"; style.textContent = "#dynamic-app-bar .e24-no-hover:hover, #dynamic-app-bar .e24-no-hover:active, #dynamic-app-bar .e24-no-hover:focus { background:transparent!important; color:inherit!important; opacity:1!important; filter:none!important; transform:none!important; box-shadow:none!important; }"; document.head.appendChild(style); }
   if (String(pageKey) === "6") {
     const openedFromCustomer = window.e24MessageOpenedFromCustomer === true;
@@ -378,7 +388,10 @@ function closeSideMenu() {
 }
 function openMenuPage(pageKey) {
   closeSideMenu();
+  window.e24EnteringMenuPage = true;
   switchPage(String(pageKey));
+  window.e24EnteringMenuPage = false;
+  window.e24MenuPageBackToHome = true;
 }
 
 document.addEventListener("DOMContentLoaded", () => {
