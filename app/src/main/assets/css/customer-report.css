@@ -227,7 +227,33 @@
   #page-12 .e24-report-ledger th:last-child,
   #page-12 .e24-report-ledger td:last-child { padding-right: 10px; }
 }
+
 @media print {
+  body.customer-report-printing * { visibility: hidden !important; }
+  body.customer-report-printing .status-bar,
+  body.customer-report-printing .app-bar,
+  body.customer-report-printing .bottom-nav,
+  body.customer-report-printing .label-badge {
+    display: none !important;
+  }
+  body.customer-report-printing .app-page:not(#page-12) { display: none !important; }
+  body.customer-report-printing .card-wrapper,
+  body.customer-report-printing .phone-screen,
+  body.customer-report-printing .screen-body {
+    display: block !important;
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+  body.customer-report-printing #page-12,
+  body.customer-report-printing #page-12 * { visibility: visible !important; }
   body.customer-report-printing #page-12.e24-customer-report-page {
     display: block !important;
     position: static !important;
@@ -235,8 +261,8 @@
     height: auto !important;
     margin: 0 !important;
     padding: 0 !important;
-    overflow: visible !important;
     background: #fff !important;
+    overflow: visible !important;
   }
   body.customer-report-printing #page-12 .e24-report-content {
     display: block !important;
@@ -244,7 +270,9 @@
     overflow: visible !important;
   }
   body.customer-report-printing #page-12 .e24-report-reminder,
-  body.customer-report-printing #page-12 .e24-report-share-row { display: none !important; }
+  body.customer-report-printing #page-12 .e24-report-share-row {
+    display: none !important;
+  }
   body.customer-report-printing #page-12 .e24-report-ledger { min-width: 0; }
   body.customer-report-printing #page-12 .customer-report-row,
   body.customer-report-printing #page-12 .e24-report-total { break-inside: avoid; }
