@@ -3816,6 +3816,10 @@ function printLedger() {
     configurable: true,
     get: () => isMainAdmin,
   });
+  Object.defineProperty(window, "e24AdminRole", {
+    configurable: true,
+    get: () => e24AdminRole,
+  });
   async function e24AdminApi(path, options = {}) {
     if (!e24Auth.currentUser) throw new Error("AUTH_REQUIRED");
     const token = await e24Auth.currentUser.getIdToken();
