@@ -236,22 +236,7 @@ body {
 }
 
 
-
-/* Page 12: constrain the screen viewport; the report table wrapper scrolls internally. */
-body.e24-customer-report-active .screen-body {
-  min-height: 0 !important;
-  overflow: hidden !important;
-}
-body.e24-customer-report-active .screen-body > #page-12.active-page {
-  flex: 1 1 0% !important;
-  height: auto !important;
-  min-height: 0 !important;
-  max-height: 100% !important;
-  overflow: hidden !important;
-}
-
-
-/* Page 12 must fill the available screen body; its report table scrolls inside. */
+/* Page 12 uses a bounded viewport; only the report table wrapper scrolls. */
 body.e24-customer-report-active .screen-body {
   flex: 1 1 0% !important;
   height: 0 !important;
