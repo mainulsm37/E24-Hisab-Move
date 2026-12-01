@@ -1,40 +1,35 @@
 <div class="app-page e24-customer-report-page" id="page-12">
   <div class="e24-report-content">
-    <button type="button" class="e24-report-reminder" id="e24-report-reminder">
-      <i class="fa-regular fa-bell" aria-hidden="true"></i>
-      <span>তাগাদা মেসেজ পাঠাই</span>
-    </button>
-
-    <div class="e24-report-share-row">
-      <span class="e24-report-share-label">রিপোর্ট শেয়ার</span>
-      <label class="e24-report-switch" aria-label="রিপোর্ট শেয়ার চালু বা বন্ধ করুন">
-        <input type="checkbox" id="e24-report-share-toggle" checked>
-        <span class="e24-report-switch-slider"></span>
-      </label>
-      <button type="button" class="e24-report-share-button" id="e24-report-share-button">
-        <i class="fa-solid fa-share-nodes" aria-hidden="true"></i>
-        শেয়ার করুন
+    <div class="e24-report-sticky-top">
+      <button type="button" class="e24-report-reminder" id="e24-report-reminder">
+        <i class="fa-regular fa-bell" aria-hidden="true"></i>
+        <span>তাগাদা মেসেজ পাঠাই</span>
       </button>
+      <div class="e24-report-share-row">
+        <span class="e24-report-share-label">রিপোর্ট শেয়ার</span>
+        <label class="e24-report-switch" aria-label="রিপোর্ট শেয়ার চালু বা বন্ধ করুন">
+          <input type="checkbox" id="e24-report-share-toggle" checked>
+          <span class="e24-report-switch-slider"></span>
+        </label>
+        <button type="button" class="e24-report-share-button" id="e24-report-share-button">
+          <i class="fa-solid fa-share-nodes" aria-hidden="true"></i> শেয়ার করুন
+        </button>
+      </div>
+      <table class="e24-report-header-table" aria-hidden="true">
+        <thead><tr><th>লেনদেনের বিবরণ</th><th>বিক্রি করলাম</th><th>জমা নিলাম</th></tr></thead>
+      </table>
     </div>
-
-    <div class="e24-report-table-wrap">
+    <div class="e24-report-table-wrap" aria-label="লেনদেনের তালিকা">
       <table class="e24-report-ledger" aria-label="গ্রাহকের লেনদেন রিপোর্ট">
-        <thead>
-          <tr>
-            <th scope="col">লেনদেনের বিবরণ</th>
-            <th scope="col">বিক্রি করলাম</th>
-            <th scope="col">জমা নিলাম</th>
-          </tr>
-        </thead>
         <tbody id="customer-report-rows">
           <tr><td class="e24-report-empty" colspan="3">কোনো লেনদেন নেই</td></tr>
         </tbody>
+      </table>
+    </div>
+    <div class="e24-report-sticky-total">
+      <table class="e24-report-total-table" aria-label="মোট লেনদেন">
         <tfoot id="customer-report-total">
-          <tr class="e24-report-total">
-            <td class="e24-report-total-label">মোট</td>
-            <td class="e24-report-gave">০</td>
-            <td class="e24-report-got">০</td>
-          </tr>
+          <tr class="e24-report-total"><td class="e24-report-total-label">মোট</td><td class="e24-report-gave">০</td><td class="e24-report-got">০</td></tr>
         </tfoot>
       </table>
     </div>
