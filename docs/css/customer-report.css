@@ -277,3 +277,31 @@
   body.customer-report-printing #page-12 .customer-report-row,
   body.customer-report-printing #page-12 .e24-report-total { break-inside: avoid; }
 }
+
+
+/* Keep all report body rows aligned with the full-width header. */
+#page-12 .e24-report-ledger {
+  display: table !important;
+  width: 100% !important;
+  min-width: 290px;
+  table-layout: fixed !important;
+}
+#page-12 .e24-report-ledger thead,
+#page-12 .e24-report-ledger tbody {
+  width: 100% !important;
+}
+#page-12 .e24-report-ledger tr {
+  display: table-row !important;
+  width: 100% !important;
+}
+#page-12 .e24-report-ledger th,
+#page-12 .e24-report-ledger td {
+  display: table-cell !important;
+  box-sizing: border-box !important;
+}
+#page-12 .e24-report-ledger th:first-child,
+#page-12 .e24-report-ledger td:first-child { width: 45% !important; }
+#page-12 .e24-report-ledger th:nth-child(2),
+#page-12 .e24-report-ledger td:nth-child(2) { width: 28% !important; }
+#page-12 .e24-report-ledger th:nth-child(3),
+#page-12 .e24-report-ledger td:nth-child(3) { width: 27% !important; }
