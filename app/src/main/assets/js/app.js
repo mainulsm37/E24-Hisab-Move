@@ -2132,6 +2132,7 @@ function e24RenderPage13() {
     );
     const gave = t.type === "বাকি" ? Number(t.amount) || 0 : 0,
       got = t.type === "বাকি" ? Number(t.paid) || 0 : Number(t.amount) || 0;
+    const currentBalance = customer ? customerTotals(customer.id) : { due: 0, advance: 0 };
     const parsedDate = reportDate(t.date),
       date = esc(
         parsedDate
@@ -2233,7 +2234,7 @@ function e24RenderPage13() {
             <div class="e24-edit-profile">
               <div class="e24-edit-profile-avatar">${avatar}</div>
               <div class="e24-edit-profile-info"><strong>${esc(customer?.name || "গ্রাহক")}</strong><small>লেনদেন সম্পাদনা</small></div>
-              <div class="e24-edit-current-balance"><small>বর্তমান হিসাব</small><strong>${money((Number(gave) || 0) - (Number(got) || 0))}</strong></div>
+              <div class="e24-edit-current-balance"><small>বর্তমান হিসাব</small><strong>${currentBalance.due > 0 ? "পাবো " + money(currentBalance.due) : currentBalance.advance > 0 ? "দিব " + money(currentBalance.advance) : money(0)}</strong></div>
             </div>
             <div class="e24-edit-amount-grid">
               <label class="e24-edit-amount-card e24-edit-gave-card" for="e24-edit-gave"><span>দিলাম / বেচা</span><small>৳</small><input id="e24-edit-gave" type="text" inputmode="none" readonly value="${gave}"></label>
