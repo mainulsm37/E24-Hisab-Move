@@ -1,6 +1,6 @@
 # E24 Hisab QR API
 
-Separate Cloudflare Worker for the QR application/KYC flow. It uses the existing Firebase project `e24-hisab` and a private Cloudflare R2 bucket. It does not modify the existing Admin, OTP, or SMS/payment Workers.
+Separate Cloudflare Worker for the QR application/KYC flow. It uses the existing Firebase project `e24-hisab` and stores the four QR KYC images in Firestore, using the same data-URL approach already used for profile photos. It does not require Cloudflare R2 or Firebase Storage and does not modify the existing Admin, OTP, or SMS/payment Workers.
 
 ## Endpoints
 
@@ -11,24 +11,29 @@ Separate Cloudflare Worker for the QR application/KYC flow. It uses the existing
 - `POST /admin/applications/:uid/review` — Main Admin or Full Admin review with `{"status":"APPROVED"|"REJECTED","note":"..." }`.
 - `GET /documents/:uid/:type` — private document stream; owner or Main/Full Admin only.
 
-Applications are stored in Firestore collection `qrApplications`; images are stored privately in R2. The full NID number is validated in memory and only its last four digits are stored in Firestore. Each image is limited to 3 MiB and the complete JSON request to 18 MiB. CORS rejects origins outside the configured allowlist (the `null` origin is retained for the app WebView). Limited Admin is not granted QR application review access. Approval creates an internal application reference only; it does not issue a payment QR. Real payment acquiring, settlement and withdrawals are not enabled by this API.
+Application metadata is stored in Firestore collection `qrApplications`. Each image is stored as a data URL in its own `qrApplicationDocuments` document to stay below Firestore's 1 MiB per-document limit. Each image data URL is limited to 600,000 characters and decoded image bytes to 450 KiB. The frontend compresses images before upload. The full NID number is validated in memory and only its last four digits are stored in application metadata. The complete JSON request is limited to 18 MiB. CORS rejects origins outside the configured allowlist (the `null` origin is retained for the app WebView). Limited Admin is not granted QR application review or document access.
 
-## Configure once in Cloudflare
+The Worker uses the existing Firebase service account for Firestore access. It verifies Firebase ID tokens and checks ownership/role before returning image bytes. Image data URLs are never returned in application-list/status responses. Approval creates an internal application reference only; it does not issue a payment QR. Real payment acquiring, settlement and withdrawals are not enabled by this API.
 
-1. Create a **private** R2 bucket named `e24-hisab-qr-kyc` (do not enable public access).
-2. In Worker settings, add encrypted secret `FIREBASE_SERVICE_ACCOUNT` using the existing E24 Firebase project's service-account JSON. Use a least-privilege service account with Firestore access.
-3. Confirm plain-text variables in `wrangler.toml`: `FIREBASE_PROJECT_ID`, `FIREBASE_API_KEY`, `ALLOWED_ORIGINS`.
-4. From the repository root, deploy only this new Worker:
+## Configure and deploy only this Worker
+
+1. No R2 bucket or Firebase Storage bucket is needed.
+2. Ensure the Worker service account has Firestore data access (for example, the required Cloud Datastore/Firestore role).
+3. Add encrypted Worker secret `FIREBASE_SERVICE_ACCOUNT` using the existing E24 Firebase project's service-account JSON. Never commit the JSON/private key.
+4. Confirm `FIREBASE_PROJECT_ID`, `FIREBASE_API_KEY`, and `ALLOWED_ORIGINS` in `wrangler.toml`.
+5. From the repository root, deploy:
 
 ```powershell
+npx wrangler secret put FIREBASE_SERVICE_ACCOUNT --config cloudflare/e24-qr-api/wrangler.toml
 npx wrangler deploy --config cloudflare/e24-qr-api/wrangler.toml
 ```
 
-5. The Android and Pages QR modules now call `https://e24-qr-api.ah0788767.workers.dev` by default (you can override with `window.E24_QR_API_URL`). Check `https://e24-qr-api.ah0788767.workers.dev/health`. It must report all four configuration flags true.
+The Android and Pages QR modules call `https://e24-qr-api.ah0788767.workers.dev` by default (override with `window.E24_QR_API_URL`). Check `/health`; `firebaseApiKey`, `firebaseProjectId`, `serviceAccount`, and `firestoreImageStorage` must be true.
 
 ## Important
 
 - Do not deploy or modify the existing OTP, Admin, SMS-wallet, or payment Workers for this QR API setup.
-- Do not make the R2 bucket public.
-- The Android and Pages QR application forms and admin review UI are wired to this API using the current Firebase ID token. The worker must still be deployed and configured before live submission/status/review can work. Do not describe the current UI as a live application system.
-- NID and selfie data are sensitive personal data. Restrict staff access, set a retention/deletion policy, and do not expose R2 object keys or public URLs.
+- No public image URLs or bucket permissions are used. KYC image data is returned only through the authenticated Worker route.
+- Firestore has a 1 MiB limit per document, so large images are compressed/rejected and each image uses its own document.
+- NID and selfie data are sensitive. Restrict Firestore access, set a retention/deletion policy, and never log image data or full NID numbers.
+- The Worker must be deployed and tested end-to-end before live submission/status/review can work.
