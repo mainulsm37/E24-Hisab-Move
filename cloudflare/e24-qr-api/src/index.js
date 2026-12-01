@@ -17,8 +17,9 @@ const fail = (code, status = 400) => Object.assign(new Error(code), { status });
 function originFor(request, env) {
   const origin = request.headers.get("Origin") || "";
   const allowed = (env.ALLOWED_ORIGINS || DEFAULT_ORIGINS.join(",")).split(",").map(x => x.trim()).filter(Boolean);
-  if (allowed.includes(origin) || origin === "null" || origin === "http://localhost" || origin === "http://127.0.0.1") return origin || "null";
-  return allowed[0] || DEFAULT_ORIGINS[0];
+  if (!origin) return "";
+  if (allowed.includes(origin) || origin === "null" || origin === "http://localhost" || origin === "http://127.0.0.1") return origin;
+  return null;
 }
 function b64url(value) {
   const bytes = typeof value === "string" ? new TextEncoder().encode(value) : value;
@@ -115,7 +116,7 @@ function parseImage(dataUrl, name) {
   const match = dataUrl.match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+={0,2})$/);
   if (!match) throw fail("INVALID_IMAGE_FORMAT");
   const binary = atob(match[2]);
-  if (binary.length > 5 * 1024 * 1024) throw fail("IMAGE_TOO_LARGE");
+  if (binary.length > 3 * 1024 * 1024) throw fail("IMAGE_TOO_LARGE");
   const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
   const ext = match[1] === "jpeg" ? "jpg" : match[1];
   return { bytes, contentType: "image/" + match[1], key: name + "." + ext };
@@ -202,14 +203,14 @@ async function reviewApplication(request, env, user, token, uid) {
   if (app.status !== "PENDING") throw fail("APPLICATION_NOT_PENDING", 409);
   const now = new Date().toISOString();
   const updated = { ...app, status: body.status, reviewedAt: now, reviewedBy: user.uid, reviewNote: String(body.note || "").trim().slice(0, 500) };
-  if (body.status === "APPROVED") updated.qrAccountId = "E24QR-" + uid.slice(0, 12).toUpperCase();
+  if (body.status === "APPROVED") updated.applicationReference = "E24APP-" + app.applicationId.slice(0, 12).toUpperCase();
   const documentName = "projects/" + env.FIREBASE_PROJECT_ID + "/databases/(default)/documents/" + path;
   const response = await fetch("https://firestore.googleapis.com/v1/projects/" + env.FIREBASE_PROJECT_ID + "/databases/(default)/documents:commit", {
     method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
     body: JSON.stringify({ writes: [{ update: { name: documentName, fields: encodeFields(updated) }, currentDocument: { updateTime: current.data.updateTime } }] })
   });
   if (!response.ok) throw fail("REVIEW_SAVE_FAILED", 500);
-  return { success: true, status: updated.status, qrAccountId: updated.qrAccountId || null };
+  return { success: true, status: updated.status, applicationReference: updated.applicationReference || null };
 }
 async function serveDocument(request, env, user, token, uid, docType) {
   const role = await callerRole(env, token, user);
@@ -230,6 +231,7 @@ async function serveDocument(request, env, user, token, uid, docType) {
 }
 async function handle(request, env) {
   const origin = originFor(request, env);
+  if (request.headers.has("Origin") && origin === null) return new Response("Origin not allowed", { status: 403 });
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: {
     "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
     "Access-Control-Allow-Headers": "Authorization,Content-Type", "Vary": "Origin"
