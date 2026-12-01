@@ -11,7 +11,7 @@ Separate Cloudflare Worker for the QR application/KYC flow. It uses the existing
 - `POST /admin/applications/:uid/review` — Main Admin or Full Admin review with `{"status":"APPROVED"|"REJECTED","note":"..." }`.
 - `GET /documents/:uid/:type` — private document stream; owner or Main/Full Admin only.
 
-Applications are stored in Firestore collection `qrApplications`; images are stored privately in R2. Limited Admin is not granted QR application review access. Real payment acquiring, settlement and withdrawals are not enabled by this API.
+Applications are stored in Firestore collection `qrApplications`; images are stored privately in R2. The full NID number is validated in memory and only its last four digits are stored in Firestore. Each image is limited to 3 MiB and the complete JSON request to 18 MiB. CORS rejects origins outside the configured allowlist (the `null` origin is retained for the app WebView). Limited Admin is not granted QR application review access. Approval creates an internal application reference only; it does not issue a payment QR. Real payment acquiring, settlement and withdrawals are not enabled by this API.
 
 ## Configure once in Cloudflare
 
@@ -30,5 +30,5 @@ npx wrangler deploy --config cloudflare/e24-qr-api/wrangler.toml
 
 - Do not deploy or modify the existing OTP, Admin, SMS-wallet, or payment Workers for this QR API setup.
 - Do not make the R2 bucket public.
-- The frontend must call this API with the current Firebase ID token. Until frontend integration and Cloudflare setup are complete, the existing QR screen remains a demo/local-storage flow.
+- The frontend must call this API with the current Firebase ID token. Until the frontend is configured with the deployed Worker URL and connected to the authenticated API, the existing QR screen remains a demo/local-storage flow. Do not describe the current UI as a live application system.
 - NID and selfie data are sensitive personal data. Restrict staff access, set a retention/deletion policy, and do not expose R2 object keys or public URLs.
