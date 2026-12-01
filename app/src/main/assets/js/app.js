@@ -3279,20 +3279,96 @@ function printLedger() {
     refreshHome();
   };
   function renderCustomerReport() {
-    const customer = selected();
-    const list = document.getElementById("customer-report-rows");
+    const list = document.getElementById("customer-report-rows"),
+      customer = selected();
     if (!list) return;
-    if (window.E24CustomerReport) {
-      const transactions = db.transactions.filter(
-        (t) => String(t.customerId) === String(customer?.id),
-      );
-      window.E24CustomerReport.render({
-        customer, transactions, money, esc, reportDate,
-        loadImages: e24LoadVisibleReportImages,
-      });
+    if (!customer) {
+      list.innerHTML =
+        '<div class="customer-report-empty">প্রথমে একজন গ্রাহক নির্বাচন করুন।</div>';
       return;
     }
-    list.innerHTML = '<div class="customer-report-empty">রিপোর্ট লোড হচ্ছে...</div>';
+    let balance = 0;
+    const rows = db.transactions
+      .filter((t) => String(t.customerId) === String(customer.id))
+      .map((t) => {
+        const amount = Number(t.amount) || 0,
+          paid = Number(t.paid) || 0;
+        if (t.type === "বাকি") balance += amount - paid;
+        else if (t.type === "জমা") balance -= amount;
+        return { ...t, _balance: balance };
+      })
+      .reverse();
+    list.innerHTML = rows.length
+      ? rows
+          .map((t) => {
+            const parsed = reportDate(t.date),
+              dateLabel = parsed
+                ? parsed.toLocaleDateString("bn-BD", {
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                  })
+                : esc(t.date || "তারিখ নেই");
+            const timeLabel = t.time ? esc(t.time) : "সময় সংরক্ষিত নেই";
+            const validImage =
+              typeof t.image === "string" &&
+              /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(
+                t.image,
+              );
+            const image =
+              '<img class="customer-report-image" ' +
+              (validImage
+                ? 'src="' + t.image + '"'
+                : 'style="width:1px;height:1px;opacity:0" data-e24-image-id="' +
+                  esc(t.id) +
+                  '"') +
+              ' alt="লেনদেনের ছবি">';
+            const note = t.note
+              ? '<div class="customer-report-note">' + esc(t.note) + "</div>"
+              : "";
+            const dueLabel =
+              t._balance > 0
+                ? "বাকি " + money(t._balance)
+                : t._balance < 0
+                  ? "অগ্রিম " + money(Math.abs(t._balance))
+                  : "পরিশোধিত";
+            const balanceClass =
+              t._balance < 0
+                ? "customer-report-balance advance"
+                : "customer-report-balance";
+            const sale = t.type === "বাকি" ? money(t.amount) : "—",
+              deposit =
+                t.type === "বাকি"
+                  ? Number(t.paid) > 0
+                    ? money(t.paid)
+                    : "—"
+                  : t.type === "জমা"
+                    ? money(t.amount)
+                    : "—";
+            return (
+              '<div class="customer-report-row" data-txid="' +
+              esc(t.id) +
+              '" role="button" tabindex="0" aria-label="লেনদেনের বিস্তারিত ও এডিট দেখুন"><div class="customer-report-cell customer-report-detail"><div class="customer-report-date">' +
+              dateLabel +
+              '</div><div class="customer-report-time">' +
+              timeLabel +
+              "</div>" +
+              note +
+              image +
+              '<div class="' +
+              balanceClass +
+              '">' +
+              dueLabel +
+              '</div></div><div class="customer-report-cell customer-report-amount customer-report-sale">' +
+              sale +
+              '</div><div class="customer-report-cell customer-report-amount customer-report-paid">' +
+              deposit +
+              "</div></div>"
+            );
+          })
+          .join("")
+      : '<div class="customer-report-empty">এই গ্রাহকের কোনো লেনদেন নেই</div>';
+    e24LoadVisibleReportImages(list);
   }
   function e24LoadVisibleReportImages(container) {
     const images = container.querySelectorAll("img[data-e24-image-id]");
