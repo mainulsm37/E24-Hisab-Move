@@ -124,7 +124,9 @@ function parseImage(dataUrl, name) {
 async function readBody(request) {
   const length = Number(request.headers.get("Content-Length") || 0);
   if (length > 18 * 1024 * 1024) throw fail("REQUEST_TOO_LARGE", 413);
-  return request.json().catch(() => { throw fail("INVALID_JSON"); });
+  const raw = await request.text();
+  if (new TextEncoder().encode(raw).byteLength > 18 * 1024 * 1024) throw fail("REQUEST_TOO_LARGE", 413);
+  try { return JSON.parse(raw); } catch (_) { throw fail("INVALID_JSON"); }
 }
 async function saveApplication(request, env, user, token) {
   if (!env.KYC_BUCKET) throw fail("R2_BUCKET_NOT_BOUND", 503);
