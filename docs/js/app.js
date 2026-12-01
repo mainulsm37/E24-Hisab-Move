@@ -2087,20 +2087,19 @@ function printLedger() {
     setTimeout(() => document.body.classList.remove("report-printing"), 500);
   };
 
-  let e24ReportSelectedTransactionId = null;
-  let e24TransactionReturnPage = "3";
+  window.e24ReportSelectedTransactionId = null;
+  window.e24TransactionReturnPage = "3";
   function e24RenderReportTransactionDetail() {
   return window.e24RenderPage13();
 }
   window.e24OpenReportTransaction = (id, returnPage = "3") => {
     const activePage = document.querySelector(".app-page.active-page");
     const activePageId = activePage && activePage.id.match(/^page-(\d+)$/);
-    e24ReportSelectedTransactionId = String(id);
-    e24TransactionReturnPage =
+    window.e24ReportSelectedTransactionId = String(id);
+    window.e24TransactionReturnPage =
       activePageId && activePageId[1] !== "13"
         ? activePageId[1]
         : String(returnPage || "3");
-    e24RenderReportTransactionDetail();
     switchPage("13");
   };
   document.addEventListener("click", (event) => {
