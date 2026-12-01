@@ -304,7 +304,11 @@
 }
 #page-12 .e24-report-header-table th:first-child { width:45%; padding-left:16px; text-align:left; }
 #page-12 .e24-report-header-table th:nth-child(2) { width:28%; text-align:center; }
-#page-12 .e24-report-header-table th:last-child { width:27%; padding-right:16px; }
+#page-12 .e24-report-header-table th:last-child {
+  width:27%;
+  padding-right:16px;
+  text-align:center;
+}
 #page-12 .e24-report-table-wrap {
   display:block!important; flex:1 1 0%!important; width:100%; min-height:0!important;
   max-height:none!important; padding:0; overflow-x:hidden!important; overflow-y:auto!important;
