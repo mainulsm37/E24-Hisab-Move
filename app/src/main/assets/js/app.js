@@ -135,11 +135,16 @@ function e24RestoreLastPage(uid) {
 window.e24HandleHeaderBack = () => {
   const page = document.getElementById("page-14");
   if (page && page.classList.contains("active-page")) {
-    if (typeof window.e24CloseCustomerModal === "function")
-      window.e24CloseCustomerModal();
+    if (typeof window.e24CloseCustomerModal === "function") window.e24CloseCustomerModal();
     return;
   }
-  switchPage("1");
+  const detail = document.querySelector("#page-13 .e24-tx-detail");
+  if (detail && detail.classList.contains("e24-tx-detail-editing")) { e24RenderReportTransactionDetail(); return; }
+  const history = window.e24PageHistory || [];
+  const previousPage = history.pop();
+  window.e24PageHistory = history;
+  if (previousPage) { window.e24RestoringPage = true; window.switchPage(previousPage); window.e24RestoringPage = false; }
+  else switchPage("1");
 };
 
 window.e24OpenCustomerMessage = function () {
@@ -148,6 +153,11 @@ window.e24OpenCustomerMessage = function () {
 };
 
 function switchPage(pageKey) {
+  const nextPageKey = String(pageKey);
+  const activePage = document.querySelector(".app-page.active-page");
+  const activePageKey = activePage ? activePage.id.replace("page-", "") : "";
+  if (activePageKey && activePageKey !== nextPageKey && !window.e24RestoringPage) { window.e24PageHistory = window.e24PageHistory || []; window.e24PageHistory.push(activePageKey); }
+  if (!document.getElementById("e24-back-no-hover-style")) { const style = document.createElement("style"); style.id = "e24-back-no-hover-style"; style.textContent = "#dynamic-app-bar .e24-no-hover:hover, #dynamic-app-bar .e24-no-hover:active, #dynamic-app-bar .e24-no-hover:focus { background:transparent!important; color:inherit!important; opacity:1!important; filter:none!important; transform:none!important; box-shadow:none!important; }"; document.head.appendChild(style); }
   if (String(pageKey) === "6") {
     const openedFromCustomer = window.e24MessageOpenedFromCustomer === true;
     const referralPanel = document.getElementById("e24-referral-panel");
@@ -243,7 +253,7 @@ function switchPage(pageKey) {
     dynamicBar.innerHTML = `<span class="app-title e24-header-brand"><span class="e24-header-avatar" aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;flex:0 0 32px;width:32px;height:32px;overflow:hidden;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:17px"><i class="fa-solid fa-user" aria-hidden="true"></i></span><span id="bar-title" style="visibility:hidden">E24 Hisab</span></span><button type="button" class="e24-notification-trigger" id="e24-notification-bell" aria-label="ইনবক্স"><svg viewBox="0 0 32 32" width="32" height="32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 10.5 16 5l12 5.5v15H4v-15Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="m4.5 11 11.5 8 11.5-8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 25.5 12 17M27.5 25.5 20 17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span class="e24-notification-label">ইনবক্স</span><span class="e24-notification-count" id="e24-notification-count" hidden>0</span></button><button type="button" class="e24-ai-trigger" id="e24-ai-trigger" aria-label="সাপোর্ট" title="সাপোর্ট"><svg viewBox="0 0 36 32" width="36" height="32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3 5.5C3 3.6 4.6 2 6.5 2h18C26.4 2 28 3.6 28 5.5v12c0 1.9-1.6 3.5-3.5 3.5H13l-7.5 7v-7.2C4 20.2 3 19 3 17.5v-12Z" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 9h20c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2h-2v4l-5-4h-5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="e24-ai-label">সাপোর্ট</span></button><button type="button" class="e24-header-menu interactive-icon" aria-label="মেনু খুলুন" title="মেনু"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>`;
     e24ApplyHomeHeaderName();
   } else if (pageKey === "13") {
-    dynamicBar.innerHTML = `<button type="button" class="interactive-icon" onclick="window.e24BackFromTransaction()" aria-label="আগের পেজে ফিরে যান" style="border:0;background:none;color:#fff;padding:0 8px 0 0;flex:0 0 auto"><i class="fa-solid fa-arrow-left"></i></button><span class="app-title">লেনদেন</span>`;
+    dynamicBar.innerHTML = `<button type="button" class="interactive-icon e24-no-hover" onclick="window.e24BackFromTransaction()" aria-label="আগের পেজে ফিরে যান" style="border:0;background:none;color:#fff;padding:0 8px 0 0;flex:0 0 auto"><i class="fa-solid fa-arrow-left"></i></button><span class="app-title">লেনদেন</span>`;
   } else if (pageKey === "3" || pageKey === "12") {
     const headerCustomer =
       window.db && Array.isArray(window.db.customers)
@@ -333,7 +343,7 @@ function switchPage(pageKey) {
       headerAvatarImage.style.objectFit = "cover";
     }
   } else {
-    dynamicBar.innerHTML = `<i class="fa-solid fa-arrow-left interactive-icon" onclick="window.e24HandleHeaderBack()"></i><span class="app-title">${titles[pageKey]}</span>`;
+    dynamicBar.innerHTML = `<i class="fa-solid fa-arrow-left interactive-icon e24-no-hover" onclick="window.e24HandleHeaderBack()"></i><span class="app-title">${titles[pageKey]}</span>`;
   }
   const homeFab = document.getElementById("home-transaction-fab");
   if (homeFab) homeFab.style.display = pageKey === "1" ? "flex" : "none";
@@ -2350,7 +2360,7 @@ function printLedger() {
       e24RenderReportTransactionDetail();
       return;
     }
-    switchPage(e24TransactionReturnPage);
+    window.e24HandleHeaderBack();
   };
   window.e24OpenReportTransaction = (id, returnPage = "3") => {
     const activePage = document.querySelector(".app-page.active-page");
