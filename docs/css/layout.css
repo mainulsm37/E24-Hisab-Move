@@ -234,20 +234,3 @@ body {
   border-radius: 5px;
   padding: 3px 6px;
 }
-
-
-/* Page 12 uses a bounded viewport; only the report table wrapper scrolls. */
-body.e24-customer-report-active .screen-body {
-  flex: 1 1 0% !important;
-  height: 0 !important;
-  min-height: 0 !important;
-  overflow: hidden !important;
-}
-body.e24-customer-report-active .screen-body > #page-12.e24-customer-report-page.active-page {
-  display: flex !important;
-  flex: 1 1 0% !important;
-  height: 100% !important;
-  min-height: 0 !important;
-  max-height: 100% !important;
-  overflow: hidden !important;
-}
