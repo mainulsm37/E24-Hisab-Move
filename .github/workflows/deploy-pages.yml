@@ -8,6 +8,7 @@ on:
       - feature/selfie-step-demo-guide
     paths:
       - "docs/**"
+      - "app/src/main/assets/**"
       - "shared/js/**"
       - "scripts/sync_shared_js.py"
       - "scripts/build_liveness_assets.sh"
