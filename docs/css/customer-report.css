@@ -330,3 +330,24 @@ body.e24-customer-report-active .screen-body {
   body.customer-report-printing #page-12 .e24-report-content { display:block!important; height:auto!important; overflow:visible!important; }
   body.customer-report-printing #page-12 .e24-report-table-wrap { overflow:visible!important; }
 }
+
+#page-12 .e24-report-customer-head {
+  display:flex; align-items:center; justify-content:space-between;
+  min-height:72px; padding:12px 18px; background:#fff; border-bottom:1px solid #f1f5f9;
+}
+#page-12 .e24-report-customer-main { display:flex; align-items:center; gap:12px; min-width:0; }
+#page-12 .e24-report-avatar {
+  display:flex; align-items:center; justify-content:center; flex:0 0 44px;
+  width:44px; height:44px; border-radius:50%; background:#f97316; color:#fff;
+  font-size:15px; font-weight:800;
+}
+#page-12 .e24-report-customer-info { display:flex; flex-direction:column; min-width:0; gap:2px; }
+#page-12 .e24-report-customer-name { color:#0f172a; font-size:15px; font-weight:800; overflow-wrap:anywhere; }
+#page-12 .e24-report-customer-balance { color:#334155; font-size:12px; }
+#page-12 .e24-report-customer-balance b { color:#dc2626; font-weight:800; }
+#page-12 .e24-report-download {
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  padding:4px 6px; border:0; background:transparent; color:#475569;
+  font:inherit; font-size:11px; font-weight:700; cursor:pointer;
+}
+#page-12 .e24-report-download i { font-size:17px; }
