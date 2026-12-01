@@ -351,3 +351,72 @@ body.e24-customer-report-active .screen-body {
   font:inherit; font-size:11px; font-weight:700; cursor:pointer;
 }
 #page-12 .e24-report-download i { font-size:17px; }
+
+
+/* PAGE 12 SCROLL ROOT FIX: give the app a bounded viewport before
+   allowing only the transaction list to scroll. */
+html:has(body.e24-customer-report-active),
+body.e24-customer-report-active {
+  height:100% !important;
+  min-height:0 !important;
+}
+body.e24-customer-report-active {
+  height:100vh !important;
+  height:100dvh !important;
+  min-height:0 !important;
+  padding:0 !important;
+  overflow:hidden !important;
+  align-items:stretch !important;
+  justify-content:flex-start !important;
+}
+body.e24-customer-report-active .card-wrapper {
+  width:100% !important;
+  height:100vh !important;
+  height:100dvh !important;
+  min-height:0 !important;
+  margin:0 !important;
+}
+body.e24-customer-report-active .phone-screen {
+  display:flex !important;
+  flex-direction:column !important;
+  width:100% !important;
+  height:100vh !important;
+  height:100dvh !important;
+  min-height:0 !important;
+  overflow:hidden !important;
+}
+body.e24-customer-report-active .screen-body {
+  display:flex !important;
+  flex:1 1 0px !important;
+  height:0 !important;
+  min-height:0 !important;
+  max-height:none !important;
+  padding:94px 0 88px !important;
+  overflow:hidden !important;
+  box-sizing:border-box !important;
+}
+body.e24-customer-report-active #page-12.active-page {
+  display:flex !important;
+  flex:1 1 0px !important;
+  width:100% !important;
+  height:0 !important;
+  min-height:0 !important;
+  max-height:none !important;
+  overflow:hidden !important;
+}
+body.e24-customer-report-active #page-12 .e24-report-content {
+  flex:1 1 0px !important;
+  height:0 !important;
+  min-height:0 !important;
+  max-height:none !important;
+}
+body.e24-customer-report-active #page-12 .e24-report-table-wrap {
+  flex:1 1 0px !important;
+  height:0 !important;
+  min-height:0 !important;
+  overflow-y:auto !important;
+  overflow-x:hidden !important;
+  touch-action:pan-y !important;
+  overscroll-behavior-y:contain !important;
+  -webkit-overflow-scrolling:touch !important;
+}
