@@ -1,5 +1,7 @@
+<!-- PAGE 12 / STEP 1: Customer report screen wrapper. -->
 <div class="app-page e24-customer-report-page" id="page-12">
   <div class="e24-report-content">
+    <!-- STEP 2: Keep reminder, share controls, and column headings fixed at the top. -->
     <div class="e24-report-sticky-top">
       <div class="e24-report-actions-row">
         <div class="e24-report-reminder-wrap">
@@ -21,10 +23,12 @@
           </div>
         </div>
       </div>
+      <!-- STEP 3: Fixed table headings; transaction rows scroll below. -->
       <table class="e24-report-header-table" aria-hidden="true">
         <thead><tr><th>লেনদেনের বিবরণ</th><th>বিক্রি করলাম</th><th>জমা নিলাম</th></tr></thead>
       </table>
     </div>
+    <!-- STEP 4: Only this middle transaction list is vertically scrollable. -->
     <div class="e24-report-table-wrap" aria-label="লেনদেনের তালিকা">
       <table class="e24-report-ledger" aria-label="গ্রাহকের লেনদেন রিপোর্ট">
         <tbody id="customer-report-rows">
@@ -32,6 +36,7 @@
         </tbody>
       </table>
     </div>
+    <!-- STEP 5: Keep the totals row fixed above the app bottom navigation. -->
     <div class="e24-report-sticky-total">
       <table class="e24-report-total-table" aria-label="মোট লেনদেন">
         <tfoot id="customer-report-total">
