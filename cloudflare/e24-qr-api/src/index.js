@@ -109,7 +109,7 @@ async function callerRole(env, token, user) {
   const role = await firestore(env, token, "adminRoles/" + encodeURIComponent(user.uid), { allow404: true });
   if (role.status === 404) return "user";
   const value = decodeFields(role.data.fields || {});
-  return value.active === true && value.role === "full" ? "full" : "user";
+  return value.active === true && ["full", "limited"].includes(value.role) ? value.role : "user";
 }
 function parseImage(dataUrl, name) {
   if (typeof dataUrl !== "string") throw fail("DOCUMENT_REQUIRED");
@@ -190,9 +190,21 @@ async function saveApplication(request, env, user, token) {
     throw error;
   }
 }
+function publicApplication(app) {
+  const safe = { ...app };
+  if (safe.documents) safe.documents = Object.fromEntries(Object.keys(safe.documents).map(type => [type, { available: true }]));
+  return safe;
+}
 async function listApplications(env, token) {
-  const response = await firestore(env, token, "qrApplications?pageSize=100");
-  return (response.data.documents || []).map(doc => decodeFields(doc.fields || {}));
+  const all = [];
+  let pageToken = "";
+  do {
+    const suffix = "?pageSize=100" + (pageToken ? "&pageToken=" + encodeURIComponent(pageToken) : "");
+    const response = await firestore(env, token, "qrApplications" + suffix);
+    all.push(...(response.data.documents || []).map(doc => publicApplication(decodeFields(doc.fields || {}))));
+    pageToken = response.data.nextPageToken || "";
+  } while (pageToken);
+  return all;
 }
 async function reviewApplication(request, env, user, token, uid) {
   const role = await callerRole(env, token, user);
@@ -250,7 +262,7 @@ async function handle(request, env) {
     if (url.pathname === "/applications" && request.method === "POST") return json(await saveApplication(request, env, user, token), 201, origin);
     if (url.pathname === "/applications/me" && request.method === "GET") {
       const result = await firestore(env, token, "qrApplications/" + encodeURIComponent(user.uid), { allow404: true });
-      return json({ application: result.status === 404 ? null : decodeFields(result.data.fields || {}) }, 200, origin);
+      return json({ application: result.status === 404 ? null : publicApplication(decodeFields(result.data.fields || {})) }, 200, origin);
     }
     if (url.pathname === "/admin/applications" && request.method === "GET") {
       if (!["main", "full"].includes(await callerRole(env, token, user))) throw fail("ADMIN_REQUIRED", 403);
