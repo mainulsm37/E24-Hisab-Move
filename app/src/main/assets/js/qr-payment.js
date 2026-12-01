@@ -50,5 +50,7 @@
  $("e24-qr-step-next").addEventListener("click",next);
  ["e24-qr-business-name","e24-qr-business-type","e24-qr-business-address","e24-qr-mobile"].forEach(id=>$(id).addEventListener("input",()=>{if(step===4)validBusiness()}));
  $("e24-qr-withdraw-form").addEventListener("submit",e=>{e.preventDefault();const f=e.currentTarget,v=Object.fromEntries(new FormData(f).entries()),d=read(),amount=Number(v.amount);if(!Number.isFinite(amount)||amount<=0){toast("সঠিক পরিমাণ লিখুন");return}d.withdrawals.unshift({amount,method:v.method,account:v.account,date:new Date().toLocaleString("bn-BD"),status:"PENDING · DEMO"});save(d);f.reset();render();toast("ডেমো উত্তোলন আবেদন জমা হয়েছে")});
+ window.addEventListener("e24-admin-role-ready",()=>refreshApplication());
+ if(window.firebase&&firebase.auth)firebase.auth().onAuthStateChanged(user=>{if(user)refreshApplication();else{serverApplication=null;adminApplications=[];render();}});
  document.addEventListener("DOMContentLoaded",()=>{render();refreshApplication();});render();
 })();
