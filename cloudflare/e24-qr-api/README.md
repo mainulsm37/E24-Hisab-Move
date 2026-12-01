@@ -24,11 +24,11 @@ Applications are stored in Firestore collection `qrApplications`; images are sto
 npx wrangler deploy --config cloudflare/e24-qr-api/wrangler.toml
 ```
 
-5. Check `https://e24-qr-api.<your-workers-subdomain>.workers.dev/health`. It must report all four configuration flags true.
+5. The Android and Pages QR modules now call `https://e24-qr-api.ah0788767.workers.dev` by default (you can override with `window.E24_QR_API_URL`). Check `https://e24-qr-api.ah0788767.workers.dev/health`. It must report all four configuration flags true.
 
 ## Important
 
 - Do not deploy or modify the existing OTP, Admin, SMS-wallet, or payment Workers for this QR API setup.
 - Do not make the R2 bucket public.
-- The frontend must call this API with the current Firebase ID token. Until the frontend is configured with the deployed Worker URL and connected to the authenticated API, the existing QR screen remains a demo/local-storage flow. Do not describe the current UI as a live application system.
+- The Android and Pages QR application forms and admin review UI are wired to this API using the current Firebase ID token. The worker must still be deployed and configured before live submission/status/review can work. Do not describe the current UI as a live application system.
 - NID and selfie data are sensitive personal data. Restrict staff access, set a retention/deletion policy, and do not expose R2 object keys or public URLs.
