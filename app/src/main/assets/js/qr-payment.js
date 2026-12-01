@@ -34,7 +34,7 @@
  $("e24-qr-start").addEventListener("click",begin);
  $("e24-qr-capture").addEventListener("click",capture);
  $("e24-qr-liveness-retry").addEventListener("click",()=>{livenessDemoSeen={};showLivenessDemo("center",true);});
- $("e24-qr-camera-frame").addEventListener("click",e=>{if(e.target&&e.target.id==="e24-qr-live-demo-continue")continueLivenessDemo();});
+ $("e24-qr-camera-card").addEventListener("click",e=>{if(e.target&&e.target.id==="e24-qr-live-demo-continue")continueLivenessDemo();});
  $("e24-qr-switch-camera").addEventListener("click",async()=>{facing=facing==="environment"?"user":"environment";await startCamera()});
  $("e24-qr-file").addEventListener("change",e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(step===2){toast("লাইভ সেলফির জন্য ক্যামেরা ব্যবহার করুন");e.target.value="";return;}if(!file.type.startsWith("image/")){toast("শুধু ছবি নির্বাচন করুন");return}const reader=new FileReader();reader.onload=()=>{photos[step]=reader.result;showPreview(reader.result);$("e24-qr-step-next").disabled=false};reader.readAsDataURL(file);e.target.value=""});
  $("e24-qr-step-back").addEventListener("click",async()=>{if(step===0)return;stopCamera();step--;if(step<4)facing=step===2?"user":"environment";renderStep();if(step===2&&!photos[step]){livenessDemoSeen={};showLivenessDemo("center",true);}else if(step<4&&!photos[step])await startCamera();else if(step<4&&photos[step])showPreview(photos[step])});
