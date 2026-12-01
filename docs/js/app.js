@@ -317,7 +317,7 @@ function switchPage(pageKey) {
       headerAvatarImage.style.objectFit = "cover";
     }
   } else {
-    dynamicBar.innerHTML = `<i class="fa-solid fa-arrow-left interactive-icon" onclick="pageKey==='13'?window.e24BackFromTransaction():window.e24HandleHeaderBack()"></i><span class="app-title">${titles[pageKey]}</span>`;
+    dynamicBar.innerHTML = `<i class="fa-solid fa-arrow-left interactive-icon" onclick="window.e24HandleHeaderBack()"></i><span class="app-title">${titles[pageKey]}</span>`;
   }
   const homeFab = document.getElementById("home-transaction-fab");
   if (homeFab) homeFab.style.display = pageKey === "1" ? "flex" : "none";
