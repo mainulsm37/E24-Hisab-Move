@@ -280,11 +280,22 @@
 
 
 
-/* Page 12: keep the table native; the table wrapper is the only scroll viewport. */
+
+/* PAGE 12 SCROLL FIX — fixed report viewport with one internal scroller. */
+#page-12.e24-customer-report-page.active-page {
+  display: flex !important;
+  flex: 1 1 0% !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: 100% !important;
+  overflow: hidden !important;
+}
 #page-12 .e24-report-content {
   display: flex !important;
   flex: 1 1 0% !important;
   flex-direction: column !important;
+  width: 100% !important;
   height: 100% !important;
   min-height: 0 !important;
   max-height: 100% !important;
@@ -292,7 +303,7 @@
 }
 #page-12 .e24-report-reminder,
 #page-12 .e24-report-share-row {
-  flex: 0 0 auto;
+  flex: 0 0 auto !important;
 }
 #page-12 .e24-report-table-wrap {
   display: block !important;
@@ -301,18 +312,17 @@
   height: 0 !important;
   min-height: 0 !important;
   max-height: 100% !important;
-  padding-top: 4px;
   overflow-x: auto !important;
   overflow-y: auto !important;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain !important;
+  -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-y !important;
 }
 #page-12 .e24-report-ledger {
   display: table !important;
   width: 100% !important;
   min-width: 290px !important;
   height: auto !important;
-  min-height: 0 !important;
   border-collapse: separate !important;
   border-spacing: 0 !important;
   table-layout: fixed !important;
@@ -320,12 +330,12 @@
 #page-12 .e24-report-ledger thead,
 #page-12 .e24-report-ledger tbody,
 #page-12 .e24-report-ledger tfoot {
-  display: table-row-group !important;
   width: auto !important;
 }
 #page-12 .e24-report-ledger thead { display: table-header-group !important; }
+#page-12 .e24-report-ledger tbody { display: table-row-group !important; }
 #page-12 .e24-report-ledger tfoot { display: table-footer-group !important; }
-#page-12 .e24-report-ledger tr { display: table-row !important; width: auto !important; }
+#page-12 .e24-report-ledger tr { display: table-row !important; }
 #page-12 .e24-report-ledger th,
 #page-12 .e24-report-ledger td {
   display: table-cell !important;
@@ -340,27 +350,33 @@
 #page-12 .e24-report-ledger thead th {
   position: sticky !important;
   top: 0 !important;
-  z-index: 3;
-  background: #f1f5f9;
+  z-index: 3 !important;
+  background: #f1f5f9 !important;
 }
 #page-12 .e24-report-ledger tfoot td {
   position: sticky !important;
   bottom: 0 !important;
-  z-index: 2;
+  z-index: 2 !important;
   background: #f8fafc !important;
-  border-top: 1px solid #cbd5e1;
-  border-bottom: 0;
+  border-top: 1px solid #cbd5e1 !important;
+  border-bottom: 0 !important;
 }
 @media print {
-  body.customer-report-printing #page-12 .e24-report-content { display: block !important; height: auto !important; overflow: visible !important; }
-  body.customer-report-printing #page-12 .e24-report-table-wrap { display: block !important; height: auto !important; overflow: visible !important; }
-  body.customer-report-printing #page-12 .e24-report-ledger { display: table !important; height: auto !important; overflow: visible !important; }
-  body.customer-report-printing #page-12 .e24-report-ledger thead,
-  body.customer-report-printing #page-12 .e24-report-ledger tbody,
-  body.customer-report-printing #page-12 .e24-report-ledger tfoot { display: table-row-group !important; position: static !important; overflow: visible !important; }
+  body.customer-report-printing #page-12.e24-customer-report-page.active-page,
+  body.customer-report-printing #page-12 .e24-report-content {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  body.customer-report-printing #page-12 .e24-report-table-wrap {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  body.customer-report-printing #page-12 .e24-report-ledger { display: table !important; }
   body.customer-report-printing #page-12 .e24-report-ledger thead { display: table-header-group !important; }
+  body.customer-report-printing #page-12 .e24-report-ledger tbody { display: table-row-group !important; }
   body.customer-report-printing #page-12 .e24-report-ledger tfoot { display: table-footer-group !important; }
-  body.customer-report-printing #page-12 .e24-report-ledger tr { display: table-row !important; }
   body.customer-report-printing #page-12 .e24-report-ledger th,
-  body.customer-report-printing #page-12 .e24-report-ledger td { display: table-cell !important; position: static !important; }
+  body.customer-report-printing #page-12 .e24-report-ledger td { position: static !important; }
 }
