@@ -60,7 +60,7 @@ async function googleToken(env) {
   const header = b64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
   const claim = b64url(JSON.stringify({
     iss: sa.client_email,
-    scope: "https://www.googleapis.com/auth/datastore",
+    scope: "https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/devstorage.read_write",
     aud: "https://oauth2.googleapis.com/token",
     iat: now, exp: now + 3600
   }));
@@ -128,8 +128,29 @@ async function readBody(request) {
   if (new TextEncoder().encode(raw).byteLength > 18 * 1024 * 1024) throw fail("REQUEST_TOO_LARGE", 413);
   try { return JSON.parse(raw); } catch (_) { throw fail("INVALID_JSON"); }
 }
+async function storageRequest(env, token, key, method, options = {}) {
+  const bucket = encodeURIComponent(env.FIREBASE_STORAGE_BUCKET);
+  const object = encodeURIComponent(key);
+  const url = "https://storage.googleapis.com/storage/v1/b/" + bucket + "/o/" + object;
+  const response = await fetch(options.upload ? "https://storage.googleapis.com/upload/storage/v1/b/" + bucket + "/o?uploadType=media&name=" + object : url + (options.download ? "?alt=media" : ""), {
+    method,
+    headers: { Authorization: "Bearer " + token, ...(options.contentType ? { "Content-Type": options.contentType } : {}), ...(options.json ? { "Content-Type": "application/json" } : {}) },
+    body: options.body
+  });
+  if (!response.ok && !(options.allow404 && response.status === 404)) throw fail(options.upload ? "STORAGE_UPLOAD_FAILED" : options.download ? "STORAGE_READ_FAILED" : "STORAGE_DELETE_FAILED", response.status === 404 ? 404 : 503);
+  return response;
+}
+async function putStorageObject(env, token, key, image) {
+  await storageRequest(env, token, key, "POST", { upload: true, contentType: image.contentType, body: image.bytes });
+  try {
+    await storageRequest(env, token, key, "PATCH", { json: true, body: JSON.stringify({ contentType: image.contentType, cacheControl: "private, no-store" }) });
+  } catch (error) {
+    await storageRequest(env, token, key, "DELETE", { allow404: true }).catch(() => {});
+    throw error;
+  }
+}
 async function saveApplication(request, env, user, token) {
-  if (!env.KYC_BUCKET) throw fail("R2_BUCKET_NOT_BOUND", 503);
+  if (!env.FIREBASE_STORAGE_BUCKET) throw fail("FIREBASE_STORAGE_BUCKET_MISSING", 503);
   const body = await readBody(request);
   const fields = body.fields || {};
   const required = ["nidNumber", "dateOfBirth", "businessName", "businessType", "businessAddress", "mobile"];
@@ -156,7 +177,7 @@ async function saveApplication(request, env, user, token) {
     for (const name of expected) {
       const image = parseImage(documents[name], name);
       const key = "qr-kyc/" + user.uid + "/" + id + "/" + image.key;
-      await env.KYC_BUCKET.put(key, image.bytes, { httpMetadata: { contentType: image.contentType, cacheControl: "private, no-store" }, customMetadata: { ownerUid: user.uid, applicationId: id, documentType: name } });
+      await putStorageObject(env, token, key, image);
       uploaded.push(key);
       stored[name] = { key, contentType: image.contentType };
     }
@@ -186,7 +207,7 @@ async function saveApplication(request, env, user, token) {
     if (!commit.ok) throw fail("APPLICATION_SAVE_FAILED", 500);
     return { success: true, applicationId: id, status: "PENDING" };
   } catch (error) {
-    await Promise.all(uploaded.map(key => env.KYC_BUCKET.delete(key).catch(() => {})));
+    await Promise.all(uploaded.map(key => storageRequest(env, token, key, "DELETE", { allow404: true }).catch(() => {})));
     throw error;
   }
 }
@@ -233,8 +254,8 @@ async function serveDocument(request, env, user, token, uid, docType) {
   const app = decodeFields(result.data.fields || {});
   const doc = app.documents && app.documents[docType];
   if (!doc || !doc.key) throw fail("DOCUMENT_NOT_FOUND", 404);
-  const object = await env.KYC_BUCKET.get(doc.key);
-  if (!object) throw fail("DOCUMENT_NOT_FOUND", 404);
+  const object = await storageRequest(env, token, doc.key, "GET", { download: true, allow404: true });
+  if (object.status === 404) throw fail("DOCUMENT_NOT_FOUND", 404);
   return new Response(object.body, { headers: {
     "Content-Type": doc.contentType || "application/octet-stream",
     "Cache-Control": "private, no-store",
@@ -252,11 +273,11 @@ async function handle(request, env) {
   }});
   const url = new URL(request.url);
   if (url.pathname === "/health" && request.method === "GET") {
-    return json({ success: !!(env.FIREBASE_API_KEY && env.FIREBASE_PROJECT_ID && env.FIREBASE_SERVICE_ACCOUNT && env.KYC_BUCKET), service: "e24-qr-api",
-      configured: { firebaseApiKey: !!env.FIREBASE_API_KEY, firebaseProjectId: !!env.FIREBASE_PROJECT_ID, serviceAccount: !!env.FIREBASE_SERVICE_ACCOUNT, r2Bucket: !!env.KYC_BUCKET } }, 200, origin);
+    return json({ success: !!(env.FIREBASE_API_KEY && env.FIREBASE_PROJECT_ID && env.FIREBASE_SERVICE_ACCOUNT && env.FIREBASE_STORAGE_BUCKET), service: "e24-qr-api",
+      configured: { firebaseApiKey: !!env.FIREBASE_API_KEY, firebaseProjectId: !!env.FIREBASE_PROJECT_ID, serviceAccount: !!env.FIREBASE_SERVICE_ACCOUNT, firebaseStorageBucket: !!env.FIREBASE_STORAGE_BUCKET } }, 200, origin);
   }
   try {
-    if (!env.FIREBASE_API_KEY || !env.FIREBASE_PROJECT_ID || !env.FIREBASE_SERVICE_ACCOUNT || !env.KYC_BUCKET) throw fail("WORKER_CONFIG_MISSING", 503);
+    if (!env.FIREBASE_API_KEY || !env.FIREBASE_PROJECT_ID || !env.FIREBASE_SERVICE_ACCOUNT || !env.FIREBASE_STORAGE_BUCKET) throw fail("WORKER_CONFIG_MISSING", 503);
     const user = await verifyUser(request, env);
     const token = await googleToken(env);
     if (url.pathname === "/applications" && request.method === "POST") return json(await saveApplication(request, env, user, token), 201, origin);
