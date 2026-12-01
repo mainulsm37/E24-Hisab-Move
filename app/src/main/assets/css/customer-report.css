@@ -311,3 +311,16 @@
   max-height: none !important;
   overflow: visible !important;
 }
+
+/* PAGE 12: constrain the screen body so its content scrolls inside the app viewport. */
+body.e24-customer-report-active .screen-body {
+  flex: 1 1 0% !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
