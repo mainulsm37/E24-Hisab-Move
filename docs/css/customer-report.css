@@ -312,15 +312,64 @@
   overflow: visible !important;
 }
 
-/* PAGE 12: keep the app's existing scroll viewport; never collapse it to zero height. */
+/* PAGE 12 WEB PREVIEW: constrain the full app shell so .screen-body can scroll vertically.
+   Keep the status bar, app bar, bottom navigation and all other pages unchanged. */
+html:has(body.e24-customer-report-active),
+body.e24-customer-report-active {
+  height: 100% !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+body.e24-customer-report-active {
+  height: 100vh !important;
+  height: 100dvh !important;
+  padding: 0 !important;
+}
+body.e24-customer-report-active .card-wrapper {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+body.e24-customer-report-active .phone-screen {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+body.e24-customer-report-active .status-bar,
+body.e24-customer-report-active #dynamic-app-bar {
+  flex: 0 0 auto !important;
+}
 body.e24-customer-report-active .screen-body {
+  position: relative !important;
   flex: 1 1 0% !important;
-  height: auto !important;
+  width: 100% !important;
+  height: 0 !important;
   min-height: 0 !important;
   max-height: none !important;
+  box-sizing: border-box !important;
   overflow-x: hidden !important;
   overflow-y: auto !important;
-  overscroll-behavior-y: contain;
-  -webkit-overflow-scrolling: touch;
-  touch-action: pan-y;
+  overscroll-behavior-y: contain !important;
+  -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-y !important;
+}
+body.e24-customer-report-active #page-12.e24-customer-report-page.active-page {
+  flex: 0 0 auto !important;
+  height: auto !important;
+  min-height: 100% !important;
+  overflow: visible !important;
+}
+body.e24-customer-report-active #page-12 .e24-report-content {
+  flex: 0 0 auto !important;
+  height: auto !important;
+  min-height: 100% !important;
+  overflow: visible !important;
 }
