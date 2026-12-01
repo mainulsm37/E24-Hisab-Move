@@ -1,0 +1,12 @@
+name = "e24-qr-api"
+main = "src/index.js"
+compatibility_date = "2026-11-22"
+
+[vars]
+FIREBASE_PROJECT_ID = "e24-hisab"
+FIREBASE_API_KEY = "AIzaSyCQbMapGDCxtxukp6ao92Bi8di5qer2gS4"
+ALLOWED_ORIGINS = "https://mainulsm37.github.io,https://mainulru.github.io,null"
+
+[[r2_buckets]]
+binding = "KYC_BUCKET"
+bucket_name = "e24-hisab-qr-kyc"
