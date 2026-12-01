@@ -163,7 +163,7 @@ async function saveApplication(request, env, user, token) {
     const record = {
       applicationId: id, uid: user.uid, email: user.email,
       fields: {
-        nidNumber: fields.nidNumber.replace(/[\s-]/g, ""),
+        nidLast4: fields.nidNumber.replace(/[\s-]/g, "").slice(-4),
         dateOfBirth: fields.dateOfBirth,
         businessName: fields.businessName.trim().slice(0, 100),
         businessType: fields.businessType.trim().slice(0, 60),
