@@ -262,3 +262,17 @@ body {
   max-height: 100% !important;
   overflow: hidden !important;
 }
+
+
+/* Page 12: lock the outer scrolling viewport so only the report tbody scrolls. */
+body.e24-customer-report-active .screen-body {
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+body.e24-customer-report-active .screen-body > #page-12.active-page {
+  flex: 1 1 0% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: 100% !important;
+  overflow: hidden !important;
+}
