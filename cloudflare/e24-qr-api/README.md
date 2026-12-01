@@ -1,6 +1,6 @@
 # E24 Hisab QR API
 
-Separate Cloudflare Worker for the QR application/KYC flow. It uses the existing Firebase project for Firestore metadata and a **private Firebase Storage bucket** for the four KYC images. It does not modify the existing Admin, OTP, or SMS/payment Workers.
+Separate Cloudflare Worker for the QR application/KYC flow. It uses the existing Firebase project's **Firestore** for application metadata and private image data, matching the app's existing `profilePhotoData` approach. It does not require a Firebase Storage bucket and does not modify the existing Admin, OTP, or SMS/payment Workers.
 
 ## Endpoints
 
@@ -11,16 +11,16 @@ Separate Cloudflare Worker for the QR application/KYC flow. It uses the existing
 - `POST /admin/applications/:uid/review` — Main Admin or Full Admin review with `{"status":"APPROVED"|"REJECTED","note":"..." }`.
 - `GET /documents/:uid/:type` — private document stream; owner or Main/Full Admin only.
 
-Applications are stored in Firestore collection `qrApplications`; images are stored in Firebase Storage using the Worker service account. The full NID number is validated in memory and only its last four digits are stored in Firestore. Each image is limited to 3 MiB and the complete JSON request to 18 MiB. CORS rejects origins outside the configured allowlist (the `null` origin is retained for the app WebView). Limited Admin is not granted QR application review or document access. Approval creates an internal application reference only; it does not issue a payment QR. Real payment acquiring, settlement and withdrawals are not enabled by this API.
+Application metadata is stored in `qrApplications`. Each image is stored as a data URL in its own `qrApplicationDocuments` Firestore document so the images do not all inflate one document beyond Firestore's 1 MiB document limit. Each image data URL is limited to 600,000 characters (and decoded bytes to 450 KiB). The full NID number is validated in memory and only its last four digits are stored in application metadata. The complete JSON request is limited to 18 MiB. CORS rejects origins outside the configured allowlist (the `null` origin is retained for the app WebView). Limited Admin is not granted QR application review or document access.
 
-## Firebase setup (do this later, when ready)
+The Worker uses the existing Firebase service account for Firestore access. It verifies Firebase ID tokens and checks ownership/role before returning image bytes. Image data URLs are never returned in application-list/status responses. Approval creates an internal application reference only; it does not issue a payment QR. Real payment acquiring, settlement and withdrawals are not enabled by this API.
 
-1. Enable Firebase Storage for the intended Firebase project and create/select its default bucket. Firebase may require the project to be on the Blaze plan with a billing account for Cloud Storage access; do not proceed if you want to remain strictly on Spark.
-2. Copy the exact bucket name from Firebase Console → Storage. Common formats are `PROJECT_ID.firebasestorage.app` or `PROJECT_ID.appspot.com`.
-3. Deploy the root `storage.rules` (or configure your Firebase project to use that file). These rules deny all direct client reads/writes. QR files are accessed only through the authenticated Worker.
-4. Give the Worker service account bucket-level `Storage Object Admin` access (or a custom role with object create, read, update metadata and delete permissions). Keep its Firestore access as narrowly scoped as possible.
-5. Set the non-secret Worker variable `FIREBASE_STORAGE_BUCKET` to the exact bucket name in `cloudflare/e24-qr-api/wrangler.toml` or the Worker dashboard.
-6. Keep `FIREBASE_SERVICE_ACCOUNT` as an encrypted Worker secret. Never commit the JSON or private key.
+## Required configuration
+
+1. Use the existing Firebase project `e24-hisab`; no Storage bucket or Firebase Storage billing setup is needed for QR image storage.
+2. Ensure the Worker service account has the required Firestore data access.
+3. Set `FIREBASE_SERVICE_ACCOUNT` as an encrypted Cloudflare Worker secret. Never commit the JSON or private key.
+4. Keep `FIREBASE_API_KEY`, `FIREBASE_PROJECT_ID`, and `ALLOWED_ORIGINS` configured in `wrangler.toml` or Worker settings.
 
 ## Deploy only this Worker
 
@@ -32,12 +32,13 @@ npx wrangler secret put FIREBASE_SERVICE_ACCOUNT --config cloudflare/e24-qr-api/
 npx wrangler deploy --config cloudflare/e24-qr-api/wrangler.toml
 ```
 
-The Android and Pages QR modules call `https://e24-qr-api.ah0788767.workers.dev` by default (override with `window.E24_QR_API_URL`). Check `/health`; it must report `firebaseApiKey`, `firebaseProjectId`, `serviceAccount`, and `firebaseStorageBucket` as true.
+The Android and Pages QR modules call `https://e24-qr-api.ah0788767.workers.dev` by default (override with `window.E24_QR_API_URL`). Check `/health`; `firebaseApiKey`, `firebaseProjectId`, and `serviceAccount` must be true.
 
-## Important
+## Privacy and limitations
 
-- The Storage bucket must remain private; do not enable public access or expose object URLs/keys.
-- Firebase Storage Rules do not constrain the Worker service account; protect the Worker secret and its IAM permissions.
-- NID and selfie data are sensitive. Restrict staff access, set a retention/deletion policy, and never log image data or full NID numbers.
+- No Firebase Storage bucket, R2 bucket, public image URL, or bucket permission is used.
+- Firestore's 1 MiB per-document limit is why each image has its own document. Large images are rejected; the frontend compresses images before upload.
+- KYC images are sensitive. Keep Firestore access restricted, do not log image data or full NID numbers, and define a retention/deletion policy.
+- The Worker service account must be protected. Server-side Firestore access is governed by IAM/service-account credentials, not client Firestore rules.
 - Do not deploy or modify the existing OTP, Admin, SMS-wallet, or payment Workers for this QR API setup.
 - The Worker must be deployed and configured before live submission/status/review can work. Do not describe the current UI as a live application system until it has been tested end-to-end.
