@@ -245,3 +245,7 @@ body.e24-qr-liveness-active .e24-qr-wizard{overflow:visible!important}
 .e24-qr-camera-frame.e24-qr-live-fullscreen .e24-qr-face-outline{inset:5% 4% 24%!important;}
 .e24-qr-camera-frame.e24-qr-live-fullscreen .e24-qr-face-outline svg{max-width:420px!important;}
 @media(max-width:380px){.e24-qr-camera-frame.e24-qr-live-fullscreen .e24-qr-live-demo{left:8px!important;right:8px!important;bottom:calc(env(safe-area-inset-bottom,0px) + 14px)!important;min-height:96px!important;padding:8px 10px!important;gap:8px!important}.e24-qr-camera-frame.e24-qr-live-fullscreen .e24-qr-live-demo-art{width:78px!important;height:78px!important;flex-basis:78px!important}.e24-qr-camera-frame.e24-qr-live-fullscreen .e24-qr-live-demo-copy h3{font-size:14px!important}.e24-qr-camera-frame.e24-qr-live-fullscreen .e24-qr-live-demo-copy p{font-size:10px!important}}
+
+/* Give the face guide extra horizontal room for gentle head turns. */
+.e24-qr-camera-frame.e24-qr-live-fullscreen .e24-qr-face-outline{inset:3% -2% 25%!important;}
+.e24-qr-camera-frame.e24-qr-live-fullscreen .e24-qr-face-outline svg{width:112%!important;max-width:520px!important;height:100%!important;overflow:visible!important;}
