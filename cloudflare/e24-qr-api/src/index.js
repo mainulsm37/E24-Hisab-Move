@@ -111,15 +111,14 @@ async function callerRole(env, token, user) {
   const value = decodeFields(role.data.fields || {});
   return value.active === true && ["full", "limited"].includes(value.role) ? value.role : "user";
 }
-function parseImage(dataUrl, name) {
+function parseImage(dataUrl) {
   if (typeof dataUrl !== "string") throw fail("DOCUMENT_REQUIRED");
   const match = dataUrl.match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+={0,2})$/);
   if (!match) throw fail("INVALID_IMAGE_FORMAT");
   const binary = atob(match[2]);
-  if (binary.length > 3 * 1024 * 1024) throw fail("IMAGE_TOO_LARGE");
-  const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
-  const ext = match[1] === "jpeg" ? "jpg" : match[1];
-  return { bytes, contentType: "image/" + match[1], key: name + "." + ext };
+  // Store each image in its own Firestore document, below the 1 MiB document limit.
+  if (dataUrl.length > 600000 || binary.length > 450 * 1024) throw fail("IMAGE_TOO_LARGE");
+  return { dataUrl, contentType: "image/" + match[1] };
 }
 async function readBody(request) {
   const length = Number(request.headers.get("Content-Length") || 0);
@@ -129,7 +128,6 @@ async function readBody(request) {
   try { return JSON.parse(raw); } catch (_) { throw fail("INVALID_JSON"); }
 }
 async function saveApplication(request, env, user, token) {
-  if (!env.KYC_BUCKET) throw fail("R2_BUCKET_NOT_BOUND", 503);
   const body = await readBody(request);
   const fields = body.fields || {};
   const required = ["nidNumber", "dateOfBirth", "businessName", "businessType", "businessAddress", "mobile"];
@@ -151,14 +149,17 @@ async function saveApplication(request, env, user, token) {
   const id = crypto.randomUUID();
   const now = new Date().toISOString();
   const stored = {};
-  const uploaded = [];
+  const savedImageDocs = [];
   try {
     for (const name of expected) {
-      const image = parseImage(documents[name], name);
-      const key = "qr-kyc/" + user.uid + "/" + id + "/" + image.key;
-      await env.KYC_BUCKET.put(key, image.bytes, { httpMetadata: { contentType: image.contentType, cacheControl: "private, no-store" }, customMetadata: { ownerUid: user.uid, applicationId: id, documentType: name } });
-      uploaded.push(key);
-      stored[name] = { key, contentType: image.contentType };
+      const image = parseImage(documents[name]);
+      const imageDocId = user.uid + "_" + id + "_" + name;
+      const imagePath = "qrApplicationDocuments/" + encodeURIComponent(imageDocId);
+      await firestore(env, token, imagePath, { method: "PATCH", body: { fields: encodeFields({
+        uid: user.uid, applicationId: id, type: name, dataUrl: image.dataUrl, contentType: image.contentType
+      }) } });
+      savedImageDocs.push(imagePath);
+      stored[name] = { available: true };
     }
     const record = {
       applicationId: id, uid: user.uid, email: user.email,
@@ -186,7 +187,7 @@ async function saveApplication(request, env, user, token) {
     if (!commit.ok) throw fail("APPLICATION_SAVE_FAILED", 500);
     return { success: true, applicationId: id, status: "PENDING" };
   } catch (error) {
-    await Promise.all(uploaded.map(key => env.KYC_BUCKET.delete(key).catch(() => {})));
+    await Promise.all(savedImageDocs.map(path => firestore(env, token, path, { method: "DELETE", allow404: true }).catch(() => {})));
     throw error;
   }
 }
@@ -232,11 +233,18 @@ async function serveDocument(request, env, user, token, uid, docType) {
   const result = await firestore(env, token, "qrApplications/" + encodeURIComponent(uid));
   const app = decodeFields(result.data.fields || {});
   const doc = app.documents && app.documents[docType];
-  if (!doc || !doc.key) throw fail("DOCUMENT_NOT_FOUND", 404);
-  const object = await env.KYC_BUCKET.get(doc.key);
-  if (!object) throw fail("DOCUMENT_NOT_FOUND", 404);
-  return new Response(object.body, { headers: {
-    "Content-Type": doc.contentType || "application/octet-stream",
+  if (!doc || !doc.available) throw fail("DOCUMENT_NOT_FOUND", 404);
+  const imagePath = "qrApplicationDocuments/" + encodeURIComponent(uid + "_" + app.applicationId + "_" + docType);
+  const imageResult = await firestore(env, token, imagePath, { allow404: true });
+  if (imageResult.status === 404) throw fail("DOCUMENT_NOT_FOUND", 404);
+  const imageRecord = decodeFields(imageResult.data.fields || {});
+  if (imageRecord.uid !== uid || imageRecord.applicationId !== app.applicationId || imageRecord.type !== docType) throw fail("DOCUMENT_NOT_FOUND", 404);
+  const match = String(imageRecord.dataUrl || "").match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+={0,2})$/);
+  if (!match) throw fail("DOCUMENT_NOT_FOUND", 404);
+  const binary = atob(match[2]);
+  const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+  return new Response(bytes, { headers: {
+    "Content-Type": imageRecord.contentType || "application/octet-stream",
     "Cache-Control": "private, no-store",
     "Access-Control-Allow-Origin": originFor(request, env),
     "Vary": "Origin",
@@ -252,11 +260,11 @@ async function handle(request, env) {
   }});
   const url = new URL(request.url);
   if (url.pathname === "/health" && request.method === "GET") {
-    return json({ success: !!(env.FIREBASE_API_KEY && env.FIREBASE_PROJECT_ID && env.FIREBASE_SERVICE_ACCOUNT && env.KYC_BUCKET), service: "e24-qr-api",
-      configured: { firebaseApiKey: !!env.FIREBASE_API_KEY, firebaseProjectId: !!env.FIREBASE_PROJECT_ID, serviceAccount: !!env.FIREBASE_SERVICE_ACCOUNT, r2Bucket: !!env.KYC_BUCKET } }, 200, origin);
+    return json({ success: !!(env.FIREBASE_API_KEY && env.FIREBASE_PROJECT_ID && env.FIREBASE_SERVICE_ACCOUNT), service: "e24-qr-api",
+      configured: { firebaseApiKey: !!env.FIREBASE_API_KEY, firebaseProjectId: !!env.FIREBASE_PROJECT_ID, serviceAccount: !!env.FIREBASE_SERVICE_ACCOUNT, firestoreImageStorage: true } }, 200, origin);
   }
   try {
-    if (!env.FIREBASE_API_KEY || !env.FIREBASE_PROJECT_ID || !env.FIREBASE_SERVICE_ACCOUNT || !env.KYC_BUCKET) throw fail("WORKER_CONFIG_MISSING", 503);
+    if (!env.FIREBASE_API_KEY || !env.FIREBASE_PROJECT_ID || !env.FIREBASE_SERVICE_ACCOUNT) throw fail("WORKER_CONFIG_MISSING", 503);
     const user = await verifyUser(request, env);
     const token = await googleToken(env);
     if (url.pathname === "/applications" && request.method === "POST") return json(await saveApplication(request, env, user, token), 201, origin);
