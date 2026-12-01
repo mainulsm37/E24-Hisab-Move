@@ -249,3 +249,11 @@ body.e24-qr-liveness-active .e24-qr-wizard{overflow:visible!important}
 /* Give the face guide extra horizontal room for gentle head turns. */
 .e24-qr-camera-frame.e24-qr-live-fullscreen .e24-qr-face-outline{inset:3% -2% 25%!important;}
 .e24-qr-camera-frame.e24-qr-live-fullscreen .e24-qr-face-outline svg{width:112%!important;max-width:520px!important;height:100%!important;overflow:visible!important;}
+
+/* Visible up/down cartoon motion synced with the SDK's current liveness challenge. */
+.e24-qr-live-demo-art.pitch-up .e24-cartoon-head{animation:e24CartoonPitchUp 1.15s ease-in-out infinite!important}
+.e24-qr-live-demo-art.pitch-down .e24-cartoon-head{animation:e24CartoonPitchDown 1.15s ease-in-out infinite!important}
+@keyframes e24CartoonPitchUp{0%,100%{transform:translateY(0) rotate(0)}45%,70%{transform:translateY(-13px) rotate(-5deg)}}
+@keyframes e24CartoonPitchDown{0%,100%{transform:translateY(0) rotate(0)}45%,70%{transform:translateY(10px) rotate(5deg)}}
+.e24-qr-camera-frame.e24-qr-live-fullscreen .e24-qr-live-demo-art.pitch-up .e24-cartoon-head{animation:e24CartoonPitchUp 1.15s ease-in-out infinite!important}
+.e24-qr-camera-frame.e24-qr-live-fullscreen .e24-qr-live-demo-art.pitch-down .e24-cartoon-head{animation:e24CartoonPitchDown 1.15s ease-in-out infinite!important}
