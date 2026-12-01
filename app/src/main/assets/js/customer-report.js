@@ -4,7 +4,8 @@
 
   function renderCustomerReport(options) {
     const list = document.getElementById("customer-report-rows");
-    if (!list) return;
+    const totalFooter = document.getElementById("customer-report-total");
+    if (!list || !totalFooter) return;
 
     const customer = options && options.customer;
     const rows = (options && options.rows) || [];
@@ -15,6 +16,7 @@
 
     if (!customer) {
       list.innerHTML = '<tr><td class="e24-report-empty" colspan="3">প্রথমে একজন গ্রাহক নির্বাচন করুন।</td></tr>';
+      totalFooter.innerHTML = "";
       return;
     }
 
@@ -72,16 +74,16 @@
     });
 
     if (bodyRows.length) {
-      bodyRows.push(
+      list.innerHTML = bodyRows.join("");
+      totalFooter.innerHTML =
         '<tr class="e24-report-total">' +
         '<td class="e24-report-total-label">মোট</td>' +
         '<td class="e24-report-gave">' + money(totalGave) + '</td>' +
         '<td class="e24-report-got">' + money(totalGot) + '</td>' +
-        '</tr>'
-      );
-      list.innerHTML = bodyRows.join("");
+        '</tr>';
     } else {
       list.innerHTML = '<tr><td class="e24-report-empty" colspan="3">এই গ্রাহকের কোনো লেনদেন নেই</td></tr>';
+      totalFooter.innerHTML = "";
     }
 
     loadImages(list);
@@ -94,8 +96,8 @@
     return [
       "লেনদেনের রিপোর্ট",
       "গ্রাহক: " + name,
-      "মোট দিলাম: " + totalGave.toLocaleString("bn-BD") + " টাকা",
-      "মোট পেলাম: " + totalGot.toLocaleString("bn-BD") + " টাকা",
+      "মোট বিক্রি করলাম: " + totalGave.toLocaleString("bn-BD") + " টাকা",
+      "মোট জমা নিলাম: " + totalGot.toLocaleString("bn-BD") + " টাকা",
       (due >= 0 ? "বর্তমান পাওনা: " : "অগ্রিম জমা: ") + Math.abs(due).toLocaleString("bn-BD") + " টাকা",
       "মোট লেনদেন: " + rows.length
     ].join("\n");
