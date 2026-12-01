@@ -281,3 +281,17 @@ body.e24-qr-liveness-active .e24-qr-wizard{overflow:visible!important}
 .e24-qr-camera-frame.e24-qr-selfie-mode .e24-qr-face-instructions>b{font-size:9px!important;margin:0 0 3px!important;}
 .e24-qr-camera-frame.e24-qr-selfie-mode .e24-qr-face-instructions ol{gap:3px!important;}
 .e24-qr-camera-frame.e24-qr-selfie-mode .e24-qr-face-instructions li{font-size:8px!important;line-height:1.15!important;padding:4px 2px!important;border-radius:5px!important;}
+
+
+/* Selfie liveness guide is placed below the camera, never over the camera view. */
+.e24-qr-camera-card .e24-qr-live-demo.e24-qr-live-demo{position:relative!important;inset:auto!important;z-index:1!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:9px!important;margin-top:9px!important;padding:8px 10px!important;border:1px solid #dce8df!important;border-radius:10px!important;background:#f5faf6!important;color:#173d2b!important;text-align:left!important;overflow:visible!important;}
+.e24-qr-camera-card .e24-qr-live-demo[hidden]{display:none!important;}
+.e24-qr-camera-card .e24-qr-live-demo-art{width:58px!important;height:58px!important;flex:0 0 58px!important;}
+.e24-qr-camera-card .e24-qr-live-demo-copy{flex:1!important;min-width:0!important;}
+.e24-qr-camera-card .e24-qr-live-demo-copy h3{font-size:12px!important;line-height:1.25!important;color:#173d2b!important;}
+.e24-qr-camera-card .e24-qr-live-demo-copy p{font-size:10px!important;line-height:1.35!important;color:#486354!important;margin:2px 0!important;}
+.e24-qr-camera-card .e24-qr-live-demo-tag{display:none!important;}
+.e24-qr-camera-card .e24-qr-liveness-status{position:relative!important;inset:auto!important;width:100%!important;margin:8px 0 0!important;padding:8px 10px!important;border-radius:10px!important;}
+.e24-qr-camera-card .e24-qr-liveness-status b{font-size:11px!important;}
+.e24-qr-camera-card .e24-qr-liveness-status span{font-size:10px!important;line-height:1.35!important;}
+.e24-qr-camera-card .e24-qr-liveness-status button{min-height:32px!important;font-size:11px!important;}
