@@ -1,3 +1,12 @@
+/*
+ * E24 PAGE 12 — CUSTOMER REPORT STYLES
+ * STEP 1: Base typography, colors, buttons, and table appearance.
+ * STEP 2: Fixed top controls and fixed column headings.
+ * STEP 3: Middle transaction list owns vertical scrolling.
+ * STEP 4: Total row stays fixed above the app bottom navigation.
+ * STEP 5: Responsive compact controls, centered amounts, and print layout.
+ * Keep this file identical in docs/ and app/src/main/assets/.
+ */
 /* Page 12 customer report — isolated styles */
 #page-12.e24-customer-report-page {
   padding: 0 !important;
