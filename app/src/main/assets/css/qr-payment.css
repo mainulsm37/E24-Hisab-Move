@@ -187,3 +187,9 @@ body.e24-qr-liveness-active .e24-qr-wizard{overflow:visible!important}
 
 /* No cartoon/demo artwork in the real camera liveness flow. */
 .e24-qr-camera-frame .e24-qr-live-demo{display:none!important;visibility:hidden!important}
+
+
+/* Liveness progress is drawn directly along the white face-guide stroke. */
+.e24-qr-camera-frame.e24-qr-live-fullscreen .e24-qr-face-guide-base{stroke:rgba(255,255,255,.42)!important;}
+.e24-qr-camera-frame.e24-qr-live-fullscreen #e24-qr-face-progress-stroke{stroke:#fff!important;stroke-width:5.5!important;stroke-linecap:round!important;stroke-linejoin:round!important;filter:drop-shadow(0 0 4px rgba(255,255,255,.95));transition:stroke-dashoffset .28s ease!important;}
+.e24-qr-camera-frame.e24-qr-live-fullscreen .e24-qr-liveness-progress{display:none!important;}
