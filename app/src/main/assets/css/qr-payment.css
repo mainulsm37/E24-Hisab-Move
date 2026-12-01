@@ -145,3 +145,14 @@
 .e24-qr-camera-card>.e24-qr-liveness-status .e24-qr-liveness-progress-meta small{color:#52645a}
 .e24-qr-camera-card>.e24-qr-liveness-status .e24-qr-liveness-progress-track{background:rgba(120,140,130,.22)}
 @media(prefers-color-scheme:dark){.e24-qr-camera-card>.e24-qr-liveness-status{background:#202d26;border-color:#3d5948;color:#e5f5e9}.e24-qr-camera-card>.e24-qr-liveness-status>b,.e24-qr-camera-card>.e24-qr-liveness-status>span,.e24-qr-camera-card>.e24-qr-liveness-status .e24-qr-liveness-progress-meta{color:#e5f5e9}.e24-qr-camera-card>.e24-qr-liveness-status .e24-qr-liveness-progress-meta small{color:#c4d8ca}}
+
+
+/* Cartoon stays INSIDE the live camera preview as a compact translucent overlay. */
+.e24-qr-camera-frame>.e24-qr-live-demo{position:absolute!important;inset:5px 5px auto!important;z-index:6;width:auto!important;height:auto!important;min-height:0!important;max-height:58%;padding:5px 8px 7px!important;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px!important;overflow:hidden;background:linear-gradient(180deg,rgba(246,252,248,.88),rgba(246,252,248,.58) 72%,rgba(246,252,248,0))!important;border-radius:10px!important;box-sizing:border-box;color:#173d2b!important;text-align:center;pointer-events:auto}
+.e24-qr-camera-frame>.e24-qr-live-demo .e24-qr-live-demo-tag{font-size:9px;padding:2px 7px}
+.e24-qr-camera-frame>.e24-qr-live-demo .e24-qr-live-demo-art{width:100px!important;height:88px!important;flex:none}
+.e24-qr-camera-frame>.e24-qr-live-demo h3{font-size:11px!important;line-height:1.2;color:#173d2b!important}
+.e24-qr-camera-frame>.e24-qr-live-demo p{max-width:260px;font-size:9px!important;line-height:1.25;margin:0!important;color:#294a38!important}
+.e24-qr-camera-frame>.e24-qr-live-demo button{width:auto!important;min-height:26px!important;padding:3px 12px!important;font-size:10px!important;margin-top:2px}
+.e24-qr-camera-frame>.e24-qr-live-demo[hidden]{display:none!important}
+@media(prefers-color-scheme:dark){.e24-qr-camera-frame>.e24-qr-live-demo{background:linear-gradient(180deg,rgba(25,43,32,.9),rgba(25,43,32,.58) 72%,rgba(25,43,32,0))!important;color:#f2fff5!important}.e24-qr-camera-frame>.e24-qr-live-demo h3,.e24-qr-camera-frame>.e24-qr-live-demo p{color:#f2fff5!important}}
