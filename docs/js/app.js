@@ -2336,7 +2336,14 @@ function printLedger() {
       };
     };
   }
-  window.e24BackFromTransaction = () => switchPage(e24TransactionReturnPage);
+  window.e24BackFromTransaction = () => {
+    const detail = document.querySelector("#page-13 .e24-tx-detail");
+    if (detail?.classList.contains("e24-tx-detail-editing")) {
+      e24RenderReportTransactionDetail();
+      return;
+    }
+    switchPage(e24TransactionReturnPage);
+  };
   window.e24OpenReportTransaction = (id, returnPage = "3") => {
     const activePage = document.querySelector(".app-page.active-page");
     const activePageId = activePage && activePage.id.match(/^page-(\d+)$/);
