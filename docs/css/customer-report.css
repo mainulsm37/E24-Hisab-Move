@@ -355,7 +355,7 @@ body.e24-customer-report-active .screen-body {
   height:0 !important;
   min-height:0 !important;
   max-height:none !important;
-  padding:94px 0 88px !important;
+  padding:94px 0 0 !important;
   overflow:hidden !important;
   box-sizing:border-box !important;
 }
