@@ -7,6 +7,6 @@ FIREBASE_PROJECT_ID = "e24-hisab"
 FIREBASE_API_KEY = "AIzaSyCQbMapGDCxtxukp6ao92Bi8di5qer2gS4"
 ALLOWED_ORIGINS = "https://mainulsm37.github.io,https://mainulru.github.io,null"
 
-[[r2_buckets]]
-binding = "KYC_BUCKET"
-bucket_name = "e24-hisab-qr-kyc"
+# Set this to the Firebase Storage bucket name shown in Firebase Console.
+# Example formats: e24-hisab.firebasestorage.app or e24-hisab.appspot.com
+# FIREBASE_STORAGE_BUCKET = "your-project.firebasestorage.app"
