@@ -2244,8 +2244,11 @@ function e24RenderPage13() {
       let activeField = "e24-edit-gave";
       const gaveInput = document.getElementById("e24-edit-gave");
       const gotInput = document.getElementById("e24-edit-got");
+      let calcExpression = "";
       const setActiveField = (id) => {
         activeField = id;
+        const selectedInput = document.getElementById(id);
+        calcExpression = selectedInput && /^\\d+$/.test(selectedInput.value) ? selectedInput.value : "";
         gaveInput.classList.toggle("e24-edit-active-amount", id === "e24-edit-gave");
         gotInput.classList.toggle("e24-edit-active-amount", id === "e24-edit-got");
       };
@@ -2276,7 +2279,6 @@ function e24RenderPage13() {
           values.push(op === "+" ? a + b : op === "-" ? a - b : op === "*" ? a * b : op === "/" ? (b ? a / b : NaN) : op === "%" ? (b ? a % b : NaN) : NaN);
         }
       };
-      let calcExpression = "";
       document.querySelectorAll("#page-13 [data-calc-key]").forEach((key) => {
         key.addEventListener("click", () => {
           const value = key.getAttribute("data-calc-key");
