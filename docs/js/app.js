@@ -2262,6 +2262,9 @@ function e24RenderPage13() {
         calcExpression = selectedInput && /^\d+$/.test(selectedInput.value) ? selectedInput.value : "";
         gaveInput.classList.toggle("e24-edit-active-amount", id === "e24-edit-gave");
         gotInput.classList.toggle("e24-edit-active-amount", id === "e24-edit-got");
+        document.getElementById("e24-edit-gave-box")?.classList.toggle("active", id === "e24-edit-gave");
+        document.getElementById("e24-edit-got-box")?.classList.toggle("active", id === "e24-edit-got");
+        document.getElementById("e24-edit-note-box")?.classList.toggle("active", id === "e24-edit-note");
       };
       gaveInput.addEventListener("click", () => setActiveField("e24-edit-gave"));
       gotInput.addEventListener("click", () => setActiveField("e24-edit-got"));
