@@ -2230,22 +2230,22 @@ function e24RenderPage13() {
           esc(safeCustomerPhoto(customer.photo)) +
           '" alt="গ্রাহকের ছবি">'
         : '<span class="e24-tx-edit-avatar"><i class="fa-solid fa-store"></i></span>';
-      area.innerHTML = \`<div class="e24-tx-edit-form e24-edit-reference-screen">
+      area.innerHTML = `<div class="e24-tx-edit-form e24-edit-reference-screen">
             <div class="e24-edit-form-section">
               <div class="e24-edit-amount-row">
                 <div class="e24-edit-input-box active" id="e24-edit-gave-box" role="button" tabindex="0">
                   <span class="e24-edit-floating-label">দিলাম/বেচা</span><span class="e24-edit-currency">৳</span>
-                  <input type="text" id="e24-edit-gave" class="e24-edit-amount-input" value="\${gave}" readonly>
+                  <input type="text" id="e24-edit-gave" class="e24-edit-amount-input" value="${gave}" readonly>
                 </div>
                 <div class="e24-edit-input-box" id="e24-edit-got-box" role="button" tabindex="0">
                   <span class="e24-edit-floating-label">পেলাম</span><span class="e24-edit-currency">৳</span>
-                  <input type="text" id="e24-edit-got" class="e24-edit-amount-input" value="\${got}" readonly>
+                  <input type="text" id="e24-edit-got" class="e24-edit-amount-input" value="${got}" readonly>
                 </div>
               </div>
               <div class="e24-edit-note-box" id="e24-edit-note-box">
                 <span class="e24-edit-note-floating-label">বিবরণ</span>
                 <i class="fa-regular fa-note-sticky"></i>
-                <input type="text" id="e24-edit-note" placeholder="বিবরণ" value="\${esc(t.note || "")}">
+                <input type="text" id="e24-edit-note" placeholder="বিবরণ" value="${esc(t.note || "")}">
               </div>
               <div class="e24-edit-photo-area">
                 <button type="button" class="e24-edit-photo-btn" id="e24-edit-camera"><i class="fa-solid fa-camera-rotate"></i><span>ছবি</span></button>
@@ -2263,13 +2263,13 @@ function e24RenderPage13() {
                 <button type="button" class="e24-edit-key" data-calc-key="⌫"><i class="fa-solid fa-delete-left"></i></button><button type="button" class="e24-edit-key" data-calc-key="0">0</button><button type="button" class="e24-edit-key" data-calc-key=".">.</button><button type="button" class="e24-edit-key e24-edit-key-pink" data-calc-key="=">=</button>
               </div>
               <div class="e24-edit-text-keyboard" id="e24-edit-text-keyboard">
-                <div class="e24-edit-kb-row">\${"qwertyuiop".split("").map((ch) => '<button type="button" class="e24-edit-kb-key" data-note-char="' + ch + '">' + ch + '</button>').join("")}</div>
-                <div class="e24-edit-kb-row">\${"asdfghjkl".split("").map((ch) => '<button type="button" class="e24-edit-kb-key" data-note-char="' + ch + '">' + ch + '</button>').join("")}</div>
-                <div class="e24-edit-kb-row"><button type="button" class="e24-edit-kb-key e24-edit-kb-wide" id="e24-edit-show-calculator"><i class="fa-solid fa-calculator"></i></button>\${"zxcvbnm".split("").map((ch) => '<button type="button" class="e24-edit-kb-key" data-note-char="' + ch + '">' + ch + '</button>').join("")}<button type="button" class="e24-edit-kb-key e24-edit-kb-wide" id="e24-edit-note-backspace"><i class="fa-solid fa-delete-left"></i></button></div>
+                <div class="e24-edit-kb-row">${"qwertyuiop".split("").map((ch) => '<button type="button" class="e24-edit-kb-key" data-note-char="' + ch + '">' + ch + '</button>').join("")}</div>
+                <div class="e24-edit-kb-row">${"asdfghjkl".split("").map((ch) => '<button type="button" class="e24-edit-kb-key" data-note-char="' + ch + '">' + ch + '</button>').join("")}</div>
+                <div class="e24-edit-kb-row"><button type="button" class="e24-edit-kb-key e24-edit-kb-wide" id="e24-edit-show-calculator"><i class="fa-solid fa-calculator"></i></button>${"zxcvbnm".split("").map((ch) => '<button type="button" class="e24-edit-kb-key" data-note-char="' + ch + '">' + ch + '</button>').join("")}<button type="button" class="e24-edit-kb-key e24-edit-kb-wide" id="e24-edit-note-backspace"><i class="fa-solid fa-delete-left"></i></button></div>
                 <div class="e24-edit-kb-row e24-edit-kb-last"><button type="button" class="e24-edit-kb-key e24-edit-kb-space" data-note-char=" ">English</button></div>
               </div>
             </div>
-          </div>\`;
+          </div>`;
       let activeField = "e24-edit-gave";
       const gaveInput = document.getElementById("e24-edit-gave");
       const gotInput = document.getElementById("e24-edit-got");
