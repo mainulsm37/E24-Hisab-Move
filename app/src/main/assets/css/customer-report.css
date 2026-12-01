@@ -98,18 +98,30 @@ body.e24-customer-report-active .phone-screen .screen-body{padding-top:0!importa
 #page-12 .customer-report-image[data-e24-image-id] {
   visibility: hidden;
 }
+/* Keep the original report header hook and use horizontal row dividers. */
+#page-12 .customer-report-head.e24-cr-ledger-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 70px 70px;
+  align-items: center;
+  column-gap: 6px;
+}
 #page-12 .e24-cr-ledger-head > :nth-child(2),
 #page-12 .e24-cr-ledger-head > :nth-child(3),
 #page-12 .customer-report-row > :nth-child(2),
 #page-12 .customer-report-row > :nth-child(3),
 #page-12 .e24-cr-total > :nth-child(2),
 #page-12 .e24-cr-total > :nth-child(3) {
-  min-height: 100%;
-  border-left: 1px solid #dce2e8;
-  padding-left: 5px;
+  min-height: 0;
+  border-left: 0;
+  padding-left: 0;
 }
 #page-12 .customer-report-row {
   min-height: 84px;
+  border-top: 0;
+  border-bottom: 1px solid #edf0f2;
+}
+#page-12 .customer-report-row:last-child {
+  border-bottom: 0;
 }
 @media (max-width: 520px) {
   #page-12 .customer-report-table {
