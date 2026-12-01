@@ -1,15 +1,21 @@
 <div class="app-page" id="page-12">
-  <div
-    class="customer-report-table"
-    aria-label="নির্বাচিত গ্রাহকের লেনদেন রিপোর্ট"
-  >
-    <div class="customer-report-head">
-      <div>লেনদেন বিবরণ</div>
-      <div>বিক্রি করলাম</div>
-      <div>জমা নিলাম</div>
-    </div>
-    <div id="customer-report-rows">
-      <div class="customer-report-empty">কোনো লেনদেন নেই</div>
-    </div>
+  <div class="customer-report-table" aria-label="নির্বাচিত গ্রাহকের লেনদেন রিপোর্ট">
+    <section class="e24-cr-shell">
+      <header class="e24-cr-header">
+        <button type="button" class="e24-cr-back" id="e24-cr-back" aria-label="ফিরে যান"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+        <div class="e24-cr-avatar" id="e24-cr-avatar" aria-hidden="true"><i class="fa-solid fa-user"></i></div>
+        <div class="e24-cr-customer"><strong id="e24-cr-customer-name">গ্রাহক</strong><small id="e24-cr-current-balance">বর্তমান হিসাব</small></div>
+        <button type="button" class="e24-cr-download" id="e24-cr-download"><i class="fa-solid fa-download" aria-hidden="true"></i><span>ডাউনলোড</span></button>
+      </header>
+      <div class="e24-cr-content">
+        <button type="button" class="e24-cr-reminder" id="e24-cr-reminder"><i class="fa-regular fa-bell" aria-hidden="true"></i><span>তাগাদা মেসেজ পাঠাই</span><i class="fa-solid fa-chevron-right e24-cr-reminder-arrow" aria-hidden="true"></i></button>
+        <div class="e24-cr-share-row"><span><i class="fa-solid fa-share-nodes" aria-hidden="true"></i> রিপোর্ট শেয়ার</span><label class="e24-cr-switch" aria-label="রিপোর্ট শেয়ার অপশন"><input type="checkbox" id="e24-cr-share-toggle" checked><span class="e24-cr-switch-track"></span></label></div>
+        <div class="e24-cr-ledger">
+          <div class="e24-cr-ledger-head"><div>লেনদেনের বিবরণ</div><div>দিলাম</div><div>পেলাম</div></div>
+          <div id="customer-report-rows" class="e24-cr-rows"><div class="customer-report-empty">লেনদেন লোড হচ্ছে...</div></div>
+          <div class="e24-cr-total" id="e24-cr-total" hidden><strong>সর্বমোট</strong><strong id="e24-cr-total-given">৳ ০</strong><strong id="e24-cr-total-received">৳ ০</strong></div>
+        </div>
+      </div>
+    </section>
   </div>
 </div>
