@@ -2205,16 +2205,99 @@ function e24RenderPage13() {
           esc(safeCustomerPhoto(customer.photo)) +
           '" alt="গ্রাহকের ছবি">'
         : '<span class="e24-tx-edit-avatar"><i class="fa-solid fa-store"></i></span>';
-      area.innerHTML = `<div class="e24-tx-edit-form">
-            <div class="e24-tx-edit-customer">${avatar}<span>${esc(customer?.name || "গ্রাহক")}</span></div>
-            <div class="e24-tx-edit-amounts">
-              <div><label for="e24-edit-gave">বিক্রি করলাম (৳)</label><input id="e24-edit-gave" type="number" min="0" step="1" inputmode="numeric" value="${gave}"></div>
-              <div><label for="e24-edit-got">জমা নিলাম (৳)</label><input id="e24-edit-got" type="number" min="0" step="1" inputmode="numeric" value="${got}"></div>
+      area.innerHTML = `<div class="e24-tx-edit-form e24-edit-screen">
+            <div class="e24-edit-profile">
+              <div class="e24-edit-profile-avatar">${avatar}</div>
+              <div class="e24-edit-profile-info"><strong>${esc(customer?.name || "গ্রাহক")}</strong><small>লেনদেন সম্পাদনা</small></div>
+              <div class="e24-edit-current-balance"><small>বর্তমান হিসাব</small><strong>${money((Number(gave) || 0) - (Number(got) || 0))}</strong></div>
             </div>
-            <div><label for="e24-edit-note">বিবরণ</label><textarea id="e24-edit-note" rows="3">${esc(t.note || "")}</textarea></div>
-            <div><label>লেনদেনের ছবি</label><input id="e24-edit-image-input" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden><button type="button" class="e24-tx-edit-camera" id="e24-edit-camera" aria-label="ক্যামেরা দিয়ে ছবি যোগ করুন"><i class="fa-solid fa-camera"></i><i class="fa-solid fa-circle-plus e24-tx-edit-camera-plus"></i></button><div id="e24-edit-image-preview"></div></div>
-            <div class="e24-tx-edit-save-row"><button type="button" class="btn btn-gray" id="e24-tx-edit-cancel">বাতিল</button><button type="button" class="btn btn-green" id="e24-tx-edit-save"><i class="fa-solid fa-floppy-disk"></i> সংরক্ষণ</button></div>
+            <div class="e24-edit-amount-grid">
+              <label class="e24-edit-amount-card e24-edit-gave-card" for="e24-edit-gave"><span>দিলাম / বেচা</span><small>৳</small><input id="e24-edit-gave" type="text" inputmode="none" readonly value="${gave}"></label>
+              <label class="e24-edit-amount-card e24-edit-got-card" for="e24-edit-got"><span>পেলাম</span><small>৳</small><input id="e24-edit-got" type="text" inputmode="none" readonly value="${got}"></label>
+            </div>
+            <label class="e24-edit-note-wrap" for="e24-edit-note"><span>বিবরণ</span><textarea id="e24-edit-note" rows="2" placeholder="লেনদেনের বিবরণ লিখুন">${esc(t.note || "")}</textarea></label>
+            <div class="e24-edit-photo-row">
+              <input id="e24-edit-image-input" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden>
+              <button type="button" class="e24-edit-photo-button" id="e24-edit-camera"><i class="fa-solid fa-camera"></i><span>ছবি যোগ করুন</span></button>
+              <div id="e24-edit-image-preview"></div>
+            </div>
+            <div class="e24-edit-calculator" aria-label="টাকার হিসাব ক্যালকুলেটর">
+              <div class="e24-edit-calculator-row">
+                <button type="button" data-calc-key="AC">AC</button><button type="button" data-calc-key="%">%</button><button type="button" data-calc-key="÷">÷</button><button type="button" data-calc-key="×">×</button>
+              </div>
+              <div class="e24-edit-calculator-row">
+                <button type="button" data-calc-key="7">7</button><button type="button" data-calc-key="8">8</button><button type="button" data-calc-key="9">9</button><button type="button" data-calc-key="−">−</button>
+              </div>
+              <div class="e24-edit-calculator-row">
+                <button type="button" data-calc-key="4">4</button><button type="button" data-calc-key="5">5</button><button type="button" data-calc-key="6">6</button><button type="button" data-calc-key="+">+</button>
+              </div>
+              <div class="e24-edit-calculator-row">
+                <button type="button" data-calc-key="1">1</button><button type="button" data-calc-key="2">2</button><button type="button" data-calc-key="3">3</button><button type="button" data-calc-key="⌫">⌫</button>
+              </div>
+              <div class="e24-edit-calculator-row">
+                <button type="button" data-calc-key="0">0</button><button type="button" data-calc-key="00">00</button><button type="button" data-calc-key="=" class="e24-edit-equals">=</button>
+              </div>
+            </div>
+            <div class="e24-tx-edit-save-row e24-edit-footer-actions"><button type="button" class="btn btn-gray" id="e24-tx-edit-cancel">বাতিল</button><button type="button" class="btn btn-green" id="e24-tx-edit-save">পরবর্তী</button></div>
           </div>`;
+      let activeField = "e24-edit-gave";
+      const gaveInput = document.getElementById("e24-edit-gave");
+      const gotInput = document.getElementById("e24-edit-got");
+      const setActiveField = (id) => {
+        activeField = id;
+        gaveInput.classList.toggle("e24-edit-active-amount", id === "e24-edit-gave");
+        gotInput.classList.toggle("e24-edit-active-amount", id === "e24-edit-got");
+      };
+      gaveInput.addEventListener("click", () => setActiveField("e24-edit-gave"));
+      gotInput.addEventListener("click", () => setActiveField("e24-edit-got"));
+      setActiveField("e24-edit-gave");
+      const calculateAmount = (expression) => {
+        const tokens = String(expression).replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-").match(/(?:\d+(?:\.\d+)?|[+*/%()-])/g);
+        if (!tokens || tokens.join("") !== String(expression).replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-").replace(/\s/g, "")) return null;
+        const values = [], ops = [], precedence = (op) => (op === "+" || op === "-" ? 1 : 2);
+        for (const token of tokens) {
+          if (/^\d/.test(token)) values.push(Number(token));
+          else if (token === "(") ops.push(token);
+          else if (token === ")") {
+            while (ops.length && ops[ops.length - 1] !== "(") applyOperator();
+            if (ops.pop() !== "(") return null;
+          } else {
+            while (ops.length && ops[ops.length - 1] !== "(" && precedence(ops[ops.length - 1]) >= precedence(token)) applyOperator();
+            ops.push(token);
+          }
+        }
+        while (ops.length) { if (ops[ops.length - 1] === "(") return null; applyOperator(); }
+        const result = values.length === 1 ? values[0] : NaN;
+        return Number.isFinite(result) && result >= 0 && Number.isSafeInteger(result) ? result : null;
+        function applyOperator() {
+          const op = ops.pop(), b = values.pop(), a = values.pop();
+          if (a === undefined || b === undefined) { values.push(NaN); return; }
+          values.push(op === "+" ? a + b : op === "-" ? a - b : op === "*" ? a * b : op === "/" ? (b ? a / b : NaN) : op === "%" ? (b ? a % b : NaN) : NaN);
+        }
+      };
+      let calcExpression = "";
+      document.querySelectorAll("#page-13 [data-calc-key]").forEach((key) => {
+        key.addEventListener("click", () => {
+          const value = key.getAttribute("data-calc-key");
+          const input = document.getElementById(activeField);
+          if (!input) return;
+          if (value === "AC") calcExpression = "";
+          else if (value === "⌫") calcExpression = calcExpression.slice(0, -1);
+          else if (value === "=") {
+            const result = calculateAmount(calcExpression);
+            if (result === null) { showToast("সঠিক হিসাব লিখুন"); return; }
+            input.value = String(result);
+            calcExpression = String(result);
+            return;
+          } else {
+            const token = value === "×" ? "*" : value === "÷" ? "/" : value === "−" ? "-" : value;
+            if (/^\d+$/.test(token) || ["+", "-", "*", "/", "%"].includes(token)) calcExpression += token;
+          }
+          input.value = calcExpression.replace(/\*/g, "×").replace(/\//g, "÷").replace(/-/g, "−");
+          input.value = input.value.replace(/[×÷+%−]+$/, "") || "0";
+          if (value === "AC" || value === "⌫") input.value = calcExpression.replace(/\*/g, "×").replace(/\//g, "÷").replace(/-/g, "−") || "0";
+        });
+      });
       const preview = document.getElementById("e24-edit-image-preview");
       const renderPreview = () => {
         preview.innerHTML = editImage
@@ -2309,7 +2392,7 @@ function e24RenderPage13() {
       document.getElementById("e24-tx-edit-cancel").onclick = () =>
         e24RenderReportTransactionDetail();
       document.getElementById("e24-tx-edit-save").onclick = async () => {
-        const nextGave = Number(document.getElementById("e24-edit-gave").value),
+        const nextGave = Number(document.getElementById("e24-edit-gave").value.replace(/[×÷−]/g, (ch) => ch === "×" ? "*" : ch === "÷" ? "/" : "-")),
           nextGot = Number(document.getElementById("e24-edit-got").value),
           nextNote = document.getElementById("e24-edit-note").value.trim();
         if (
