@@ -257,3 +257,12 @@ body.e24-qr-liveness-active .e24-qr-wizard{overflow:visible!important}
 @keyframes e24CartoonPitchDown{0%,100%{transform:translateY(0) rotate(0)}45%,70%{transform:translateY(10px) rotate(5deg)}}
 .e24-qr-camera-frame.e24-qr-live-fullscreen .e24-qr-live-demo-art.pitch-up .e24-cartoon-head{animation:e24CartoonPitchUp 1.15s ease-in-out infinite!important}
 .e24-qr-camera-frame.e24-qr-live-fullscreen .e24-qr-live-demo-art.pitch-down .e24-cartoon-head{animation:e24CartoonPitchDown 1.15s ease-in-out infinite!important}
+
+
+/* Keep selfie verification camera the same size as the earlier photo steps. */
+.e24-qr-camera-frame.e24-qr-selfie-mode .e24-qr-live-demo{position:absolute!important;inset:9px 9px auto!important;z-index:8!important;width:auto!important;height:auto!important;min-height:0!important;max-height:92px!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;padding:7px 9px!important;border:1px solid #ffffff45!important;border-radius:12px!important;background:rgba(9,15,22,.78)!important;color:#fff!important;backdrop-filter:blur(8px);text-align:left!important;overflow:hidden}
+.e24-qr-camera-frame.e24-qr-selfie-mode .e24-qr-live-demo[hidden]{display:none!important}
+.e24-qr-camera-frame.e24-qr-selfie-mode .e24-qr-live-demo-tag{display:none!important}
+.e24-qr-camera-frame.e24-qr-selfie-mode .e24-qr-live-demo-art{width:58px!important;height:58px!important;flex:0 0 58px!important}
+.e24-qr-camera-frame.e24-qr-selfie-mode .e24-qr-live-demo h3{font-size:12px!important;color:#fff!important;margin:0!important}
+.e24-qr-camera-frame.e24-qr-selfie-mode .e24-qr-live-demo p{font-size:10px!important;line-height:1.3!important;color:#f2f4f7!important;margin:2px 0 0!important}
