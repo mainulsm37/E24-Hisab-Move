@@ -3,7 +3,7 @@ function e24RenderPage13() {
     if (headerTitle) headerTitle.textContent = "লেনদেন";
     const page = document.getElementById("page-13"),
       t = (db.transactions || []).find(
-        (x) => String(x.id) === String(e24ReportSelectedTransactionId),
+        (x) => String(x.id) === String(window.e24ReportSelectedTransactionId),
       );
     if (!page) return;
     if (!t) {
@@ -101,7 +101,7 @@ function e24RenderPage13() {
         return;
       }
       refreshReport();
-      switchPage(e24TransactionReturnPage);
+      switchPage(window.e24TransactionReturnPage);
       showToast("লেনদেন ডিলেট করা হয়েছে", "success");
     };
     document.getElementById("e24-tx-edit").onclick = () => {
@@ -263,7 +263,7 @@ function e24RenderPage13() {
           }
         }
         refreshReport();
-        switchPage(e24TransactionReturnPage);
+        switchPage(window.e24TransactionReturnPage);
         showToast("লেনদেন আপডেট হয়েছে", "success");
       };
     };
