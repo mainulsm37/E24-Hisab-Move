@@ -2206,41 +2206,46 @@ function e24RenderPage13() {
           esc(safeCustomerPhoto(customer.photo)) +
           '" alt="গ্রাহকের ছবি">'
         : '<span class="e24-tx-edit-avatar"><i class="fa-solid fa-store"></i></span>';
-      area.innerHTML = `<div class="e24-tx-edit-form e24-edit-screen">
-            <div class="e24-edit-profile">
-              <div class="e24-edit-profile-avatar">${avatar}</div>
-              <div class="e24-edit-profile-info"><strong>${esc(customer?.name || "গ্রাহক")}</strong><small>লেনদেন সম্পাদনা</small></div>
-              <div class="e24-edit-current-balance"><small>বর্তমান হিসাব</small><strong>${currentBalance.due > 0 ? "পাবো " + money(currentBalance.due) : currentBalance.advance > 0 ? "দিব " + money(currentBalance.advance) : money(0)}</strong></div>
+      area.innerHTML = \`<div class="e24-tx-edit-form e24-edit-reference-screen">
+            <div class="e24-edit-form-section">
+              <div class="e24-edit-amount-row">
+                <div class="e24-edit-input-box active" id="e24-edit-gave-box" role="button" tabindex="0">
+                  <span class="e24-edit-floating-label">দিলাম/বেচা</span><span class="e24-edit-currency">৳</span>
+                  <input type="text" id="e24-edit-gave" class="e24-edit-amount-input" value="\${gave}" readonly>
+                </div>
+                <div class="e24-edit-input-box" id="e24-edit-got-box" role="button" tabindex="0">
+                  <span class="e24-edit-floating-label">পেলাম</span><span class="e24-edit-currency">৳</span>
+                  <input type="text" id="e24-edit-got" class="e24-edit-amount-input" value="\${got}" readonly>
+                </div>
+              </div>
+              <div class="e24-edit-note-box" id="e24-edit-note-box">
+                <span class="e24-edit-note-floating-label">বিবরণ</span>
+                <i class="fa-regular fa-note-sticky"></i>
+                <input type="text" id="e24-edit-note" placeholder="বিবরণ" value="\${esc(t.note || "")}">
+              </div>
+              <div class="e24-edit-photo-area">
+                <button type="button" class="e24-edit-photo-btn" id="e24-edit-camera"><i class="fa-solid fa-camera-rotate"></i><span>ছবি</span></button>
+                <input type="file" id="e24-edit-image-input" accept="image/jpeg,image/png,image/webp" capture="environment" hidden>
+                <div id="e24-edit-image-preview"></div>
+              </div>
+              <button type="button" class="e24-edit-next-btn" id="e24-tx-edit-save">পরবর্তী</button>
             </div>
-            <div class="e24-edit-amount-grid">
-              <label class="e24-edit-amount-card e24-edit-gave-card" for="e24-edit-gave"><span>দিলাম / বেচা</span><small>৳</small><input id="e24-edit-gave" type="text" inputmode="none" readonly value="${gave}"></label>
-              <label class="e24-edit-amount-card e24-edit-got-card" for="e24-edit-got"><span>পেলাম</span><small>৳</small><input id="e24-edit-got" type="text" inputmode="none" readonly value="${got}"></label>
-            </div>
-            <label class="e24-edit-note-wrap" for="e24-edit-note"><span>বিবরণ</span><textarea id="e24-edit-note" rows="2" placeholder="লেনদেনের বিবরণ লিখুন">${esc(t.note || "")}</textarea></label>
-            <div class="e24-edit-photo-row">
-              <input id="e24-edit-image-input" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden>
-              <button type="button" class="e24-edit-photo-button" id="e24-edit-camera"><i class="fa-solid fa-camera"></i><span>ছবি যোগ করুন</span></button>
-              <div id="e24-edit-image-preview"></div>
-            </div>
-            <div class="e24-edit-calculator" aria-label="টাকার হিসাব ক্যালকুলেটর">
-              <div class="e24-edit-calculator-row">
-                <button type="button" data-calc-key="AC">AC</button><button type="button" data-calc-key="%">%</button><button type="button" data-calc-key="÷">÷</button><button type="button" data-calc-key="×">×</button>
+            <div class="e24-edit-bottom-panel">
+              <div class="e24-edit-keypad" id="e24-edit-calc-keypad">
+                <button type="button" class="e24-edit-key" data-calc-key="AC">AC</button><button type="button" class="e24-edit-key" data-calc-key="%">%</button><button type="button" class="e24-edit-key" data-calc-key="÷">÷</button><button type="button" class="e24-edit-key" data-calc-key="×">X</button>
+                <button type="button" class="e24-edit-key" data-calc-key="7">7</button><button type="button" class="e24-edit-key" data-calc-key="8">8</button><button type="button" class="e24-edit-key" data-calc-key="9">9</button><button type="button" class="e24-edit-key" data-calc-key="−">-</button>
+                <button type="button" class="e24-edit-key" data-calc-key="4">4</button><button type="button" class="e24-edit-key" data-calc-key="5">5</button><button type="button" class="e24-edit-key" data-calc-key="6">6</button><button type="button" class="e24-edit-key e24-edit-key-pink e24-edit-key-span" data-calc-key="+">+</button>
+                <button type="button" class="e24-edit-key" data-calc-key="1">1</button><button type="button" class="e24-edit-key" data-calc-key="2">2</button><button type="button" class="e24-edit-key" data-calc-key="3">3</button>
+                <button type="button" class="e24-edit-key" data-calc-key="⌫"><i class="fa-solid fa-delete-left"></i></button><button type="button" class="e24-edit-key" data-calc-key="0">0</button><button type="button" class="e24-edit-key" data-calc-key=".">.</button><button type="button" class="e24-edit-key e24-edit-key-pink" data-calc-key="=">=</button>
               </div>
-              <div class="e24-edit-calculator-row">
-                <button type="button" data-calc-key="7">7</button><button type="button" data-calc-key="8">8</button><button type="button" data-calc-key="9">9</button><button type="button" data-calc-key="−">−</button>
-              </div>
-              <div class="e24-edit-calculator-row">
-                <button type="button" data-calc-key="4">4</button><button type="button" data-calc-key="5">5</button><button type="button" data-calc-key="6">6</button><button type="button" data-calc-key="+">+</button>
-              </div>
-              <div class="e24-edit-calculator-row">
-                <button type="button" data-calc-key="1">1</button><button type="button" data-calc-key="2">2</button><button type="button" data-calc-key="3">3</button><button type="button" data-calc-key="⌫">⌫</button>
-              </div>
-              <div class="e24-edit-calculator-row">
-                <button type="button" data-calc-key="0">0</button><button type="button" data-calc-key="00">00</button><button type="button" data-calc-key="=" class="e24-edit-equals">=</button>
+              <div class="e24-edit-text-keyboard" id="e24-edit-text-keyboard">
+                <div class="e24-edit-kb-row">\${"qwertyuiop".split("").map((ch) => '<button type="button" class="e24-edit-kb-key" data-note-char="' + ch + '">' + ch + '</button>').join("")}</div>
+                <div class="e24-edit-kb-row">\${"asdfghjkl".split("").map((ch) => '<button type="button" class="e24-edit-kb-key" data-note-char="' + ch + '">' + ch + '</button>').join("")}</div>
+                <div class="e24-edit-kb-row"><button type="button" class="e24-edit-kb-key e24-edit-kb-wide" id="e24-edit-show-calculator"><i class="fa-solid fa-calculator"></i></button>\${"zxcvbnm".split("").map((ch) => '<button type="button" class="e24-edit-kb-key" data-note-char="' + ch + '">' + ch + '</button>').join("")}<button type="button" class="e24-edit-kb-key e24-edit-kb-wide" id="e24-edit-note-backspace"><i class="fa-solid fa-delete-left"></i></button></div>
+                <div class="e24-edit-kb-row e24-edit-kb-last"><button type="button" class="e24-edit-kb-key e24-edit-kb-space" data-note-char=" ">English</button></div>
               </div>
             </div>
-            <div class="e24-tx-edit-save-row e24-edit-footer-actions"><button type="button" class="btn btn-gray" id="e24-tx-edit-cancel">বাতিল</button><button type="button" class="btn btn-green" id="e24-tx-edit-save">পরবর্তী</button></div>
-          </div>`;
+          </div>\`;
       let activeField = "e24-edit-gave";
       const gaveInput = document.getElementById("e24-edit-gave");
       const gotInput = document.getElementById("e24-edit-got");
@@ -2306,6 +2311,55 @@ function e24RenderPage13() {
           input.value = input.value.replace(/[×÷+%−]+$/, "") || "0";
           if (value === "AC" || value === "⌫") input.value = calcExpression.replace(/\*/g, "×").replace(/\//g, "÷").replace(/-/g, "−") || "0";
         });
+      });
+      const noteInput = document.getElementById("e24-edit-note");
+      const noteBox = document.getElementById("e24-edit-note-box");
+      const calcKeypad = document.getElementById("e24-edit-calc-keypad");
+      const textKeyboard = document.getElementById("e24-edit-text-keyboard");
+      const updateNoteState = () => noteBox.classList.toggle("has-value", noteInput.value.trim().length > 0);
+      noteBox.onclick = () => {
+        setActiveField("e24-edit-note");
+        calcKeypad.classList.add("hidden");
+        textKeyboard.classList.add("active");
+        noteInput.focus();
+      };
+      noteInput.addEventListener("input", updateNoteState);
+      updateNoteState();
+      document.querySelectorAll("#page-13 [data-note-char]").forEach((key) => key.addEventListener("click", () => {
+        const start = noteInput.selectionStart ?? noteInput.value.length;
+        const end = noteInput.selectionEnd ?? start;
+        const ch = key.getAttribute("data-note-char");
+        noteInput.value = noteInput.value.slice(0, start) + ch + noteInput.value.slice(end);
+        noteInput.setSelectionRange(start + ch.length, start + ch.length);
+        noteInput.dispatchEvent(new Event("input", { bubbles: true }));
+        noteInput.focus();
+      }));
+      document.getElementById("e24-edit-note-backspace").onclick = () => {
+        const start = noteInput.selectionStart ?? noteInput.value.length;
+        const end = noteInput.selectionEnd ?? start;
+        const from = start === end ? Math.max(0, start - 1) : start;
+        noteInput.value = noteInput.value.slice(0, from) + noteInput.value.slice(end);
+        noteInput.setSelectionRange(from, from);
+        noteInput.dispatchEvent(new Event("input", { bubbles: true }));
+        noteInput.focus();
+      };
+      document.getElementById("e24-edit-show-calculator").onclick = () => {
+        setActiveField("e24-edit-gave");
+        calcKeypad.classList.remove("hidden");
+        textKeyboard.classList.remove("active");
+      };
+      document.getElementById("e24-edit-gave-box").onclick = () => {
+        setActiveField("e24-edit-gave");
+        calcKeypad.classList.remove("hidden");
+        textKeyboard.classList.remove("active");
+      };
+      document.getElementById("e24-edit-got-box").onclick = () => {
+        setActiveField("e24-edit-got");
+        calcKeypad.classList.remove("hidden");
+        textKeyboard.classList.remove("active");
+      };
+      document.querySelectorAll("#page-13 [data-calc-key]").forEach((key) => {
+        if (key.getAttribute("data-calc-key") === ".") key.disabled = true;
       });
       const preview = document.getElementById("e24-edit-image-preview");
       const renderPreview = () => {
@@ -2398,8 +2452,8 @@ function e24RenderPage13() {
       document
         .querySelector("#page-13 .e24-tx-detail")
         ?.classList.add("e24-tx-detail-editing");
-      document.getElementById("e24-tx-edit-cancel").onclick = () =>
-        e24RenderReportTransactionDetail();
+      const cancelEdit = document.getElementById("e24-tx-edit-cancel");
+      if (cancelEdit) cancelEdit.onclick = () => e24RenderReportTransactionDetail();
       document.getElementById("e24-tx-edit-save").onclick = async () => {
         if (/[+*/%-]/.test(calcExpression)) {
           const calculated = calculateAmount(calcExpression);
