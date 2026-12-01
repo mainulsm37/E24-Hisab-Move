@@ -520,3 +520,34 @@ body.e24-customer-report-active #page-12 .e24-report-table-wrap {
   #page-12 .e24-report-share-label { font-size:8px !important; }
   #page-12 .e24-report-share-button { font-size:8px !important; padding:4px 3px; }
 }
+
+
+/* PAGE 12: matching compact backgrounds for both action items. */
+#page-12 .e24-report-reminder-wrap,
+#page-12 .e24-report-share-wrap {
+  justify-content:center;
+}
+#page-12 .e24-report-reminder {
+  width:auto !important;
+  min-height:36px !important;
+  margin:0 !important;
+  padding:6px 10px !important;
+  border-radius:8px !important;
+  background:#f8fafc !important;
+  white-space:nowrap !important;
+}
+#page-12 .e24-report-share-row {
+  width:auto !important;
+  min-height:36px !important;
+  padding:6px 8px !important;
+  border-radius:8px !important;
+  background:#f8fafc !important;
+  white-space:nowrap !important;
+}
+#page-12 .e24-report-share-label {
+  white-space:nowrap !important;
+}
+@media (max-width:360px) {
+  #page-12 .e24-report-reminder { padding:5px 6px !important; }
+  #page-12 .e24-report-share-row { padding:5px 5px !important; }
+}
