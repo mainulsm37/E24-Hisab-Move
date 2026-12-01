@@ -3321,6 +3321,7 @@ function printLedger() {
           img.style.width = "";
           img.style.height = "";
           img.style.opacity = "1";
+          img.style.visibility = "visible";
         }
         img.dataset.loaded = "1";
       } catch (err) {
@@ -3330,6 +3331,7 @@ function printLedger() {
       }
     };
     if ("IntersectionObserver" in window) {
+      const scrollRoot = container.closest(".e24-cr-content") || null;
       const observer = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
@@ -3339,11 +3341,11 @@ function printLedger() {
             }
           });
         },
-        { root: container, rootMargin: "180px 0px" },
+        { root: scrollRoot, rootMargin: "180px 0px" },
       );
       images.forEach((img) => observer.observe(img));
     } else {
-      Array.from(images).slice(0, 8).forEach(loadOne);
+      images.forEach(loadOne);
     }
   }
   window.printCustomerReport = () => {
