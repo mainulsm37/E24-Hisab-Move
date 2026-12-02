@@ -307,3 +307,13 @@ body.e24-qr-liveness-active .e24-qr-wizard{overflow:visible!important}
 .e24-qr-camera-frame .e24-qr-live-demo-tag,.e24-qr-camera-frame .e24-qr-live-demo-success{display:none!important;}
 .e24-qr-camera-frame .e24-qr-live-demo-art.pitch-up .e24-cartoon-head{animation:e24CartoonPitchUp 1.15s ease-in-out infinite!important;}
 .e24-qr-camera-frame .e24-qr-live-demo-art.pitch-down .e24-cartoon-head{animation:e24CartoonPitchDown 1.15s ease-in-out infinite!important;}
+
+
+/* Ensure the selfie cartoon sits visibly above the oval guide and camera overlays. */
+.e24-qr-camera-frame{isolation:isolate!important;}
+.e24-qr-camera-frame .e24-qr-live-demo{z-index:40!important;visibility:visible!important;pointer-events:none!important;}
+.e24-qr-camera-frame .e24-qr-face-outline{z-index:12!important;pointer-events:none!important;}
+.e24-qr-camera-frame .e24-qr-camera-guide{z-index:5!important;}
+.e24-qr-camera-frame .e24-qr-live-demo .e24-qr-live-demo-art{position:relative!important;z-index:1!important;}
+.e24-qr-camera-frame .e24-qr-live-demo .e24-qr-live-demo-copy{position:relative!important;z-index:1!important;}
+.e24-qr-camera-frame .e24-qr-live-demo[hidden]{display:none!important;visibility:hidden!important;}
