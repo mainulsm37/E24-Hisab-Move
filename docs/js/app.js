@@ -2251,8 +2251,9 @@ function e24RenderPage13() {
       const gotInput = document.getElementById("e24-edit-got");
       let calcExpression = "";
       const updateAmountLabelStates = () => {
-        document.getElementById("e24-edit-gave-box")?.classList.toggle("has-value", gaveInput.value.trim() !== "");
-        document.getElementById("e24-edit-got-box")?.classList.toggle("has-value", gotInput.value.trim() !== "");
+        // STEP: A zero amount behaves like an empty field; positive amounts keep the label floated.
+        document.getElementById("e24-edit-gave-box")?.classList.toggle("has-value", Number(gaveInput.value) > 0);
+        document.getElementById("e24-edit-got-box")?.classList.toggle("has-value", Number(gotInput.value) > 0);
       };
       const setActiveField = (id) => {
         const previousInput = document.getElementById(activeField);
