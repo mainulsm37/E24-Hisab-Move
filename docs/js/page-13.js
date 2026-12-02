@@ -1,11 +1,11 @@
-/* E24 Page 13 controller. Markup: ../page-13.html | Styles: ../css/page-13.css. */
+/* E24 Page 13 controller. Markup: ../pages/page-13.html | Styles: ../css/page-13.css. */
 (function (window, document) {
   "use strict";
   const scriptUrl = document.currentScript && document.currentScript.src ? document.currentScript.src : new URL("js/page-13.js", window.location.href).href;
   let templatePromise = null;
   async function ensureTemplates() {
     if (!templatePromise) {
-      templatePromise = fetch(new URL("../page-13.html", scriptUrl), { credentials: "same-origin" })
+      templatePromise = fetch(new URL("../pages/page-13.html", scriptUrl), { credentials: "same-origin" })
         .then(response => { if (!response.ok) throw new Error("Page 13 HTML load failed: " + response.status); return response.text(); })
         .then(markup => {
           const parsed = new DOMParser().parseFromString(markup, "text/html");
