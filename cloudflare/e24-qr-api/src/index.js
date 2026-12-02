@@ -345,16 +345,44 @@ async function confirmDemoPayment(env, token, paymentId) {
   return { success: true, mode: "DEMO", payment: { paymentId, status, amount: intent.amount, currency: "BDT", businessName: intent.businessName, completedAt: now } };
 }
 async function merchantTransactions(env, token, uid) {
-  const rows = [];
-  let pageToken = "";
-  do {
-    const suffix = "?pageSize=100" + (pageToken ? "&pageToken=" + encodeURIComponent(pageToken) : "");
-    const result = await firestore(env, token, "qrPaymentTransactions" + suffix, { allow404: true });
-    rows.push(...(result.data.documents || []).map(doc => decodeFields(doc.fields || {})).filter(row => row.ownerUid === uid));
-    pageToken = result.data.nextPageToken || "";
-  } while (pageToken && rows.length < 500);
+  // Query only this merchant's transactions instead of scanning the whole collection.
+  const url = "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(env.FIREBASE_PROJECT_ID) +
+    "/databases/(default)/documents:runQuery";
+  const requestBody = {
+    structuredQuery: {
+      from: [{ collectionId: "qrPaymentTransactions" }],
+      where: {
+        fieldFilter: {
+          field: { fieldPath: "ownerUid" },
+          op: "EQUAL",
+          value: { stringValue: uid }
+        }
+      },
+      limit: 100
+    }
+  };
+  let response;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    response = await fetch(url, {
+      method: "POST",
+      headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+      body: JSON.stringify(requestBody)
+    });
+    if (response.status !== 429 || attempt === 3) break;
+    const retryAfter = Number(response.headers.get("Retry-After") || 0);
+    const delay = retryAfter > 0
+      ? Math.min(retryAfter * 1000, 5000)
+      : Math.min(400 * (2 ** attempt), 3200) + Math.floor(Math.random() * 200);
+    await new Promise(resolve => setTimeout(resolve, delay));
+  }
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw fail("FIRESTORE_" + response.status, response.status);
+  const rows = (Array.isArray(data) ? data : [])
+    .map(item => item.document)
+    .filter(Boolean)
+    .map(doc => decodeFields(doc.fields || {}));
   rows.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
-  return rows.slice(0, 100).map(({ ownerUid, ...row }) => row);
+  return rows.map(({ ownerUid, ...row }) => row);
 }
 async function serveDocument(request, env, user, token, uid, docType) {
   const role = await callerRole(env, token, user);
