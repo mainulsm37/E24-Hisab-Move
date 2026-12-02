@@ -1,7 +1,7 @@
 (function(){
  const API=()=>String(window.E24_QR_API_URL||"https://e24-qr-api.ah0788767.workers.dev").replace(/\/+$/,"");
  const KEY=()=>"e24-qr-demo-v1:"+String(window.e24ActivePageUid||"device");
- let serverApplication=null,adminApplications=[];
+ let serverApplication=null,adminApplications=[],qrCodeModulePromise=null,renderedQrPayload="";
  const $=id=>document.getElementById(id);
  const read=()=>{try{return JSON.parse(localStorage.getItem(KEY())||'{"application":null,"transactions":[],"withdrawals":[]}')}catch(_){return {application:null,transactions:[],withdrawals:[]}}};
  const save=data=>localStorage.setItem(KEY(),JSON.stringify(data));
