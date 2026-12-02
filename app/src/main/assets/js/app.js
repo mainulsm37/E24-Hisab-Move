@@ -353,6 +353,8 @@ function switchPage(pageKey) {
       headerAvatarImage.style.height = "100%";
       headerAvatarImage.style.objectFit = "cover";
     }
+  } else if (pageKey === "15") {
+    dynamicBar.innerHTML = `<i class="fa-solid fa-arrow-left interactive-icon e24-no-hover" onclick="window.e24HandleHeaderBack()" aria-label="ফিরে যান"></i><span class="app-title">QR পেমেন্ট</span><button type="button" class="e24-ai-trigger" id="e24-ai-trigger" aria-label="সাপোর্ট" title="সাপোর্ট"><i class="fa-solid fa-headset" aria-hidden="true"></i><span class="e24-ai-label">সাপোর্ট</span></button>`;
   } else {
     dynamicBar.innerHTML = `<i class="fa-solid fa-arrow-left interactive-icon e24-no-hover" onclick="window.e24HandleHeaderBack()"></i><span class="app-title">${titles[pageKey]}</span>`;
   }
