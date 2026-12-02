@@ -2402,10 +2402,19 @@ function e24RenderPage13() {
             popup.setAttribute("role", "dialog");
             popup.setAttribute("aria-modal", "true");
             popup.setAttribute("aria-label", "বড় ছবি");
+            const imageFrame = document.createElement("div");
+            imageFrame.className = "e24-tx-image-popup-frame";
             const largeImage = document.createElement("img");
             largeImage.src = editImage;
             largeImage.alt = "লেনদেনের বড় ছবি";
-            popup.appendChild(largeImage);
+            const closeButton = document.createElement("button");
+            closeButton.type = "button";
+            closeButton.className = "e24-tx-image-popup-close";
+            closeButton.setAttribute("aria-label", "ছবি বন্ধ করুন");
+            closeButton.textContent = "×";
+            imageFrame.appendChild(largeImage);
+            imageFrame.appendChild(closeButton);
+            popup.appendChild(imageFrame);
             const closePopup = () => {
               popup.remove();
               document.removeEventListener("keydown", handlePopupKey);
@@ -2414,7 +2423,8 @@ function e24RenderPage13() {
               if (event.key === "Escape") closePopup();
             };
             popup.addEventListener("click", closePopup);
-            largeImage.addEventListener("click", (event) => event.stopPropagation());
+            imageFrame.addEventListener("click", (event) => event.stopPropagation());
+            closeButton.addEventListener("click", closePopup);
             document.addEventListener("keydown", handlePopupKey);
             document.body.appendChild(popup);
           };
