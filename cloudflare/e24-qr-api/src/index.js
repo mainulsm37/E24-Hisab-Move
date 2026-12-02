@@ -100,7 +100,7 @@ async function firestore(env, token, path, options = {}) {
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok && !(options.allow404 && response.status === 404)) {
-    throw fail(response.status === 404 ? "NOT_FOUND" : "FIRESTORE_REQUEST_FAILED", response.status);
+    throw fail(response.status === 404 ? "NOT_FOUND" : "FIRESTORE_" + response.status, response.status);
   }
   return { data, status: response.status };
 }
