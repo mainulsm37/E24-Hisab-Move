@@ -331,3 +331,64 @@ body.e24-qr-liveness-active .e24-qr-wizard{overflow:visible!important}
 .e24-qr-camera-frame.e24-qr-selfie-mode .e24-qr-face-instructions,
 .e24-qr-camera-frame.e24-qr-selfie-mode .e24-qr-live-demo{display:none!important;visibility:hidden!important;}
 .e24-qr-camera-frame.e24-qr-selfie-mode .e24-qr-liveness-status{backdrop-filter:none!important;box-shadow:none!important;}
+
+
+/* E24 green QR payment visual refresh — UI only; verification logic unchanged. */
+.e24-qr-page{background:#f3f8f4;color:#183526}
+.e24-qr-top{background:linear-gradient(115deg,#075d2b,#0b8b43);color:#fff;border-radius:0 0 18px 18px;box-shadow:0 5px 16px #075d2b20}
+.e24-qr-brand{letter-spacing:.1px}
+.e24-qr-brand b{color:#d9f5e2}
+.e24-qr-top-actions button{border-color:#ffffff70;background:#ffffff18}
+.e24-qr-shortcuts{padding-top:2px}
+.e24-qr-shortcuts button{border-color:#e2eee5;box-shadow:0 2px 8px #153d2410;color:#244532;min-height:76px}
+.e24-qr-shortcuts i{color:#087a35}
+.e24-qr-hero{border:1px solid #e5efe7;box-shadow:0 5px 18px #17482a0d}
+.e24-qr-promo-art{background:linear-gradient(135deg,#eaf7ee,#f8fcf9)}
+.e24-qr-promo-code{border-color:#cce8d4;color:#087a35}
+.e24-qr-promo-spark{background:#087a35}
+.e24-qr-eyebrow{color:#087a35}
+.e24-qr-primary{background:#087a35;color:#fff;border-radius:12px;box-shadow:0 3px 9px #087a3520}
+.e24-qr-primary:active{background:#06652d}
+.e24-qr-wallet-card,.e24-qr-status,.e24-qr-section{border-color:#e4eee6;box-shadow:0 2px 10px #153d2408}
+.e24-qr-wallet-heading>i,.e24-qr-status>i{color:#087a35}
+.e24-qr-status span{color:#087a35}
+.e24-qr-section-head button{color:#087a35}
+.e24-qr-privacy{color:#42634e;background:#eff8f1}
+.e24-qr-disclaimer{color:#52685a;background:#edf5ef}
+.e24-qr-apply-page{background:#f3f8f4}
+.e24-qr-apply-header{border-color:#e2eee5}
+.e24-qr-apply-header button{color:#087a35}
+.e24-qr-apply-intro,.e24-qr-wizard{border:1px solid #e4eee6;box-shadow:0 3px 14px #153d2408}
+.e24-qr-apply-icon{background:#e8f5eb;color:#087a35}
+.e24-qr-two-steps>div{border-color:#dcecdf;background:#f7fcf8}
+.e24-qr-two-steps i,.e24-qr-review>i{color:#087a35}
+.e24-qr-progress>div:first-child b{color:#087a35}
+.e24-qr-progress-track{background:#e3eee5}
+.e24-qr-progress-track span{background:#087a35}
+.e24-qr-step-instruction{border-color:#d8eadc;border-left-color:#087a35;background:#f2faf4;color:#244532}
+.e24-qr-step-instruction b{color:#087a35}
+.e24-qr-camera-controls .e24-qr-secondary{border-color:#dce9df;color:#31533d}
+.e24-qr-capture{border-color:#d5eadb;background:#087a35;box-shadow:0 2px 8px #087a3533}
+.e24-qr-wizard-actions .e24-qr-primary{background:#087a35}
+.e24-qr-review-summary{background:#f2f8f3}
+.e24-qr-page input:focus,.e24-qr-page select:focus,.e24-qr-page textarea:focus{outline:2px solid #087a3530;border-color:#087a35}
+@media(max-width:360px){
+ .e24-qr-shortcuts{gap:6px;padding-left:9px;padding-right:9px}
+ .e24-qr-shortcuts button{font-size:9px;padding:11px 2px}
+ .e24-qr-camera-controls .e24-qr-secondary{padding:7px 7px;font-size:9px}
+}
+@media(prefers-color-scheme:dark){
+ .e24-qr-page,.e24-qr-apply-page{background:#111d16;color:#e8f4eb}
+ .e24-qr-top{background:linear-gradient(115deg,#064c25,#087a35)}
+ .e24-qr-shortcuts button,.e24-qr-hero,.e24-qr-wallet-card,.e24-qr-status,.e24-qr-section,.e24-qr-apply-intro,.e24-qr-wizard,.e24-qr-apply-header{background:#1b2a20;border-color:#304a37;color:#e8f4eb}
+ .e24-qr-hero h2,.e24-qr-status strong,.e24-qr-section h3,.e24-qr-section label,.e24-qr-wallet-heading h3,.e24-qr-apply-intro h3,.e24-qr-apply-header h2{color:#e8f4eb}
+ .e24-qr-promo-art{background:#203729}
+ .e24-qr-promo-code{background:#1b2a20;border-color:#42664c;color:#8cdaa2}
+ .e24-qr-two-steps>div,.e24-qr-step-instruction{background:#203729;border-color:#385a40;color:#e8f4eb}
+ .e24-qr-step-instruction b,.e24-qr-progress>div:first-child b{color:#8cdaa2}
+ .e24-qr-progress-track{background:#304a37}
+ .e24-qr-progress-track span{background:#36a85e}
+ .e24-qr-camera-controls .e24-qr-secondary,.e24-qr-secondary{background:#1b2a20;border-color:#45614b;color:#e8f4eb}
+ .e24-qr-review-summary{background:#203729}
+ .e24-qr-privacy,.e24-qr-disclaimer{background:#203729;color:#b8d5bf}
+}
