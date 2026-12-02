@@ -2250,6 +2250,10 @@ function e24RenderPage13() {
       const gaveInput = document.getElementById("e24-edit-gave");
       const gotInput = document.getElementById("e24-edit-got");
       let calcExpression = "";
+      const updateAmountLabelStates = () => {
+        document.getElementById("e24-edit-gave-box")?.classList.toggle("has-value", gaveInput.value.trim() !== "");
+        document.getElementById("e24-edit-got-box")?.classList.toggle("has-value", gotInput.value.trim() !== "");
+      };
       const setActiveField = (id) => {
         const previousInput = document.getElementById(activeField);
         if (previousInput && /[+*/%-]/.test(calcExpression)) {
@@ -2265,6 +2269,7 @@ function e24RenderPage13() {
         document.getElementById("e24-edit-gave-box")?.classList.toggle("active", id === "e24-edit-gave");
         document.getElementById("e24-edit-got-box")?.classList.toggle("active", id === "e24-edit-got");
         document.getElementById("e24-edit-note-box")?.classList.toggle("active", id === "e24-edit-note");
+        updateAmountLabelStates();
       };
       gaveInput.addEventListener("click", () => setActiveField("e24-edit-gave"));
       gotInput.addEventListener("click", () => setActiveField("e24-edit-got"));
@@ -2315,7 +2320,10 @@ function e24RenderPage13() {
           if (value === "AC" || value === "⌫") input.value = calcExpression.replace(/\*/g, "×").replace(/\//g, "÷").replace(/-/g, "−") || "0";
         });
       });
-      const updateNextReady = () => document.getElementById("e24-tx-edit-save").classList.toggle("ready", gaveInput.value.trim() !== "" || gotInput.value.trim() !== "");
+      const updateNextReady = () => {
+        document.getElementById("e24-tx-edit-save").classList.toggle("ready", gaveInput.value.trim() !== "" || gotInput.value.trim() !== "");
+        updateAmountLabelStates();
+      };
       updateNextReady();
       document.querySelectorAll("#page-13 [data-calc-key]").forEach((key) => key.addEventListener("click", updateNextReady));
       const noteInput = document.getElementById("e24-edit-note");
