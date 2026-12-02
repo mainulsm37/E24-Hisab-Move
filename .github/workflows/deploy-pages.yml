@@ -43,6 +43,7 @@ jobs:
         run: |
           node --check docs/js/qr-payment.js
           node --check app/src/main/assets/js/qr-payment.js
+          node --check cloudflare/e24-qr-api/src/index.js
           bash -n scripts/build_liveness_assets.sh
       - name: Build open-source liveness SDK and model assets
         run: bash scripts/build_liveness_assets.sh
