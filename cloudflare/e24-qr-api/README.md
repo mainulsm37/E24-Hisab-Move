@@ -43,3 +43,8 @@ The Android and Pages QR modules call `https://e24-qr-api.ah0788767.workers.dev`
 ## Demo Payment storage (D1)
 
 New Demo Payment creation, confirmation, and merchant transaction history use Cloudflare D1 through the `QR_PAYMENTS_DB` binding. The QR application/KYC and issued-account records remain in the existing Firestore database. Follow [`D1-DEMO-PAYMENTS-SETUP.md`](./D1-DEMO-PAYMENTS-SETUP.md) to create the D1 database, apply the migration, bind it, and deploy. The Worker returns `QR_PAYMENTS_DB_NOT_CONFIGURED` until the binding is present; no automatic fallback to Firestore is performed for new payments.
+
+
+## Separate QR Test Website
+
+For an isolated website preview that calls the Test Worker, use [`TEST-WEBSITE-SETUP.md`](./TEST-WEBSITE-SETUP.md). It requires a separate Cloudflare Pages project; do not deploy this preview through the repository's production GitHub Pages workflow.
