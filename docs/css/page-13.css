@@ -112,6 +112,6 @@
 /* 2026-12-02: Tap transaction photo to open a full-screen enlarged preview. */
 #page-13 .e24-tx-edit-preview-wrap img{cursor:zoom-in}
 .e24-tx-image-popup{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.88);box-sizing:border-box;cursor:zoom-out}
-.e24-tx-image-popup-frame{position:relative;display:inline-flex;align-items:center;justify-content:center;max-width:96vw;max-height:92dvh}
+.e24-tx-image-popup-frame{position:relative;display:block;width:fit-content;height:fit-content;max-width:96vw;max-height:92dvh;line-height:0}
 .e24-tx-image-popup-frame img{display:block;max-width:96vw;max-height:92dvh;width:auto;height:auto;object-fit:contain;border:0;border-radius:4px;box-shadow:0 8px 32px rgba(0,0,0,.4)}
-.e24-tx-image-popup-close{position:absolute;top:8px;right:8px;z-index:2;width:32px;height:32px;padding:0;border:2px solid #fff;border-radius:50%;background:#d93025;color:#fff;font-size:25px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+.e24-tx-image-popup-close{position:absolute;top:-12px;right:-12px;z-index:2;width:32px;height:32px;padding:0;border:2px solid #fff;border-radius:50%;background:#d93025;color:#fff;font-size:25px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.45)}
