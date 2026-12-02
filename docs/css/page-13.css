@@ -136,12 +136,12 @@
 /* 2026-12-02: Keep the sticky calculator aligned with the Page 13 form width. */
 #page-13 .e24-page13-detail.e24-tx-detail-editing .e24-edit-bottom-panel{
   position:fixed!important;
-  left:50%!important;
-  right:auto!important;
+  left:12px!important;
+  right:12px!important;
   bottom:48px!important;
-  transform:translateX(-50%)!important;
-  width:min(88.5vw,1200px)!important;
-  max-width:calc(100vw - 24px)!important;
+  transform:none!important;
+  width:auto!important;
+  max-width:none!important;
   margin:0!important;
   z-index:999!important;
   background:#fff!important;
@@ -150,11 +150,4 @@
 }
 #page-13 .e24-page13-detail.e24-tx-detail-editing .e24-edit-form-section{
   padding-bottom:230px!important;
-}
-@media(max-width:767px){
-  #page-13 .e24-page13-detail.e24-tx-detail-editing .e24-edit-bottom-panel{
-    width:calc(100vw - 24px)!important;
-    max-width:calc(100vw - 24px)!important;
-    bottom:48px!important;
-  }
 }
