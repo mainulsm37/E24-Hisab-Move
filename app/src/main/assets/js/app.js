@@ -2357,7 +2357,7 @@ function e24RenderPage13() {
       // Allow direct numeric typing; keep amounts integer-only and sync the calculator expression.
       [gaveInput, gotInput].forEach((input) => {
         input.addEventListener("input", () => {
-          const cleanValue = input.value.replace(/\\D/g, "");
+          const cleanValue = input.value.replace(/\D/g, "");
           if (input.value !== cleanValue) input.value = cleanValue;
           if (activeField === input.id) calcExpression = cleanValue;
           updateNextReady();
