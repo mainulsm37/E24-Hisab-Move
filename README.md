@@ -16,3 +16,14 @@
 
 ## গুরুত্বপূর্ণ
 এটি প্রথম কার্যকর প্রোটোটাইপ। সরাসরি bKash/Nagad পেমেন্ট, SMS/WhatsApp automation, ক্লাউড ব্যাকআপ, PDF export এবং PIN lock এখনো যুক্ত হয়নি। বাস্তব অর্থ লেনদেনের আগে পূর্ণ পরীক্ষা ও নিরাপত্তা যাচাই প্রয়োজন।
+
+---
+
+## Parked project: Firestore Daily Read Optimization
+
+**Resume Code:** `E24-READ-AUDIT-01`  
+**Status:** Parked — no optimization changes have been applied yet.
+
+The planned audit covers recurring Firestore reads in notification polling, Admin Recharge scanning, QR application refreshes, and other active Worker/frontend paths. The goal is to reduce daily reads without weakening security or changing user data.
+
+See [Firestore Read Optimization Project Note](docs/project-notes/FIRESTORE-READ-OPTIMIZATION.md) for findings, scope, safety boundaries, and resume instructions.
