@@ -218,14 +218,22 @@ async function reviewApplication(request, env, user, token, uid) {
   if (app.status !== "PENDING") throw fail("APPLICATION_NOT_PENDING", 409);
   const now = new Date().toISOString();
   const updated = { ...app, status: body.status, reviewedAt: now, reviewedBy: user.uid, reviewNote: String(body.note || "").trim().slice(0, 500) };
-  if (body.status === "APPROVED") updated.applicationReference = "E24APP-" + app.applicationId.slice(0, 12).toUpperCase();
+  const writes = [];
   const documentName = "projects/" + env.FIREBASE_PROJECT_ID + "/databases/(default)/documents/" + path;
+  if (body.status === "APPROVED") {
+    updated.applicationReference = "E24APP-" + app.applicationId.slice(0, 12).toUpperCase();
+    updated.qrAccount = { accountId: "E24QR-" + app.applicationId.slice(0, 12).toUpperCase(), issuedAt: now, status: "ACTIVE" };
+    const qrPath = "qrAccounts/" + encodeURIComponent(updated.applicationReference);
+    const qrName = "projects/" + env.FIREBASE_PROJECT_ID + "/databases/(default)/documents/" + qrPath;
+    const publicAccount = { applicationReference: updated.applicationReference, accountId: updated.qrAccount.accountId, businessName: app.fields.businessName, businessType: app.fields.businessType, status: "ACTIVE", issuedAt: now };
+    writes.push({ update: { name: qrName, fields: encodeFields(publicAccount) }, currentDocument: { exists: false } });
+  }
+  writes.push({ update: { name: documentName, fields: encodeFields(updated) }, currentDocument: { updateTime: current.data.updateTime } });
   const response = await fetch("https://firestore.googleapis.com/v1/projects/" + env.FIREBASE_PROJECT_ID + "/databases/(default)/documents:commit", {
-    method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
-    body: JSON.stringify({ writes: [{ update: { name: documentName, fields: encodeFields(updated) }, currentDocument: { updateTime: current.data.updateTime } }] })
+    method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" }, body: JSON.stringify({ writes })
   });
   if (!response.ok) throw fail("REVIEW_SAVE_FAILED", 500);
-  return { success: true, status: updated.status, applicationReference: updated.applicationReference || null };
+  return { success: true, status: updated.status, applicationReference: updated.applicationReference || null, qrAccount: updated.qrAccount || null };
 }
 async function serveDocument(request, env, user, token, uid, docType) {
   const role = await callerRole(env, token, user);
@@ -265,6 +273,16 @@ async function handle(request, env) {
   }
   try {
     if (!env.FIREBASE_API_KEY || !env.FIREBASE_PROJECT_ID || !env.FIREBASE_SERVICE_ACCOUNT) throw fail("WORKER_CONFIG_MISSING", 503);
+    if (url.pathname.startsWith("/public/qr/") && request.method === "GET") {
+      const reference = decodeURIComponent(url.pathname.slice("/public/qr/".length));
+      if (!/^E24APP-[A-Z0-9]{12}$/.test(reference)) throw fail("QR_ACCOUNT_NOT_FOUND", 404);
+      const publicToken = await googleToken(env);
+      const result = await firestore(env, publicToken, "qrAccounts/" + encodeURIComponent(reference), { allow404: true });
+      if (result.status === 404) throw fail("QR_ACCOUNT_NOT_FOUND", 404);
+      const account = decodeFields(result.data.fields || {});
+      if (account.status !== "ACTIVE") throw fail("QR_ACCOUNT_INACTIVE", 404);
+      return json({ success: true, account: { applicationReference: account.applicationReference, accountId: account.accountId, businessName: account.businessName, businessType: account.businessType, status: account.status } }, 200, origin);
+    }
     const user = await verifyUser(request, env);
     const token = await googleToken(env);
     if (url.pathname === "/applications" && request.method === "POST") return json(await saveApplication(request, env, user, token), 201, origin);
