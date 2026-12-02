@@ -93,11 +93,21 @@ async function firestore(env, token, path, options = {}) {
   let url = "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(env.FIREBASE_PROJECT_ID) +
     "/databases/(default)/documents/" + path;
   if (options.updateTime) url += "?currentDocument.updateTime=" + encodeURIComponent(options.updateTime);
-  const response = await fetch(url, {
+  const requestInit = {
     method: options.method || "GET",
     headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
     body: options.body ? JSON.stringify(options.body) : undefined
-  });
+  };
+  let response;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    response = await fetch(url, requestInit);
+    if (response.status !== 429 || attempt === 3) break;
+    const retryAfter = Number(response.headers.get("Retry-After") || 0);
+    const delay = retryAfter > 0
+      ? Math.min(retryAfter * 1000, 5000)
+      : Math.min(400 * (2 ** attempt), 3200) + Math.floor(Math.random() * 200);
+    await new Promise(resolve => setTimeout(resolve, delay));
+  }
   const data = await response.json().catch(() => ({}));
   if (!response.ok && !(options.allow404 && response.status === 404)) {
     throw fail(response.status === 404 ? "NOT_FOUND" : "FIRESTORE_" + response.status, response.status);
