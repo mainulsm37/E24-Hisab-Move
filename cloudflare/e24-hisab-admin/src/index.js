@@ -404,12 +404,23 @@ async function route(request, env) {
       return reply({ success: true, request: savedRequest, adminNotifications }, 200, allowedOrigin);
     }
 
+    // /admin/me is also used by the app to discover whether a signed-in
+    // account has an admin role. A verified ordinary user is not an API error:
+    // return the least-privileged role without granting access to admin routes.
+    if (url.pathname === "/admin/me" && request.method === "GET") {
+      try {
+        const admin = await getAdmin(env, token, caller);
+        return reply({ success: true, uid: caller.uid, role: admin.role, managedUsers: admin.managedUsers }, 200, allowedOrigin);
+      } catch (error) {
+        if (error.message === "ADMIN_REQUIRED") {
+          return reply({ success: true, uid: caller.uid, role: "user", managedUsers: [] }, 200, allowedOrigin);
+        }
+        throw error;
+      }
+    }
+
     const admin = await getAdmin(env, token, caller);
     const main = admin.role === "main";
-
-    if (url.pathname === "/admin/me" && request.method === "GET") {
-      return reply({ success: true, uid: caller.uid, role: admin.role, managedUsers: admin.managedUsers }, 200, allowedOrigin);
-    }
 
     if (url.pathname === "/admin/users" && request.method === "GET") {
       if (admin.role === "limited") throw new Error("USER_MANAGEMENT_REQUIRED");
