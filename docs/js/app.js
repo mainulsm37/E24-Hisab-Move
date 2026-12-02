@@ -2214,12 +2214,12 @@ function e24RenderPage13() {
                 <div class="e24-edit-input-box active" id="e24-edit-gave-box" role="button" tabindex="0">
                   <span class="e24-edit-floating-label">বিক্রি করলাম</span>
                   <span class="e24-edit-currency">৳</span>
-                  <input type="text" id="e24-edit-gave" class="e24-edit-amount-input" value="${gave || ""}" readonly>
+                  <input type="text" id="e24-edit-gave" class="e24-edit-amount-input" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="${gave || ""}">
                 </div>
                 <div class="e24-edit-input-box" id="e24-edit-got-box" role="button" tabindex="0">
                   <span class="e24-edit-floating-label">জমা নিলাম</span>
                   <span class="e24-edit-currency">৳</span>
-                  <input type="text" id="e24-edit-got" class="e24-edit-amount-input" value="${got || ""}" readonly>
+                  <input type="text" id="e24-edit-got" class="e24-edit-amount-input" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="${got || ""}">
                 </div>
               </div>
               <div class="e24-edit-note-box" id="e24-edit-note-box">
@@ -2330,6 +2330,15 @@ function e24RenderPage13() {
         updateAmountLabelStates();
       };
       updateNextReady();
+      // Allow direct numeric typing; keep amounts integer-only and sync the calculator expression.
+      [gaveInput, gotInput].forEach((input) => {
+        input.addEventListener("input", () => {
+          const cleanValue = input.value.replace(/\\D/g, "");
+          if (input.value !== cleanValue) input.value = cleanValue;
+          if (activeField === input.id) calcExpression = cleanValue;
+          updateNextReady();
+        });
+      });
       document.querySelectorAll("#page-13 [data-calc-key]").forEach((key) => key.addEventListener("click", updateNextReady));
       const noteInput = document.getElementById("e24-edit-note");
       const noteBox = document.getElementById("e24-edit-note-box");
