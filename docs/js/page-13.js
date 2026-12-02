@@ -1,4 +1,35 @@
-function e24RenderPage13() {
+/* E24 Page 13 controller. Markup: ../page-13.html | Styles: ../css/page-13.css. */
+(function (window, document) {
+  "use strict";
+  const scriptUrl = document.currentScript && document.currentScript.src ? document.currentScript.src : new URL("js/page-13.js", window.location.href).href;
+  let templatePromise = null;
+  async function ensureTemplates() {
+    if (!templatePromise) {
+      templatePromise = fetch(new URL("../page-13.html", scriptUrl), { credentials: "same-origin" })
+        .then(response => { if (!response.ok) throw new Error("Page 13 HTML load failed: " + response.status); return response.text(); })
+        .then(markup => {
+          const parsed = new DOMParser().parseFromString(markup, "text/html");
+          ["e24-page13-detail-template","e24-page13-edit-template","e24-page13-missing-template"].forEach(id => {
+            const source = parsed.getElementById(id);
+            if (!source) throw new Error("Page 13 template missing: " + id);
+            if (!document.getElementById(id)) document.body.appendChild(document.importNode(source, true));
+          });
+        })
+        .catch(error => { templatePromise = null; throw error; });
+    }
+    return templatePromise;
+  }
+  function renderTemplate(id, values) {
+    const source = document.getElementById(id);
+    if (!source) throw new Error("Page 13 template not ready: " + id);
+    let markup = source.innerHTML;
+    Object.keys(values).forEach(key => { markup = markup.replaceAll("{{" + key + "}}", String(values[key] ?? "")); });
+    return markup;
+  }
+  function createRenderer(deps) {
+    const { db, customerTotals, reportDate, esc, money, activeDataUid, e24Store, showAppConfirm, save, refreshReport, switchPage, showToast, safeCustomerPhoto, e24SavedTransactionImageIds } = deps;
+    async function e24RenderPage13() {
+    await ensureTemplates();
     const headerTitle = document.querySelector("#dynamic-app-bar #bar-title");
     if (headerTitle) headerTitle.textContent = "লেনদেন";
     const page = document.getElementById("page-13"),
@@ -7,8 +38,8 @@ function e24RenderPage13() {
       );
     if (!page) return;
     if (!t) {
-      page.innerHTML =
-        '<div class="e24-tx-detail"><p class="report-empty">লেনদেনটি পাওয়া যায়নি।</p><button class="btn btn-blue" type="button" onclick="switchPage(\'\${e24TransactionReturnPage}\')">রিপোর্টে ফিরে যান</button></div>';
+      page.innerHTML = renderTemplate("e24-page13-missing-template", {});
+      page.querySelector("[data-page13-return]")?.addEventListener("click", () => switchPage(window.e24TransactionReturnPage));
       return;
     }
     const customer = (db.customers || []).find(
@@ -16,6 +47,7 @@ function e24RenderPage13() {
     );
     const gave = t.type === "বাকি" ? Number(t.amount) || 0 : 0,
       got = t.type === "বাকি" ? Number(t.paid) || 0 : Number(t.amount) || 0;
+    const currentBalance = customer ? customerTotals(customer.id) : { due: 0, advance: 0 };
     const parsedDate = reportDate(t.date),
       date = esc(
         parsedDate
@@ -34,28 +66,7 @@ function e24RenderPage13() {
           t.image +
           '" alt="লেনদেনের ছবি">'
         : "";
-    page.innerHTML = `<section class="e24-tx-detail e24-page13-detail">
-          <!-- STEP 1: Transaction date, time, image, and amounts. -->
-          <table class="e24-page13-table" aria-label="লেনদেনের বিস্তারিত">
-            <thead><tr><th>লেনদেনের বিবরণ</th><th>বিক্রি করলাম</th><th>জমা নিলাম</th></tr></thead>
-            <tbody><tr>
-              <td><div class="e24-page13-details">
-                <strong class="e24-page13-date">${date}</strong>
-                <small class="e24-page13-time">${time}</small>
-                <div id="e24-tx-detail-picture-slot">${transactionImage}</div>
-              </div></td>
-              <td class="e24-page13-gave">${gave ? money(gave) : "—"}</td>
-              <td class="e24-page13-got">${got ? money(got) : "—"}</td>
-            </tr></tbody>
-          </table>
-          <!-- STEP 2: Keep the existing Delete and Edit action IDs. -->
-          <div class="e24-tx-detail-actions e24-page13-actions">
-            <button type="button" class="btn e24-page13-btn" id="e24-tx-delete"><i class="fa-regular fa-trash-can"></i><span>ডিলিট</span></button>
-            <button type="button" class="btn e24-page13-btn" id="e24-tx-edit"><i class="fa-regular fa-pen-to-square"></i><span>এডিট</span></button>
-          </div>
-          <!-- STEP 3: Existing dynamic edit form is inserted here. -->
-          <div id="e24-tx-edit-area"></div>
-        </section>`;
+    page.innerHTML = renderTemplate("e24-page13-detail-template", { date, time, transactionImage, gave: gave ? money(gave) : "—", got: got ? money(got) : "—" });
     if (!transactionImage && activeDataUid && t.id) {
       const imageDocId =
         "tximg_" + String(t.id).replace(/[^A-Za-z0-9_-]/g, "_");
@@ -113,18 +124,150 @@ function e24RenderPage13() {
           esc(safeCustomerPhoto(customer.photo)) +
           '" alt="গ্রাহকের ছবি">'
         : '<span class="e24-tx-edit-avatar"><i class="fa-solid fa-store"></i></span>';
-      area.innerHTML = `<div class="e24-tx-edit-form">
-            <div class="e24-tx-edit-customer">${avatar}<span>${esc(customer?.name || "গ্রাহক")}</span></div>
-            <div class="e24-tx-edit-amounts">
-              <div><label for="e24-edit-gave">বিক্রি করলাম (৳)</label><input id="e24-edit-gave" type="number" min="0" step="1" inputmode="numeric" value="${gave}"></div>
-              <div><label for="e24-edit-got">জমা নিলাম (৳)</label><input id="e24-edit-got" type="number" min="0" step="1" inputmode="numeric" value="${got}"></div>
-            </div>
-            <div><label for="e24-edit-note">বিবরণ</label><textarea id="e24-edit-note" rows="3">${esc(t.note || "")}</textarea></div>
-            <div><label>লেনদেনের ছবি</label><input id="e24-edit-image-input" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden><button type="button" class="e24-tx-edit-camera" id="e24-edit-camera" aria-label="ক্যামেরা দিয়ে ছবি যোগ করুন"><i class="fa-solid fa-camera"></i><i class="fa-solid fa-circle-plus e24-tx-edit-camera-plus"></i></button><div id="e24-edit-image-preview"></div></div>
-            <div class="e24-tx-edit-save-row"><button type="button" class="btn btn-gray" id="e24-tx-edit-cancel">বাতিল</button><button type="button" class="btn btn-green" id="e24-tx-edit-save"><i class="fa-solid fa-floppy-disk"></i> সংরক্ষণ</button></div>
-          </div>`;
+      area.innerHTML = renderTemplate("e24-page13-edit-template", { gave: gave || "", got: got || "", note: esc(t.note || "") });
+      let activeField = "e24-edit-gave";
+      const gaveInput = document.getElementById("e24-edit-gave");
+      const gotInput = document.getElementById("e24-edit-got");
+      let calcExpression = "";
+      const updateAmountLabelStates = () => {
+        // STEP: A zero amount behaves like an empty field; positive amounts keep the label floated.
+        document.getElementById("e24-edit-gave-box")?.classList.toggle("has-value", Number(gaveInput.value) > 0);
+        document.getElementById("e24-edit-got-box")?.classList.toggle("has-value", Number(gotInput.value) > 0);
+      };
+      const setActiveField = (id) => {
+        const previousInput = document.getElementById(activeField);
+        if (previousInput && /[+*/%-]/.test(calcExpression)) {
+          const previousResult = calculateAmount(calcExpression);
+          if (previousResult === null) { showToast("সঠিক হিসাব লিখুন"); return; }
+          previousInput.value = String(previousResult);
+        }
+        activeField = id;
+        const selectedInput = document.getElementById(id);
+        calcExpression = selectedInput && /^\d+$/.test(selectedInput.value) ? selectedInput.value : "";
+        gaveInput.classList.toggle("e24-edit-active-amount", id === "e24-edit-gave");
+        gotInput.classList.toggle("e24-edit-active-amount", id === "e24-edit-got");
+        document.getElementById("e24-edit-gave-box")?.classList.toggle("active", id === "e24-edit-gave");
+        document.getElementById("e24-edit-got-box")?.classList.toggle("active", id === "e24-edit-got");
+        document.getElementById("e24-edit-note-box")?.classList.toggle("active", id === "e24-edit-note");
+        updateAmountLabelStates();
+      };
+      gaveInput.addEventListener("click", () => setActiveField("e24-edit-gave"));
+      gotInput.addEventListener("click", () => setActiveField("e24-edit-got"));
+      setActiveField("e24-edit-gave");
+      const calculateAmount = (expression) => {
+        const tokens = String(expression).replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-").match(/(?:\d+(?:\.\d+)?|[+*/%()-])/g);
+        if (!tokens || tokens.join("") !== String(expression).replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-").replace(/\s/g, "")) return null;
+        const values = [], ops = [], precedence = (op) => (op === "+" || op === "-" ? 1 : 2);
+        for (const token of tokens) {
+          if (/^\d/.test(token)) values.push(Number(token));
+          else if (token === "(") ops.push(token);
+          else if (token === ")") {
+            while (ops.length && ops[ops.length - 1] !== "(") applyOperator();
+            if (ops.pop() !== "(") return null;
+          } else {
+            while (ops.length && ops[ops.length - 1] !== "(" && precedence(ops[ops.length - 1]) >= precedence(token)) applyOperator();
+            ops.push(token);
+          }
+        }
+        while (ops.length) { if (ops[ops.length - 1] === "(") return null; applyOperator(); }
+        const result = values.length === 1 ? values[0] : NaN;
+        return Number.isFinite(result) && result >= 0 && Number.isSafeInteger(result) ? result : null;
+        function applyOperator() {
+          const op = ops.pop(), b = values.pop(), a = values.pop();
+          if (a === undefined || b === undefined) { values.push(NaN); return; }
+          values.push(op === "+" ? a + b : op === "-" ? a - b : op === "*" ? a * b : op === "/" ? (b ? a / b : NaN) : op === "%" ? (b ? a % b : NaN) : NaN);
+        }
+      };
+      document.querySelectorAll("#page-13 [data-calc-key]").forEach((key) => {
+        key.addEventListener("click", () => {
+          const value = key.getAttribute("data-calc-key");
+          const input = document.getElementById(activeField);
+          if (!input) return;
+          if (value === "AC") calcExpression = "";
+          else if (value === "⌫") calcExpression = calcExpression.slice(0, -1);
+          else if (value === "=") {
+            const result = calculateAmount(calcExpression);
+            if (result === null) { showToast("সঠিক হিসাব লিখুন"); return; }
+            input.value = String(result);
+            calcExpression = String(result);
+            return;
+          } else {
+            const token = value === "×" ? "*" : value === "÷" ? "/" : value === "−" ? "-" : value;
+            if (/^\d+$/.test(token) || ["+", "-", "*", "/", "%"].includes(token)) calcExpression += token;
+          }
+          input.value = calcExpression.replace(/\*/g, "×").replace(/\//g, "÷").replace(/-/g, "−");
+          input.value = input.value.replace(/[×÷+%−]+$/, "");
+          if (value === "AC" || value === "⌫") input.value = calcExpression.replace(/\*/g, "×").replace(/\//g, "÷").replace(/-/g, "−");
+        });
+      });
+      const updateNextReady = () => {
+        document.getElementById("e24-tx-edit-save").classList.toggle("ready", gaveInput.value.trim() !== "" || gotInput.value.trim() !== "");
+        updateAmountLabelStates();
+      };
+      updateNextReady();
+      // Allow direct numeric typing; keep amounts integer-only and sync the calculator expression.
+      [gaveInput, gotInput].forEach((input) => {
+        input.addEventListener("input", () => {
+          const cleanValue = input.value.replace(/\D/g, "");
+          if (input.value !== cleanValue) input.value = cleanValue;
+          if (activeField === input.id) calcExpression = cleanValue;
+          updateNextReady();
+        });
+      });
+      document.querySelectorAll("#page-13 [data-calc-key]").forEach((key) => key.addEventListener("click", updateNextReady));
+      const noteInput = document.getElementById("e24-edit-note");
+      const noteBox = document.getElementById("e24-edit-note-box");
+      const calcKeypad = document.getElementById("e24-edit-calc-keypad");
+      const textKeyboard = document.getElementById("e24-edit-text-keyboard");
+      const updateNoteState = () => noteBox.classList.toggle("has-value", noteInput.value.trim().length > 0);
+      noteBox.onclick = () => {
+        setActiveField("e24-edit-note");
+        calcKeypad.classList.add("hidden");
+        textKeyboard.classList.add("active");
+        noteInput.focus();
+      };
+      noteInput.addEventListener("input", updateNoteState);
+      updateNoteState();
+      document.querySelectorAll("#page-13 [data-note-char]").forEach((key) => key.addEventListener("click", () => {
+        const start = noteInput.selectionStart ?? noteInput.value.length;
+        const end = noteInput.selectionEnd ?? start;
+        const ch = key.getAttribute("data-note-char");
+        noteInput.value = noteInput.value.slice(0, start) + ch + noteInput.value.slice(end);
+        noteInput.setSelectionRange(start + ch.length, start + ch.length);
+        noteInput.dispatchEvent(new Event("input", { bubbles: true }));
+        noteInput.focus();
+      }));
+      document.getElementById("e24-edit-note-backspace").onclick = () => {
+        const start = noteInput.selectionStart ?? noteInput.value.length;
+        const end = noteInput.selectionEnd ?? start;
+        const from = start === end ? Math.max(0, start - 1) : start;
+        noteInput.value = noteInput.value.slice(0, from) + noteInput.value.slice(end);
+        noteInput.setSelectionRange(from, from);
+        noteInput.dispatchEvent(new Event("input", { bubbles: true }));
+        noteInput.focus();
+      };
+      document.getElementById("e24-edit-show-calculator").onclick = () => {
+        setActiveField("e24-edit-gave");
+        calcKeypad.classList.remove("hidden");
+        textKeyboard.classList.remove("active");
+      };
+      document.getElementById("e24-edit-gave-box").onclick = () => {
+        setActiveField("e24-edit-gave");
+        calcKeypad.classList.remove("hidden");
+        textKeyboard.classList.remove("active");
+      };
+      document.getElementById("e24-edit-got-box").onclick = () => {
+        setActiveField("e24-edit-got");
+        calcKeypad.classList.remove("hidden");
+        textKeyboard.classList.remove("active");
+      };
+      document.querySelectorAll("#page-13 [data-calc-key]").forEach((key) => {
+        if (key.getAttribute("data-calc-key") === ".") key.disabled = true;
+      });
       const preview = document.getElementById("e24-edit-image-preview");
       const renderPreview = () => {
+        // STEP: Show a preview only when this transaction actually has a photo.
+        // No default image or placeholder is rendered for photo-less transactions.
         preview.innerHTML = editImage
           ? '<div class="e24-tx-edit-preview-wrap"><img src="' +
             editImage +
@@ -132,9 +275,44 @@ function e24RenderPage13() {
           : "";
         const remove = document.getElementById("e24-edit-photo-remove");
         if (remove)
-          remove.onclick = () => {
+          remove.onclick = (event) => {
+            event.stopPropagation();
             editImage = "";
             renderPreview();
+          };
+        const previewImage = preview.querySelector(".e24-tx-edit-preview-wrap img");
+        if (previewImage)
+          previewImage.onclick = () => {
+            const popup = document.createElement("div");
+            popup.className = "e24-tx-image-popup";
+            popup.setAttribute("role", "dialog");
+            popup.setAttribute("aria-modal", "true");
+            popup.setAttribute("aria-label", "বড় ছবি");
+            const imageFrame = document.createElement("div");
+            imageFrame.className = "e24-tx-image-popup-frame";
+            const largeImage = document.createElement("img");
+            largeImage.src = editImage;
+            largeImage.alt = "লেনদেনের বড় ছবি";
+            const closeButton = document.createElement("button");
+            closeButton.type = "button";
+            closeButton.className = "e24-tx-image-popup-close";
+            closeButton.setAttribute("aria-label", "ছবি বন্ধ করুন");
+            closeButton.textContent = "×";
+            imageFrame.appendChild(largeImage);
+            imageFrame.appendChild(closeButton);
+            popup.appendChild(imageFrame);
+            const closePopup = () => {
+              popup.remove();
+              document.removeEventListener("keydown", handlePopupKey);
+            };
+            const handlePopupKey = (event) => {
+              if (event.key === "Escape") closePopup();
+            };
+            popup.addEventListener("click", closePopup);
+            imageFrame.addEventListener("click", (event) => event.stopPropagation());
+            closeButton.addEventListener("click", closePopup);
+            document.addEventListener("keydown", handlePopupKey);
+            document.body.appendChild(popup);
           };
       };
       renderPreview();
@@ -214,10 +392,16 @@ function e24RenderPage13() {
       document
         .querySelector("#page-13 .e24-tx-detail")
         ?.classList.add("e24-tx-detail-editing");
-      document.getElementById("e24-tx-edit-cancel").onclick = () =>
-        e24RenderReportTransactionDetail();
+      const cancelEdit = document.getElementById("e24-tx-edit-cancel");
+      if (cancelEdit) cancelEdit.onclick = () => window.e24RenderPage13();
       document.getElementById("e24-tx-edit-save").onclick = async () => {
-        const nextGave = Number(document.getElementById("e24-edit-gave").value),
+        if (/[+*/%-]/.test(calcExpression)) {
+          const calculated = calculateAmount(calcExpression);
+          if (calculated === null) { showToast("সঠিক হিসাব লিখুন"); return; }
+          document.getElementById(activeField).value = String(calculated);
+          calcExpression = String(calculated);
+        }
+        const nextGave = Number(document.getElementById("e24-edit-gave").value.replace(/[×÷−]/g, (ch) => ch === "×" ? "*" : ch === "÷" ? "/" : "-")),
           nextGot = Number(document.getElementById("e24-edit-got").value),
           nextNote = document.getElementById("e24-edit-note").value.trim();
         if (
@@ -268,14 +452,8 @@ function e24RenderPage13() {
       };
     };
   }
-  window.e24BackFromTransaction = () => {
-    const detail = document.querySelector("#page-13 .e24-tx-detail");
-    if (detail?.classList.contains("e24-tx-detail-editing")) {
-      e24RenderReportTransactionDetail();
-      return;
-    }
-    window.e24HandleHeaderBack();
-  };
 
-/* STEP 4: Expose the separate Page 13 renderer to app.js. */
-window.e24RenderPage13 = e24RenderPage13;
+    return e24RenderPage13;
+  }
+  window.E24Page13 = { render(deps) { return createRenderer(deps)(); } };
+})(window, document);
