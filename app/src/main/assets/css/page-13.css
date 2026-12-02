@@ -124,10 +124,6 @@
 #page-13 .e24-edit-bottom-panel{display:block!important;width:100%!important;max-width:100%!important;margin:0!important;padding:0!important;box-sizing:border-box!important}
 #page-13 .e24-edit-keypad{width:100%!important;margin:0!important;box-sizing:border-box!important}
 
-/* 2026-12-02: Make Page 13 own the available screen height; only edit fields scroll. */
-.screen-body:has(#page-13.active-page){min-height:0!important;overflow:hidden!important}
-#page-13.active-page{display:flex!important;flex:1 1 0!important;height:auto!important;min-height:0!important;overflow:hidden!important}
-#page-13 .e24-page13-detail.e24-tx-detail-editing{flex:1 1 0!important;height:auto!important;min-height:0!important}
 /* 2026-12-02: Keep the calculator docked at the bottom while the edit fields scroll. */
 #page-13 .e24-page13-detail.e24-tx-detail-editing{display:flex!important;flex-direction:column!important;height:100%!important;min-height:0!important;overflow:hidden!important}
 #page-13 #e24-tx-edit-area{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-height:0!important;overflow:hidden!important}
