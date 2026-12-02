@@ -1,2 +1,80 @@
-<!-- PAGE 13 / STEP 1: Transaction detail container. Main Header is provided by the app. -->
-<div class="app-page e24-page-13" id="page-13"></div>
+<!-- PAGE 13 / Transaction detail and edit form markup. Main app header is provided by index.html. -->
+<div id="e24-page13-html">
+<div id="e24-page13-detail-template">
+      <section class="e24-tx-detail e24-page13-detail">
+                <!-- STEP 1: Transaction date, time, image, and amounts. -->
+                <table class="e24-page13-table" aria-label="লেনদেনের বিস্তারিত">
+                  <thead><tr><th>লেনদেনের বিবরণ</th><th>বিক্রি করলাম</th><th>জমা নিলাম</th></tr></thead>
+                  <tbody><tr>
+                    <td><div class="e24-page13-details">
+                      <strong class="e24-page13-date">{{date}}</strong>
+                      <small class="e24-page13-time">{{time}}</small>
+                      <div id="e24-tx-detail-picture-slot">{{transactionImage}}</div>
+                    </div></td>
+                    <td class="e24-page13-gave">{{gave}}</td>
+                    <td class="e24-page13-got">{{got}}</td>
+                  </tr></tbody>
+                </table>
+                <!-- STEP 2: Keep the existing Delete and Edit action IDs. -->
+                <div class="e24-tx-detail-actions e24-page13-actions">
+                  <button type="button" class="btn e24-page13-btn" id="e24-tx-delete"><i class="fa-regular fa-trash-can"></i><span>ডিলিট</span></button>
+                  <button type="button" class="btn e24-page13-btn" id="e24-tx-edit"><i class="fa-regular fa-pen-to-square"></i><span>এডিট</span></button>
+                </div>
+                <!-- STEP 3: Existing dynamic edit form is inserted here. -->
+                <div id="e24-tx-edit-area"></div>
+              </section>
+    </div>
+    <div id="e24-page13-edit-template" hidden>
+      <div class="e24-tx-edit-form e24-edit-reference-screen">
+                  <div class="e24-edit-form-section">
+                    <div class="e24-edit-amount-row">
+                      <div class="e24-edit-input-box active" id="e24-edit-gave-box" role="button" tabindex="0">
+                        <span class="e24-edit-floating-label">বিক্রি করলাম</span>
+                        <span class="e24-edit-currency">৳</span>
+                        <input type="text" id="e24-edit-gave" class="e24-edit-amount-input" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="{{gave}}">
+                      </div>
+                      <div class="e24-edit-input-box" id="e24-edit-got-box" role="button" tabindex="0">
+                        <span class="e24-edit-floating-label">জমা নিলাম</span>
+                        <span class="e24-edit-currency">৳</span>
+                        <input type="text" id="e24-edit-got" class="e24-edit-amount-input" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="{{got}}">
+                      </div>
+                    </div>
+                    <div class="e24-edit-note-box" id="e24-edit-note-box">
+                      <span class="e24-edit-note-floating-label">বিবরণ</span>
+                      <i class="fa-regular fa-note-sticky"></i>
+                      <input type="text" id="e24-edit-note" placeholder="বিবরণ" value="{{note}}" autocomplete="off" autocorrect="off" spellcheck="false">
+                    </div>
+                    <div class="e24-edit-photo-area">
+                      <button type="button" class="e24-edit-photo-btn" id="e24-edit-camera"><i class="fa-solid fa-camera-rotate"></i><span>ছবি</span></button>
+                      <input type="file" id="e24-edit-image-input" accept="image/jpeg,image/png,image/webp" capture="environment" hidden>
+                      <div id="e24-edit-image-preview"></div>
+                    </div>
+                    <button type="button" class="e24-edit-next-btn" id="e24-tx-edit-save">পরবর্তী</button>
+                  </div>
+                  <div class="e24-edit-bottom-panel">
+                    <div class="e24-edit-keypad" id="e24-edit-calc-keypad">
+                      <button type="button" class="e24-edit-key" data-calc-key="AC">AC</button><button type="button" class="e24-edit-key" data-calc-key="%">%</button><button type="button" class="e24-edit-key" data-calc-key="÷">÷</button><button type="button" class="e24-edit-key" data-calc-key="×">X</button>
+                      <button type="button" class="e24-edit-key" data-calc-key="7">7</button><button type="button" class="e24-edit-key" data-calc-key="8">8</button><button type="button" class="e24-edit-key" data-calc-key="9">9</button><button type="button" class="e24-edit-key" data-calc-key="−">-</button>
+                      <button type="button" class="e24-edit-key" data-calc-key="4">4</button><button type="button" class="e24-edit-key" data-calc-key="5">5</button><button type="button" class="e24-edit-key" data-calc-key="6">6</button><button type="button" class="e24-edit-key e24-edit-key-pink e24-edit-key-span" data-calc-key="+">+</button>
+                      <button type="button" class="e24-edit-key" data-calc-key="1">1</button><button type="button" class="e24-edit-key" data-calc-key="2">2</button><button type="button" class="e24-edit-key" data-calc-key="3">3</button>
+                      <button type="button" class="e24-edit-key" data-calc-key="⌫"><i class="fa-solid fa-delete-left"></i></button><button type="button" class="e24-edit-key" data-calc-key="0">0</button><button type="button" class="e24-edit-key" data-calc-key=".">.</button><button type="button" class="e24-edit-key e24-edit-key-pink" data-calc-key="=">=</button>
+                    </div>
+                    <div class="e24-edit-text-keyboard" id="e24-edit-text-keyboard">
+                      <div class="e24-edit-kb-row"><button type="button" class="e24-edit-kb-key" data-note-char="q">q</button><button type="button" class="e24-edit-kb-key" data-note-char="w">w</button><button type="button" class="e24-edit-kb-key" data-note-char="e">e</button><button type="button" class="e24-edit-kb-key" data-note-char="r">r</button><button type="button" class="e24-edit-kb-key" data-note-char="t">t</button><button type="button" class="e24-edit-kb-key" data-note-char="y">y</button><button type="button" class="e24-edit-kb-key" data-note-char="u">u</button><button type="button" class="e24-edit-kb-key" data-note-char="i">i</button><button type="button" class="e24-edit-kb-key" data-note-char="o">o</button><button type="button" class="e24-edit-kb-key" data-note-char="p">p</button></div>
+                      <div class="e24-edit-kb-row"><button type="button" class="e24-edit-kb-key" data-note-char="a">a</button><button type="button" class="e24-edit-kb-key" data-note-char="s">s</button><button type="button" class="e24-edit-kb-key" data-note-char="d">d</button><button type="button" class="e24-edit-kb-key" data-note-char="f">f</button><button type="button" class="e24-edit-kb-key" data-note-char="g">g</button><button type="button" class="e24-edit-kb-key" data-note-char="h">h</button><button type="button" class="e24-edit-kb-key" data-note-char="j">j</button><button type="button" class="e24-edit-kb-key" data-note-char="k">k</button><button type="button" class="e24-edit-kb-key" data-note-char="l">l</button></div>
+                      <div class="e24-edit-kb-row"><button type="button" class="e24-edit-kb-key e24-edit-kb-wide" id="e24-edit-show-calculator"><i class="fa-solid fa-calculator"></i></button><button type="button" class="e24-edit-kb-key" data-note-char="z">z</button><button type="button" class="e24-edit-kb-key" data-note-char="x">x</button><button type="button" class="e24-edit-kb-key" data-note-char="c">c</button><button type="button" class="e24-edit-kb-key" data-note-char="v">v</button><button type="button" class="e24-edit-kb-key" data-note-char="b">b</button><button type="button" class="e24-edit-kb-key" data-note-char="n">n</button><button type="button" class="e24-edit-kb-key" data-note-char="m">m</button><button type="button" class="e24-edit-kb-key e24-edit-kb-wide" id="e24-edit-note-backspace"><i class="fa-solid fa-delete-left"></i></button></div>
+                      <div class="e24-edit-kb-row e24-edit-kb-last"><button type="button" class="e24-edit-kb-key e24-edit-kb-space" data-note-char=" ">English</button></div>
+                    </div>
+                  </div>
+                </div>
+    </div>
+    <div id="e24-page13-detail-image-template" hidden>
+      <img class="e24-tx-detail-picture" src="{{image}}" alt="লেনদেনের ছবি">
+    </div>
+    <div id="e24-page13-image-preview-template" hidden>
+      <div class="e24-tx-edit-preview-wrap"><img src="{{image}}" alt="লেনদেনের ছবির প্রিভিউ"><button type="button" class="e24-tx-edit-photo-remove" id="e24-edit-photo-remove" aria-label="ছবি সরান">×</button></div>
+    </div>
+    <div id="e24-page13-missing-template" hidden>
+      <div class="e24-tx-detail"><p class="report-empty">লেনদেনটি পাওয়া যায়নি।</p><button class="btn btn-blue" type="button" data-page13-return>রিপোর্টে ফিরে যান</button></div>
+    </div>
+</div>
