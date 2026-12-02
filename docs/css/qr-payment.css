@@ -392,3 +392,38 @@ body.e24-qr-liveness-active .e24-qr-wizard{overflow:visible!important}
  .e24-qr-review-summary{background:#203729}
  .e24-qr-privacy,.e24-qr-disclaimer{background:#203729;color:#b8d5bf}
 }
+
+/* QR top bar follows the main app-bar styling */
+.e24-qr-top{
+  margin:0 0 13px;
+  padding:10px 16px;
+  min-height:42px;
+  box-sizing:border-box;
+  background:var(--primary-green,#087a35);
+  color:#fff;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.e24-qr-brand-wrap{flex:1;min-width:0;text-align:center}
+.e24-qr-brand{display:block;font-size:16px;font-weight:600;line-height:22px;letter-spacing:0}
+.e24-qr-brand b{color:inherit;font-weight:600}
+.e24-qr-brand-wrap small{display:none}
+.e24-qr-top-actions{display:flex;align-items:center;gap:12px}
+.e24-qr-top-actions button{
+  display:grid;
+  place-items:center;
+  width:32px;
+  height:32px;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  color:#fff;
+  font-size:17px;
+  box-shadow:none;
+}
+.e24-qr-top-actions button:active{transform:scale(.92)}
