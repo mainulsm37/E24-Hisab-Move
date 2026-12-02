@@ -46,9 +46,10 @@
 #page-13 .e24-edit-input-box{position:relative;flex:1;min-width:0;border:1px solid #cbd5e1;border-radius:10px;padding:12px;display:flex;align-items:center;gap:8px;background:#fff;cursor:pointer;transition:border-color .2s ease,box-shadow .2s ease}
 #page-13 .e24-edit-input-box:hover{border-color:#94a3b8}
 #page-13 .e24-edit-input-box.active,#page-13 .e24-edit-input-box.active:hover{border-color:#991b2e;border-width:1.5px}
-#page-13 .e24-edit-floating-label{position:absolute;top:50%;left:12px;transform:translateY(-50%);background:#fff;padding:0 5px;font-size:14px;line-height:1.2;color:#94a3b8;font-weight:500;opacity:1;pointer-events:none;transition:top .18s ease,left .18s ease,transform .18s ease,font-size .18s ease,color .18s ease}
+#page-13 .e24-edit-floating-label{position:absolute;top:50%;left:34px;transform:translateY(-50%);background:#fff;padding:0 5px;font-size:14px;line-height:1.2;color:#94a3b8;font-weight:500;opacity:1;pointer-events:none;transition:top .18s ease,left .18s ease,transform .18s ease,font-size .18s ease,color .18s ease}
 #page-13 .e24-edit-input-box.active .e24-edit-floating-label,#page-13 .e24-edit-input-box.has-value .e24-edit-floating-label{top:-10px;left:12px;transform:none;font-size:12px;opacity:1}
 #page-13 .e24-edit-input-box.active .e24-edit-floating-label{color:#991b2e;font-weight:600}
+#page-13 .e24-edit-currency{flex:0 0 auto;position:relative;z-index:1;font-size:17px;font-weight:600;line-height:1;color:#334155}
 #page-13 .e24-edit-amount-input{width:100%;min-width:0;border:0!important;outline:0!important;padding:0!important;font-size:17px;color:#334155;background:transparent!important;cursor:pointer}
 #page-13 .e24-edit-note-box{position:relative;border:1px solid #cbd5e1;border-radius:10px;padding:13px 14px;display:flex;align-items:center;gap:10px;margin-bottom:14px;background:#fff;cursor:text;transition:border-color .2s ease}
 #page-13 .e24-edit-note-box:hover{border-color:#94a3b8}
