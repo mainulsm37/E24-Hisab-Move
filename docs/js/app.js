@@ -2389,9 +2389,34 @@ function e24RenderPage13() {
           : "";
         const remove = document.getElementById("e24-edit-photo-remove");
         if (remove)
-          remove.onclick = () => {
+          remove.onclick = (event) => {
+            event.stopPropagation();
             editImage = "";
             renderPreview();
+          };
+        const previewImage = preview.querySelector(".e24-tx-edit-preview-wrap img");
+        if (previewImage)
+          previewImage.onclick = () => {
+            const popup = document.createElement("div");
+            popup.className = "e24-tx-image-popup";
+            popup.setAttribute("role", "dialog");
+            popup.setAttribute("aria-modal", "true");
+            popup.setAttribute("aria-label", "বড় ছবি");
+            const largeImage = document.createElement("img");
+            largeImage.src = editImage;
+            largeImage.alt = "লেনদেনের বড় ছবি";
+            popup.appendChild(largeImage);
+            const closePopup = () => {
+              popup.remove();
+              document.removeEventListener("keydown", handlePopupKey);
+            };
+            const handlePopupKey = (event) => {
+              if (event.key === "Escape") closePopup();
+            };
+            popup.addEventListener("click", closePopup);
+            largeImage.addEventListener("click", (event) => event.stopPropagation());
+            document.addEventListener("keydown", handlePopupKey);
+            document.body.appendChild(popup);
           };
       };
       renderPreview();
