@@ -427,3 +427,20 @@ body.e24-qr-liveness-active .e24-qr-wizard{overflow:visible!important}
   box-shadow:none;
 }
 .e24-qr-top-actions button:active{transform:scale(.92)}
+
+
+/* Additional QR payment services */
+.e24-qr-services,.e24-qr-service-detail{margin:0 12px 12px;padding:14px;background:#fff;border:1px solid #edf0f4;border-radius:13px}
+.e24-qr-services-heading{display:flex;align-items:center;justify-content:space-between}
+.e24-qr-services-heading h3{margin:0;font-size:14px;color:#202939}
+.e24-qr-services-heading p{margin:4px 0 0;font-size:10px;color:#98a2b3}
+.e24-qr-services-heading>i{font-size:18px;color:#bd861e}
+.e24-qr-service-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:13px}
+.e24-qr-service{min-width:0;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px 4px;border:1px solid #edf0f4;border-radius:11px;background:#fff;color:#344054;font:inherit;cursor:pointer}
+.e24-qr-service b{font-size:10px;line-height:1.35;text-align:center}
+.e24-qr-service-icon{width:39px;height:39px;border-radius:12px;display:grid;place-items:center;font-size:18px}
+.e24-service-electricity{background:#fff5d9;color:#bd861e}.e24-service-addmoney{background:#e8f7ee;color:#16834b}.e24-service-bank{background:#eaf2ff;color:#2867a7}.e24-service-wallet{background:#f2eaff;color:#7950a5}.e24-service-recharge{background:#e6f6fb;color:#1684a4}.e24-service-payment{background:#ffedf0;color:#c64a65}
+.e24-qr-service-detail p{font-size:12px;line-height:1.6;color:#667085;margin:0 0 12px}
+.e24-qr-service-notice{display:flex;align-items:flex-start;gap:9px;padding:11px;border-radius:9px;background:#fff8e8;color:#8a6a25;font-size:11px;line-height:1.5}
+.e24-qr-service-notice i{margin-top:2px}
+@media(prefers-color-scheme:dark){.e24-qr-services,.e24-qr-service-detail{background:#202833;border-color:#303b49;color:#edf2f7}.e24-qr-services-heading h3{color:#edf2f7}.e24-qr-service{background:#202833;border-color:#394555;color:#edf2f7}.e24-qr-service-notice{background:#352f22;color:#f1d89d}.e24-qr-service-detail p{color:#c4ccd6}}
