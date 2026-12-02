@@ -104,9 +104,10 @@
 #page-13 .e24-tx-edit-preview-wrap{border:2px solid #d1d5db!important;border-radius:6px!important;box-sizing:border-box!important}
 #page-13 .e24-tx-edit-preview-wrap img{border:0!important;border-radius:0!important}
 #page-13 .e24-tx-edit-photo-remove{border:3px solid #fff!important;border-radius:50%!important}
-#page-13 .e24-edit-bottom-panel{position:fixed!important;left:50%!important;right:auto!important;bottom:60px!important;transform:translateX(-50%)!important;width:calc(100% - 28px)!important;max-width:1200px!important;z-index:99!important;max-height:calc(100dvh - 120px)!important;overflow-y:auto!important;padding-bottom:env(safe-area-inset-bottom)!important;box-sizing:border-box!important}
-#page-13 .e24-edit-form-section{padding-bottom:250px!important}
-@media(max-width:360px){#page-13 .e24-edit-bottom-panel{bottom:56px!important}#page-13 .e24-edit-form-section{padding-bottom:238px!important}}
+/* Keep the calculator inside the Page Body width; the flex layout docks it above the app footer. */
+#page-13 .e24-edit-reference-screen{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+#page-13 .e24-edit-bottom-panel{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;transform:none!important;width:100%!important;max-width:100%!important;margin:0!important;z-index:2!important;flex:0 0 auto!important;max-height:none!important;overflow:visible!important;box-sizing:border-box!important}
+#page-13 .e24-edit-form-section{padding-bottom:12px!important}
 
 
 /* 2026-12-02: Tap transaction photo to open a full-screen enlarged preview. */
