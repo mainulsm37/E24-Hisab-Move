@@ -242,16 +242,22 @@ async function createDemoPayment(request, env, token, reference) {
   const body = await readBody(request);
   const amount = Number(body.amount);
   const methods = ["BKASH_DEMO", "NAGAD_DEMO", "BANK_DEMO"];
-  if (!Number.isFinite(amount) || amount < 1 || amount > 1000000 || Math.round(amount * 100) !== amount * 100) throw fail("INVALID_PAYMENT_AMOUNT");
+  if (!Number.isFinite(amount) || amount < 1 || amount > 1000000 || Math.abs(amount * 100 - Math.round(amount * 100)) > 1e-8) throw fail("INVALID_PAYMENT_AMOUNT");
   if (!methods.includes(body.method)) throw fail("INVALID_PAYMENT_METHOD");
   const accountResult = await firestore(env, token, "qrAccounts/" + encodeURIComponent(reference), { allow404: true });
   if (accountResult.status === 404) throw fail("QR_ACCOUNT_NOT_FOUND", 404);
   const account = decodeFields(accountResult.data.fields || {});
   if (account.status !== "ACTIVE") throw fail("QR_ACCOUNT_INACTIVE", 404);
   if (!account.ownerUid) {
-    const apps = await firestore(env, token, "qrApplications?pageSize=100");
-    const match = (apps.data.documents || []).map(doc => decodeFields(doc.fields || {}))
-      .find(app => app.applicationReference === reference && app.status === "APPROVED");
+    let pageToken = "", match = null, pages = 0;
+    do {
+      const suffix = "?pageSize=100" + (pageToken ? "&pageToken=" + encodeURIComponent(pageToken) : "");
+      const apps = await firestore(env, token, "qrApplications" + suffix);
+      match = (apps.data.documents || []).map(doc => decodeFields(doc.fields || {}))
+        .find(app => app.applicationReference === reference && app.status === "APPROVED");
+      pageToken = apps.data.nextPageToken || "";
+      pages++;
+    } while (!match && pageToken && pages < 10);
     if (!match || !match.uid) throw fail("QR_ACCOUNT_INACTIVE", 404);
     account.ownerUid = match.uid;
   }
