@@ -3,6 +3,7 @@
   "use strict";
   const scriptUrl = document.currentScript && document.currentScript.src ? document.currentScript.src : new URL("js/page-13.js", window.location.href).href;
   let sourcePromise = null;
+  let page13SourceRoot = null;
   async function ensurePage13Source() {
     if (!sourcePromise) {
       sourcePromise = fetch(new URL("../pages/page-13.html", scriptUrl), { credentials: "same-origin" })
@@ -11,7 +12,7 @@
           const parsed = new DOMParser().parseFromString(markup, "text/html");
           const source = parsed.getElementById("e24-page13-html");
           if (!source) throw new Error("Page 13 HTML root missing");
-          if (!document.getElementById("e24-page13-html")) { const imported = document.importNode(source, true); imported.hidden = true; document.body.appendChild(imported); }
+          page13SourceRoot = source;
           ["e24-page13-detail-source","e24-page13-edit-source","e24-page13-detail-image-source","e24-page13-image-preview-source","e24-page13-missing-source"].forEach(id => {
             if (!document.getElementById(id)) throw new Error("Page 13 section missing: " + id);
           });
@@ -20,7 +21,7 @@
     return sourcePromise;
   }
   function clonePage13Part(id) {
-    const source = document.getElementById(id);
+    const source = page13SourceRoot && page13SourceRoot.querySelector("#" + id);
     if (!source || !source.firstElementChild) throw new Error("Page 13 section not ready: " + id);
     return source.firstElementChild.cloneNode(true);
   }
