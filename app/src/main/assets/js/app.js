@@ -2402,11 +2402,13 @@ function e24RenderPage13() {
       });
       const preview = document.getElementById("e24-edit-image-preview");
       const renderPreview = () => {
+        // STEP: Show a preview only when this transaction actually has a photo.
+        // No default image or placeholder is rendered for photo-less transactions.
         preview.innerHTML = editImage
           ? '<div class="e24-tx-edit-preview-wrap"><img src="' +
             editImage +
             '" alt="লেনদেনের ছবির প্রিভিউ"><button type="button" class="e24-tx-edit-photo-remove" id="e24-edit-photo-remove" aria-label="ছবি সরান">×</button></div>'
-          : '<div class="e24-tx-edit-preview-wrap"><div class="e24-edit-preview-placeholder" aria-label="ছবির প্রিভিউ"></div></div>';
+          : "";
         const remove = document.getElementById("e24-edit-photo-remove");
         if (remove)
           remove.onclick = () => {
