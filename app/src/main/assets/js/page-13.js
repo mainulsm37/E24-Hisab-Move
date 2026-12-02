@@ -119,11 +119,6 @@
       const area = document.getElementById("e24-tx-edit-area");
       let editImage = typeof t.image === "string" ? t.image : "",
         imageLoadToken = 0;
-      const avatar = customer?.photo
-        ? '<img src="' +
-          esc(safeCustomerPhoto(customer.photo)) +
-          '" alt="গ্রাহকের ছবি">'
-        : '<span class="e24-tx-edit-avatar"><i class="fa-solid fa-store"></i></span>';
       area.innerHTML = renderTemplate("e24-page13-edit-template", { gave: gave || "", got: got || "", note: esc(t.note || "") });
       let activeField = "e24-edit-gave";
       const gaveInput = document.getElementById("e24-edit-gave");
@@ -269,9 +264,7 @@
         // STEP: Show a preview only when this transaction actually has a photo.
         // No default image or placeholder is rendered for photo-less transactions.
         preview.innerHTML = editImage
-          ? '<div class="e24-tx-edit-preview-wrap"><img src="' +
-            editImage +
-            '" alt="লেনদেনের ছবির প্রিভিউ"><button type="button" class="e24-tx-edit-photo-remove" id="e24-edit-photo-remove" aria-label="ছবি সরান">×</button></div>'
+          ? renderTemplate("e24-page13-image-preview-template", { image: esc(editImage) })
           : "";
         const remove = document.getElementById("e24-edit-photo-remove");
         if (remove)
