@@ -123,3 +123,11 @@
 #page-13 .e24-edit-form-section{padding-left:14px!important;padding-right:14px!important;box-sizing:border-box!important}
 #page-13 .e24-edit-bottom-panel{display:block!important;width:100%!important;max-width:100%!important;margin:0!important;padding:0!important;box-sizing:border-box!important}
 #page-13 .e24-edit-keypad{width:100%!important;margin:0!important;box-sizing:border-box!important}
+
+/* 2026-12-02: Keep the calculator docked at the bottom while the edit fields scroll. */
+#page-13 .e24-page13-detail.e24-tx-detail-editing{display:flex!important;flex-direction:column!important;height:100%!important;min-height:0!important;overflow:hidden!important}
+#page-13 #e24-tx-edit-area{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-height:0!important;overflow:hidden!important}
+#page-13 .e24-tx-edit-form{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;height:100%!important;min-height:0!important;overflow:hidden!important}
+#page-13 .e24-edit-reference-screen{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;height:100%!important;min-height:0!important;overflow:hidden!important}
+#page-13 .e24-edit-form-section{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain}
+#page-13 .e24-edit-bottom-panel{position:sticky!important;bottom:0!important;left:auto!important;right:auto!important;flex:0 0 auto!important;flex-shrink:0!important;width:100%!important;max-width:100%!important;margin-top:auto!important;margin-left:0!important;margin-right:0!important;z-index:20!important;background:#fff!important;box-sizing:border-box!important}
