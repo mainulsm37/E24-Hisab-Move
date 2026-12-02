@@ -207,6 +207,34 @@ async function listApplications(env, token) {
   } while (pageToken);
   return all;
 }
+async function ensureApprovedQrAccount(env, token, uid, current) {
+  const app = decodeFields(current.data.fields || {});
+  if (app.status !== "APPROVED") return app;
+  const rawId = String(app.applicationId || "").replace(/[^a-z0-9]/gi, "").toUpperCase();
+  if (rawId.length < 12) throw fail("QR_APPLICATION_ID_INVALID", 409);
+  const reference = /^E24APP-[A-Z0-9]{12}$/.test(app.applicationReference || "")
+    ? app.applicationReference : "E24APP-" + rawId.slice(0, 12);
+  const accountId = app.qrAccount?.accountId || "E24QR-" + rawId.slice(0, 12);
+  const issuedAt = app.qrAccount?.issuedAt || app.reviewedAt || new Date().toISOString();
+  const qrAccount = { ...(app.qrAccount || {}), applicationReference: reference, accountId, issuedAt, status: "ACTIVE" };
+  const updated = { ...app, applicationReference: reference, qrAccount };
+  const appPath = "qrApplications/" + encodeURIComponent(uid);
+  const appName = "projects/" + env.FIREBASE_PROJECT_ID + "/databases/(default)/documents/" + appPath;
+  const qrPath = "qrAccounts/" + encodeURIComponent(reference);
+  const qrName = "projects/" + env.FIREBASE_PROJECT_ID + "/databases/(default)/documents/" + qrPath;
+  const publicAccount = { applicationReference: reference, accountId, ownerUid: uid,
+    businessName: app.fields?.businessName || "", businessType: app.fields?.businessType || "",
+    status: "ACTIVE", issuedAt };
+  const response = await fetch("https://firestore.googleapis.com/v1/projects/" + env.FIREBASE_PROJECT_ID + "/databases/(default)/documents:commit", {
+    method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: JSON.stringify({ writes: [
+      { update: { name: appName, fields: encodeFields(updated) }, currentDocument: { updateTime: current.data.updateTime } },
+      { update: { name: qrName, fields: encodeFields(publicAccount) } }
+    ] })
+  });
+  if (!response.ok) throw fail("QR_ACCOUNT_ISSUE_FAILED", 500);
+  return updated;
+}
 async function reviewApplication(request, env, user, token, uid) {
   const role = await callerRole(env, token, user);
   if (!["main", "full"].includes(role)) throw fail("ADMIN_REQUIRED", 403);
@@ -382,7 +410,12 @@ async function handle(request, env) {
     if (url.pathname === "/applications" && request.method === "POST") return json(await saveApplication(request, env, user, token), 201, origin);
     if (url.pathname === "/applications/me" && request.method === "GET") {
       const result = await firestore(env, token, "qrApplications/" + encodeURIComponent(user.uid), { allow404: true });
-      return json({ application: result.status === 404 ? null : publicApplication(decodeFields(result.data.fields || {})) }, 200, origin);
+      if (result.status === 404) return json({ application: null }, 200, origin);
+      let application = decodeFields(result.data.fields || {});
+      if (application.status === "APPROVED" && (!application.qrAccount || !application.qrAccount.applicationReference || application.qrAccount.status !== "ACTIVE")) {
+        application = await ensureApprovedQrAccount(env, token, user.uid, result);
+      }
+      return json({ application: publicApplication(application) }, 200, origin);
     }
     if (url.pathname === "/merchant/transactions" && request.method === "GET") {
       const appResult = await firestore(env, token, "qrApplications/" + encodeURIComponent(user.uid), { allow404: true });
