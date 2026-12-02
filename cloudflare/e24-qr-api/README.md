@@ -4,6 +4,7 @@ Separate Cloudflare Worker for the QR application/KYC flow. It uses the existing
 
 ## Endpoints
 
+- `GET /public/qr/:reference` — public lookup of an issued business identity QR (returns limited business details only).
 - `GET /health` — configuration check (does not expose secrets).
 - `POST /applications` — authenticated, verified-email user submits application fields and four base64 image data URLs: `nidFront`, `nidBack`, `selfie`, `businessPhoto`.
 - `GET /applications/me` — signed-in user's application/status.

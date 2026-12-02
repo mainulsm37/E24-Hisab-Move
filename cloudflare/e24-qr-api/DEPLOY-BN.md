@@ -53,4 +53,4 @@ Response-এ `firebaseApiKey`, `firebaseProjectId`, `serviceAccount`, `firestore
 - ছবি log করবেন না; Firestore access সীমিত রাখুন এবং data retention/deletion policy ঠিক করুন।
 - Worker deploy না হওয়া পর্যন্ত API-নির্ভর submission/review live হবে না। Deploy-এর পর প্রথমে `/health`, তারপর test account দিয়ে আবেদন ও Main Admin review পরীক্ষা করুন।
 
-Approve করলে শুধু internal application reference তৈরি হয়; এটি বাস্তব payment QR নয়। বাস্তব payment গ্রহণ ও settlement-এর জন্য acquiring partner-এর API/চুক্তি আলাদা প্রয়োজন।
+Approve করলে ব্যবসার পরিচয় QR ও public lookup reference তৈরি হয়; এটি বাস্তব payment QR নয়। বাস্তব payment গ্রহণ ও settlement-এর জন্য acquiring partner-এর API/চুক্তি আলাদা প্রয়োজন।
