@@ -84,10 +84,7 @@
           ) {
             const slot = document.getElementById("e24-tx-detail-picture-slot");
             if (slot)
-              slot.innerHTML =
-                '<img class="e24-tx-detail-picture" src="' +
-                storedImage +
-                '" alt="লেনদেনের ছবি">';
+              slot.innerHTML = renderTemplate("e24-page13-detail-image-template", { image: esc(storedImage) });
           }
         })
         .catch((error) =>
