@@ -107,3 +107,9 @@
 #page-13 .e24-edit-bottom-panel{position:fixed!important;left:50%!important;bottom:60px!important;transform:translateX(-50%)!important;width:min(100%,1200px)!important;z-index:99!important;max-height:calc(100dvh - 120px)!important;overflow-y:auto!important;padding-bottom:env(safe-area-inset-bottom)!important;box-sizing:border-box!important}
 #page-13 .e24-edit-form-section{padding-bottom:250px!important}
 @media(max-width:360px){#page-13 .e24-edit-bottom-panel{bottom:56px!important}#page-13 .e24-edit-form-section{padding-bottom:238px!important}}
+
+
+/* 2026-12-02: Tap transaction photo to open a full-screen enlarged preview. */
+#page-13 .e24-tx-edit-preview-wrap img{cursor:zoom-in}
+.e24-tx-image-popup{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.88);box-sizing:border-box;cursor:zoom-out}
+.e24-tx-image-popup img{display:block;max-width:96vw;max-height:92dvh;width:auto;height:auto;object-fit:contain;border:0;border-radius:4px;box-shadow:0 8px 32px rgba(0,0,0,.4)}
