@@ -237,6 +237,7 @@ async function reviewApplication(request, env, user, token, uid) {
 }
 
 async function createDemoPayment(request, env, token, reference) {
+  if (String(env.PAYMENT_MODE || "DEMO").toUpperCase() !== "DEMO") throw fail("LIVE_PAYMENT_PROVIDER_NOT_CONFIGURED", 503);
   if (!/^E24APP-[A-Z0-9]{12}$/.test(reference)) throw fail("QR_ACCOUNT_NOT_FOUND", 404);
   const body = await readBody(request);
   const amount = Number(body.amount);
@@ -254,7 +255,7 @@ async function createDemoPayment(request, env, token, reference) {
     if (!match || !match.uid) throw fail("QR_ACCOUNT_INACTIVE", 404);
     account.ownerUid = match.uid;
   }
-  const id = "E24PAY-" + crypto.randomUUID().replace(/-/g, "").slice(0, 16).toUpperCase();
+  const id = "E24PAY-" + crypto.randomUUID().replace(/-/g, "").toUpperCase();
   const now = new Date().toISOString();
   const intent = { paymentId: id, applicationReference: reference, accountId: account.accountId, ownerUid: account.ownerUid,
     businessName: account.businessName, amount, currency: "BDT", method: body.method, mode: "DEMO", status: "PENDING", createdAt: now, updatedAt: now };
@@ -268,7 +269,7 @@ async function createDemoPayment(request, env, token, reference) {
   return { success: true, mode: "DEMO", payment: { paymentId: id, amount, currency: "BDT", method: body.method, status: "PENDING", businessName: account.businessName } };
 }
 async function confirmDemoPayment(env, token, paymentId) {
-  if (!/^E24PAY-[A-F0-9]{16}$/.test(paymentId)) throw fail("PAYMENT_NOT_FOUND", 404);
+  if (!/^E24PAY-[A-F0-9]{32}$/.test(paymentId)) throw fail("PAYMENT_NOT_FOUND", 404);
   const path = "qrPaymentIntents/" + paymentId;
   const current = await firestore(env, token, path, { allow404: true });
   if (current.status === 404) throw fail("PAYMENT_NOT_FOUND", 404);
