@@ -6,7 +6,8 @@ Separate Cloudflare Worker for the QR application/KYC flow. It uses the existing
 
 - `GET /health` — configuration check (does not expose secrets).
 - `POST /applications` — authenticated, verified-email user submits application fields and four base64 image data URLs: `nidFront`, `nidBack`, `selfie`, `businessPhoto`.
-- `GET /applications/me` — signed-in user's application/status.
+- `GET /applications/me` — signed-in user's application/status and issued QR account.
+- `GET /public/qr/:reference` — public read-only lookup of an active merchant identity QR; returns only business name, business type and account reference.
 - `GET /admin/applications` — Main Admin or Full Admin list.
 - `POST /admin/applications/:uid/review` — Main Admin or Full Admin review with `{"status":"APPROVED"|"REJECTED","note":"..." }`.
 - `GET /documents/:uid/:type` — private document stream; owner or Main/Full Admin only.
