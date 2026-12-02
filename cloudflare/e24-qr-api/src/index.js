@@ -246,7 +246,14 @@ async function createDemoPayment(request, env, token, reference) {
   const accountResult = await firestore(env, token, "qrAccounts/" + encodeURIComponent(reference), { allow404: true });
   if (accountResult.status === 404) throw fail("QR_ACCOUNT_NOT_FOUND", 404);
   const account = decodeFields(accountResult.data.fields || {});
-  if (account.status !== "ACTIVE" || !account.ownerUid) throw fail("QR_ACCOUNT_INACTIVE", 404);
+  if (account.status !== "ACTIVE") throw fail("QR_ACCOUNT_INACTIVE", 404);
+  if (!account.ownerUid) {
+    const apps = await firestore(env, token, "qrApplications?pageSize=100");
+    const match = (apps.data.documents || []).map(doc => decodeFields(doc.fields || {}))
+      .find(app => app.applicationReference === reference && app.status === "APPROVED");
+    if (!match || !match.uid) throw fail("QR_ACCOUNT_INACTIVE", 404);
+    account.ownerUid = match.uid;
+  }
   const id = "E24PAY-" + crypto.randomUUID().replace(/-/g, "").slice(0, 16).toUpperCase();
   const now = new Date().toISOString();
   const intent = { paymentId: id, applicationReference: reference, accountId: account.accountId, ownerUid: account.ownerUid,
@@ -352,13 +359,13 @@ async function handle(request, env) {
       if (account.status !== "ACTIVE") throw fail("QR_ACCOUNT_INACTIVE", 404);
       return json({ success: true, account: { applicationReference: account.applicationReference, accountId: account.accountId, businessName: account.businessName, businessType: account.businessType, status: account.status } }, 200, origin);
     }
-    const publicPayment = url.pathname.match(/^\\/public\\/pay\\/([^/]+)\\/session$/);
+    const publicPayment = url.pathname.match(/^\/public\/pay\/([^/]+)\/session$/);
     if (publicPayment && request.method === "POST") {
       const reference = decodeURIComponent(publicPayment[1]);
       const publicToken = await googleToken(env);
       return json(await createDemoPayment(request, env, publicToken, reference), 201, origin);
     }
-    const confirmPayment = url.pathname.match(/^\\/public\\/pay\\/session\\/([^/]+)\\/confirm$/);
+    const confirmPayment = url.pathname.match(/^\/public\/pay\/session\/([^/]+)\/confirm$/);
     if (confirmPayment && request.method === "POST") {
       const publicToken = await googleToken(env);
       return json(await confirmDemoPayment(env, publicToken, decodeURIComponent(confirmPayment[1])), 200, origin);
