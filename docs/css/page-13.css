@@ -133,15 +133,15 @@
 #page-13 .e24-edit-bottom-panel{position:sticky!important;bottom:0!important;left:auto!important;right:auto!important;flex:0 0 auto!important;flex-shrink:0!important;width:100%!important;max-width:100%!important;margin-top:auto!important;margin-left:0!important;margin-right:0!important;z-index:20!important;background:#fff!important;box-sizing:border-box!important}
 
 
-/* 2026-12-02: Pin the Page 13 calculator to the viewport above the app bottom navigation. */
+/* 2026-12-02: Keep the sticky calculator aligned with the Page 13 form width. */
 #page-13 .e24-page13-detail.e24-tx-detail-editing .e24-edit-bottom-panel{
   position:fixed!important;
-  left:0!important;
-  right:0!important;
-  bottom:calc(48px + env(safe-area-inset-bottom, 0px))!important;
-  transform:none!important;
-  width:100%!important;
-  max-width:none!important;
+  left:50%!important;
+  right:auto!important;
+  bottom:48px!important;
+  transform:translateX(-50%)!important;
+  width:min(88.5vw,1200px)!important;
+  max-width:calc(100vw - 24px)!important;
   margin:0!important;
   z-index:999!important;
   background:#fff!important;
@@ -150,4 +150,11 @@
 }
 #page-13 .e24-page13-detail.e24-tx-detail-editing .e24-edit-form-section{
   padding-bottom:230px!important;
+}
+@media(max-width:767px){
+  #page-13 .e24-page13-detail.e24-tx-detail-editing .e24-edit-bottom-panel{
+    width:calc(100vw - 24px)!important;
+    max-width:calc(100vw - 24px)!important;
+    bottom:48px!important;
+  }
 }
