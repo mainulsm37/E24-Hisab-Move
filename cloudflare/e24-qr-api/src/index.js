@@ -225,7 +225,7 @@ async function reviewApplication(request, env, user, token, uid) {
     updated.qrAccount = { accountId: "E24QR-" + app.applicationId.replace(/-/g, "").slice(0, 12).toUpperCase(), issuedAt: now, status: "ACTIVE" };
     const qrPath = "qrAccounts/" + encodeURIComponent(updated.applicationReference);
     const qrName = "projects/" + env.FIREBASE_PROJECT_ID + "/databases/(default)/documents/" + qrPath;
-    const publicAccount = { applicationReference: updated.applicationReference, accountId: updated.qrAccount.accountId, businessName: app.fields.businessName, businessType: app.fields.businessType, status: "ACTIVE", issuedAt: now };
+    const publicAccount = { applicationReference: updated.applicationReference, accountId: updated.qrAccount.accountId, ownerUid: uid, businessName: app.fields.businessName, businessType: app.fields.businessType, status: "ACTIVE", issuedAt: now };
     writes.push({ update: { name: qrName, fields: encodeFields(publicAccount) }, currentDocument: { exists: false } });
   }
   writes.push({ update: { name: documentName, fields: encodeFields(updated) }, currentDocument: { updateTime: current.data.updateTime } });
@@ -234,6 +234,75 @@ async function reviewApplication(request, env, user, token, uid) {
   });
   if (!response.ok) throw fail("REVIEW_SAVE_FAILED", 500);
   return { success: true, status: updated.status, applicationReference: updated.applicationReference || null, qrAccount: updated.qrAccount || null };
+}
+
+async function createDemoPayment(request, env, token, reference) {
+  if (!/^E24APP-[A-Z0-9]{12}$/.test(reference)) throw fail("QR_ACCOUNT_NOT_FOUND", 404);
+  const body = await readBody(request);
+  const amount = Number(body.amount);
+  const methods = ["BKASH_DEMO", "NAGAD_DEMO", "BANK_DEMO"];
+  if (!Number.isFinite(amount) || amount < 1 || amount > 1000000 || Math.round(amount * 100) !== amount * 100) throw fail("INVALID_PAYMENT_AMOUNT");
+  if (!methods.includes(body.method)) throw fail("INVALID_PAYMENT_METHOD");
+  const accountResult = await firestore(env, token, "qrAccounts/" + encodeURIComponent(reference), { allow404: true });
+  if (accountResult.status === 404) throw fail("QR_ACCOUNT_NOT_FOUND", 404);
+  const account = decodeFields(accountResult.data.fields || {});
+  if (account.status !== "ACTIVE" || !account.ownerUid) throw fail("QR_ACCOUNT_INACTIVE", 404);
+  const id = "E24PAY-" + crypto.randomUUID().replace(/-/g, "").slice(0, 16).toUpperCase();
+  const now = new Date().toISOString();
+  const intent = { paymentId: id, applicationReference: reference, accountId: account.accountId, ownerUid: account.ownerUid,
+    businessName: account.businessName, amount, currency: "BDT", method: body.method, mode: "DEMO", status: "PENDING", createdAt: now, updatedAt: now };
+  const path = "qrPaymentIntents/" + id;
+  const name = "projects/" + env.FIREBASE_PROJECT_ID + "/databases/(default)/documents/" + path;
+  const response = await fetch("https://firestore.googleapis.com/v1/projects/" + env.FIREBASE_PROJECT_ID + "/databases/(default)/documents:commit", {
+    method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: JSON.stringify({ writes: [{ update: { name, fields: encodeFields(intent) }, currentDocument: { exists: false } }] })
+  });
+  if (!response.ok) throw fail("PAYMENT_CREATE_FAILED", 500);
+  return { success: true, mode: "DEMO", payment: { paymentId: id, amount, currency: "BDT", method: body.method, status: "PENDING", businessName: account.businessName } };
+}
+async function confirmDemoPayment(env, token, paymentId) {
+  if (!/^E24PAY-[A-F0-9]{16}$/.test(paymentId)) throw fail("PAYMENT_NOT_FOUND", 404);
+  const path = "qrPaymentIntents/" + paymentId;
+  const current = await firestore(env, token, path, { allow404: true });
+  if (current.status === 404) throw fail("PAYMENT_NOT_FOUND", 404);
+  const intent = decodeFields(current.data.fields || {});
+  if (intent.mode !== "DEMO") throw fail("PAYMENT_MODE_INVALID", 409);
+  if (intent.status !== "PENDING") return { success: true, mode: "DEMO", payment: { paymentId, status: intent.status, amount: intent.amount, currency: "BDT", businessName: intent.businessName } };
+  const status = crypto.getRandomValues(new Uint8Array(1))[0] < 230 ? "SUCCESS" : "FAILED";
+  const now = new Date().toISOString();
+  const updated = { ...intent, status, updatedAt: now, completedAt: now };
+  const intentName = "projects/" + env.FIREBASE_PROJECT_ID + "/databases/(default)/documents/" + path;
+  const txPath = "qrPaymentTransactions/" + paymentId;
+  const txName = "projects/" + env.FIREBASE_PROJECT_ID + "/databases/(default)/documents/" + txPath;
+  const transaction = { ...updated, demoNotice: "DEMO_ONLY_NO_REAL_MONEY", transactionId: paymentId };
+  const response = await fetch("https://firestore.googleapis.com/v1/projects/" + env.FIREBASE_PROJECT_ID + "/databases/(default)/documents:commit", {
+    method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: JSON.stringify({ writes: [
+      { update: { name: intentName, fields: encodeFields(updated) }, currentDocument: { updateTime: current.data.updateTime } },
+      { update: { name: txName, fields: encodeFields(transaction) }, currentDocument: { exists: false } }
+    ] })
+  });
+  if (!response.ok) {
+    const latest = await firestore(env, token, path, { allow404: true });
+    if (latest.status !== 404) {
+      const value = decodeFields(latest.data.fields || {});
+      if (value.status !== "PENDING") return { success: true, mode: "DEMO", payment: { paymentId, status: value.status, amount: value.amount, currency: "BDT", businessName: value.businessName } };
+    }
+    throw fail("PAYMENT_CONFIRM_FAILED", 409);
+  }
+  return { success: true, mode: "DEMO", payment: { paymentId, status, amount: intent.amount, currency: "BDT", businessName: intent.businessName, completedAt: now } };
+}
+async function merchantTransactions(env, token, uid) {
+  const rows = [];
+  let pageToken = "";
+  do {
+    const suffix = "?pageSize=100" + (pageToken ? "&pageToken=" + encodeURIComponent(pageToken) : "");
+    const result = await firestore(env, token, "qrPaymentTransactions" + suffix, { allow404: true });
+    rows.push(...(result.data.documents || []).map(doc => decodeFields(doc.fields || {})).filter(row => row.ownerUid === uid));
+    pageToken = result.data.nextPageToken || "";
+  } while (pageToken && rows.length < 500);
+  rows.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+  return rows.slice(0, 100).map(({ ownerUid, ...row }) => row);
 }
 async function serveDocument(request, env, user, token, uid, docType) {
   const role = await callerRole(env, token, user);
@@ -283,12 +352,29 @@ async function handle(request, env) {
       if (account.status !== "ACTIVE") throw fail("QR_ACCOUNT_INACTIVE", 404);
       return json({ success: true, account: { applicationReference: account.applicationReference, accountId: account.accountId, businessName: account.businessName, businessType: account.businessType, status: account.status } }, 200, origin);
     }
+    const publicPayment = url.pathname.match(/^\\/public\\/pay\\/([^/]+)\\/session$/);
+    if (publicPayment && request.method === "POST") {
+      const reference = decodeURIComponent(publicPayment[1]);
+      const publicToken = await googleToken(env);
+      return json(await createDemoPayment(request, env, publicToken, reference), 201, origin);
+    }
+    const confirmPayment = url.pathname.match(/^\\/public\\/pay\\/session\\/([^/]+)\\/confirm$/);
+    if (confirmPayment && request.method === "POST") {
+      const publicToken = await googleToken(env);
+      return json(await confirmDemoPayment(env, publicToken, decodeURIComponent(confirmPayment[1])), 200, origin);
+    }
     const user = await verifyUser(request, env);
     const token = await googleToken(env);
     if (url.pathname === "/applications" && request.method === "POST") return json(await saveApplication(request, env, user, token), 201, origin);
     if (url.pathname === "/applications/me" && request.method === "GET") {
       const result = await firestore(env, token, "qrApplications/" + encodeURIComponent(user.uid), { allow404: true });
       return json({ application: result.status === 404 ? null : publicApplication(decodeFields(result.data.fields || {})) }, 200, origin);
+    }
+    if (url.pathname === "/merchant/transactions" && request.method === "GET") {
+      const appResult = await firestore(env, token, "qrApplications/" + encodeURIComponent(user.uid), { allow404: true });
+      const app = appResult.status === 404 ? null : decodeFields(appResult.data.fields || {});
+      if (!app || app.status !== "APPROVED") throw fail("QR_ACCOUNT_NOT_ACTIVE", 403);
+      return json({ success: true, mode: "DEMO", transactions: await merchantTransactions(env, token, user.uid) }, 200, origin);
     }
     if (url.pathname === "/admin/applications" && request.method === "GET") {
       if (!["main", "full"].includes(await callerRole(env, token, user))) throw fail("ADMIN_REQUIRED", 403);
