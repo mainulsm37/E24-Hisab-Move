@@ -2,39 +2,39 @@
 (function (window, document) {
   "use strict";
   const scriptUrl = document.currentScript && document.currentScript.src ? document.currentScript.src : new URL("js/page-13.js", window.location.href).href;
-  let templatePromise = null;
-  async function ensureTemplates() {
-    if (!templatePromise) {
-      templatePromise = fetch(new URL("../pages/page-13.html", scriptUrl), { credentials: "same-origin" })
+  let sourcePromise = null;
+  async function ensurePage13Source() {
+    if (!sourcePromise) {
+      sourcePromise = fetch(new URL("../pages/page-13.html", scriptUrl), { credentials: "same-origin" })
         .then(response => { if (!response.ok) throw new Error("Page 13 HTML load failed: " + response.status); return response.text(); })
         .then(markup => {
           const parsed = new DOMParser().parseFromString(markup, "text/html");
           const source = parsed.getElementById("e24-page13-html");
-          if (!source) throw new Error("Page 13 HTML root missing: e24-page13-html");
-          if (!document.getElementById("e24-page13-detail-template")) {
-            const imported = document.importNode(source, true);
-            imported.hidden = true;
-            document.body.appendChild(imported);
-          }
-          ["e24-page13-detail-template","e24-page13-edit-template","e24-page13-detail-image-template","e24-page13-image-preview-template","e24-page13-missing-template"].forEach(id => {
-            if (!document.getElementById(id)) throw new Error("Page 13 HTML section missing: " + id);
+          if (!source) throw new Error("Page 13 HTML root missing");
+          if (!document.getElementById("e24-page13-html")) { const imported = document.importNode(source, true); imported.hidden = true; document.body.appendChild(imported); }
+          ["e24-page13-detail-source","e24-page13-edit-source","e24-page13-detail-image-source","e24-page13-image-preview-source","e24-page13-missing-source"].forEach(id => {
+            if (!document.getElementById(id)) throw new Error("Page 13 section missing: " + id);
           });
-        })
-        .catch(error => { templatePromise = null; throw error; });
+        }).catch(error => { sourcePromise = null; throw error; });
     }
-    return templatePromise;
+    return sourcePromise;
   }
-  function renderTemplate(id, values) {
+  function clonePage13Part(id) {
     const source = document.getElementById(id);
-    if (!source) throw new Error("Page 13 template not ready: " + id);
-    let markup = source.innerHTML;
-    Object.keys(values).forEach(key => { markup = markup.replaceAll("{{" + key + "}}", String(values[key] ?? "")); });
-    return markup;
+    if (!source || !source.firstElementChild) throw new Error("Page 13 section not ready: " + id);
+    return source.firstElementChild.cloneNode(true);
+  }
+  function setPage13Image(container, id, image, alt) {
+    if (!container || !image) return;
+    const part = clonePage13Part(id);
+    const img = part.querySelector("img");
+    if (img) { img.src = image; img.alt = alt; }
+    container.replaceChildren(part);
   }
   function createRenderer(deps) {
     const { db, customerTotals, reportDate, esc, money, activeDataUid, e24Store, showAppConfirm, save, refreshReport, switchPage, showToast, safeCustomerPhoto, e24SavedTransactionImageIds } = deps;
     async function e24RenderPage13() {
-    await ensureTemplates();
+    await ensurePage13Source();
     const headerTitle = document.querySelector("#dynamic-app-bar #bar-title");
     if (headerTitle) headerTitle.textContent = "লেনদেন";
     const page = document.getElementById("page-13"),
@@ -43,7 +43,7 @@
       );
     if (!page) return;
     if (!t) {
-      page.innerHTML = renderTemplate("e24-page13-missing-template", {});
+      page.replaceChildren(clonePage13Part("e24-page13-missing-source"));
       page.querySelector("[data-page13-return]")?.addEventListener("click", () => switchPage(window.e24TransactionReturnPage));
       return;
     }
@@ -71,7 +71,13 @@
           t.image +
           '" alt="লেনদেনের ছবি">'
         : "";
-    page.innerHTML = renderTemplate("e24-page13-detail-template", { date, time, transactionImage, gave: gave ? money(gave) : "—", got: got ? money(got) : "—" });
+    const detail = clonePage13Part("e24-page13-detail-source");
+    detail.querySelector(".e24-page13-date").textContent = parsedDate ? parsedDate.toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric" }) : String(t.date || "");
+    detail.querySelector(".e24-page13-time").textContent = String(t.time || "সময় উল্লেখ নেই");
+    detail.querySelector(".e24-page13-gave").textContent = gave ? money(gave) : "—";
+    detail.querySelector(".e24-page13-got").textContent = got ? money(got) : "—";
+    if (typeof t.image === "string" && /^data:image\/(?:jpeg|png|webp);base64,/.test(t.image)) setPage13Image(detail.querySelector("#e24-tx-detail-picture-slot"), "e24-page13-detail-image-source", t.image, "লেনদেনের ছবি");
+    page.replaceChildren(detail);
     if (!transactionImage && activeDataUid && t.id) {
       const imageDocId =
         "tximg_" + String(t.id).replace(/[^A-Za-z0-9_-]/g, "_");
@@ -89,7 +95,7 @@
           ) {
             const slot = document.getElementById("e24-tx-detail-picture-slot");
             if (slot)
-              slot.innerHTML = renderTemplate("e24-page13-detail-image-template", { image: esc(storedImage) });
+              setPage13Image(slot, "e24-page13-detail-image-source", storedImage, "লেনদেনের ছবি");
           }
         })
         .catch((error) =>
@@ -121,7 +127,10 @@
       const area = document.getElementById("e24-tx-edit-area");
       let editImage = typeof t.image === "string" ? t.image : "",
         imageLoadToken = 0;
-      area.innerHTML = renderTemplate("e24-page13-edit-template", { gave: gave || "", got: got || "", note: esc(t.note || "") });
+      area.replaceChildren(clonePage13Part("e24-page13-edit-source"));
+      document.getElementById("e24-edit-gave").value = gave || "";
+      document.getElementById("e24-edit-got").value = got || "";
+      document.getElementById("e24-edit-note").value = String(t.note || "");
       let activeField = "e24-edit-gave";
       const gaveInput = document.getElementById("e24-edit-gave");
       const gotInput = document.getElementById("e24-edit-got");
@@ -265,9 +274,8 @@
       const renderPreview = () => {
         // STEP: Show a preview only when this transaction actually has a photo.
         // No default image or placeholder is rendered for photo-less transactions.
-        preview.innerHTML = editImage
-          ? renderTemplate("e24-page13-image-preview-template", { image: esc(editImage) })
-          : "";
+        if (editImage) setPage13Image(preview, "e24-page13-image-preview-source", editImage, "লেনদেনের ছবির প্রিভিউ");
+        else preview.replaceChildren();
         const remove = document.getElementById("e24-edit-photo-remove");
         if (remove)
           remove.onclick = (event) => {
