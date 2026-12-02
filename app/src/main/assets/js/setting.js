@@ -330,6 +330,5 @@ window.e24SetupSettings = e24SetupSettings;
 window.e24SaveProfile = e24SaveProfile;
 window.e24ChangeEmail = e24ChangeEmail;
 window.e24ChangePassword = e24ChangePassword;
-window.e24ResetPassword = e24ResetPassword;
 window.e24ExportBackup = e24ExportBackup;
 window.e24RestoreBackup = e24RestoreBackup;
