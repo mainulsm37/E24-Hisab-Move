@@ -2210,11 +2210,11 @@ function e24RenderPage13() {
             <div class="e24-edit-form-section">
               <div class="e24-edit-amount-row">
                 <div class="e24-edit-input-box active" id="e24-edit-gave-box" role="button" tabindex="0">
-                  <span class="e24-edit-floating-label">দিলাম/বেচা ৳</span>
+                  <span class="e24-edit-floating-label">বিক্রি করলাম ৳</span>
                   <input type="text" id="e24-edit-gave" class="e24-edit-amount-input" value="${gave || ""}" readonly>
                 </div>
                 <div class="e24-edit-input-box" id="e24-edit-got-box" role="button" tabindex="0">
-                  <span class="e24-edit-floating-label">পেলাম ৳</span>
+                  <span class="e24-edit-floating-label">জমা নিলাম ৳</span>
                   <input type="text" id="e24-edit-got" class="e24-edit-amount-input" value="${got || ""}" readonly>
                 </div>
               </div>
