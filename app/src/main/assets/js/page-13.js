@@ -9,10 +9,15 @@
         .then(response => { if (!response.ok) throw new Error("Page 13 HTML load failed: " + response.status); return response.text(); })
         .then(markup => {
           const parsed = new DOMParser().parseFromString(markup, "text/html");
-          ["e24-page13-detail-template","e24-page13-edit-template","e24-page13-missing-template"].forEach(id => {
-            const source = parsed.getElementById(id);
-            if (!source) throw new Error("Page 13 template missing: " + id);
-            if (!document.getElementById(id)) document.body.appendChild(document.importNode(source, true));
+          const source = parsed.getElementById("e24-page13-html");
+          if (!source) throw new Error("Page 13 HTML root missing: e24-page13-html");
+          if (!document.getElementById("e24-page13-detail-template")) {
+            const imported = document.importNode(source, true);
+            imported.hidden = true;
+            document.body.appendChild(imported);
+          }
+          ["e24-page13-detail-template","e24-page13-edit-template","e24-page13-detail-image-template","e24-page13-image-preview-template","e24-page13-missing-template"].forEach(id => {
+            if (!document.getElementById(id)) throw new Error("Page 13 HTML section missing: " + id);
           });
         })
         .catch(error => { templatePromise = null; throw error; });
