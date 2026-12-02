@@ -317,3 +317,6 @@ body.e24-qr-liveness-active .e24-qr-wizard{overflow:visible!important}
 .e24-qr-camera-frame .e24-qr-live-demo .e24-qr-live-demo-art{position:relative!important;z-index:1!important;}
 .e24-qr-camera-frame .e24-qr-live-demo .e24-qr-live-demo-copy{position:relative!important;z-index:1!important;}
 .e24-qr-camera-frame .e24-qr-live-demo[hidden]{display:none!important;visibility:hidden!important;}
+
+/* Selfie camera: show the complete camera frame without cropping the forehead or chin. */
+.e24-qr-camera-frame.e24-qr-selfie-mode video{object-fit:contain!important;object-position:center center!important;background:#08090d!important;}
