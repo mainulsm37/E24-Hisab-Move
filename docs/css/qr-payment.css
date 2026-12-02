@@ -320,3 +320,14 @@ body.e24-qr-liveness-active .e24-qr-wizard{overflow:visible!important}
 
 /* Selfie camera: show the complete camera frame without cropping the forehead or chin. */
 .e24-qr-camera-frame.e24-qr-selfie-mode video{object-fit:contain!important;object-position:center center!important;background:#08090d!important;}
+
+/* Selfie camera: remove every visual overlay; retain only the white oval guide. */
+.e24-qr-camera-frame.e24-qr-selfie-mode::before,
+.e24-qr-camera-frame.e24-qr-selfie-mode::after,
+.e24-qr-camera-frame.e24-qr-selfie-mode .e24-qr-camera-guide::before,
+.e24-qr-camera-frame.e24-qr-selfie-mode .e24-qr-camera-guide::after{content:none!important;display:none!important;}
+.e24-qr-camera-frame.e24-qr-selfie-mode .e24-qr-camera-guide{background:transparent!important;box-shadow:none!important;filter:none!important;}
+.e24-qr-camera-frame.e24-qr-selfie-mode .e24-qr-face-outline,
+.e24-qr-camera-frame.e24-qr-selfie-mode .e24-qr-face-instructions,
+.e24-qr-camera-frame.e24-qr-selfie-mode .e24-qr-live-demo{display:none!important;visibility:hidden!important;}
+.e24-qr-camera-frame.e24-qr-selfie-mode .e24-qr-liveness-status{backdrop-filter:none!important;box-shadow:none!important;}
