@@ -2319,8 +2319,8 @@ function e24RenderPage13() {
             if (/^\d+$/.test(token) || ["+", "-", "*", "/", "%"].includes(token)) calcExpression += token;
           }
           input.value = calcExpression.replace(/\*/g, "×").replace(/\//g, "÷").replace(/-/g, "−");
-          input.value = input.value.replace(/[×÷+%−]+$/, "") || "0";
-          if (value === "AC" || value === "⌫") input.value = calcExpression.replace(/\*/g, "×").replace(/\//g, "÷").replace(/-/g, "−") || "0";
+          input.value = input.value.replace(/[×÷+%−]+$/, "");
+          if (value === "AC" || value === "⌫") input.value = calcExpression.replace(/\*/g, "×").replace(/\//g, "÷").replace(/-/g, "−");
         });
       });
       const updateNextReady = () => {
