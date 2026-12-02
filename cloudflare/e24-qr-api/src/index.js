@@ -222,7 +222,7 @@ async function reviewApplication(request, env, user, token, uid) {
   const documentName = "projects/" + env.FIREBASE_PROJECT_ID + "/databases/(default)/documents/" + path;
   if (body.status === "APPROVED") {
     updated.applicationReference = "E24APP-" + app.applicationId.replace(/-/g, "").slice(0, 12).toUpperCase();
-    updated.qrAccount = { accountId: "E24QR-" + app.applicationId.slice(0, 12).toUpperCase(), issuedAt: now, status: "ACTIVE" };
+    updated.qrAccount = { accountId: "E24QR-" + app.applicationId.replace(/-/g, "").slice(0, 12).toUpperCase(), issuedAt: now, status: "ACTIVE" };
     const qrPath = "qrAccounts/" + encodeURIComponent(updated.applicationReference);
     const qrName = "projects/" + env.FIREBASE_PROJECT_ID + "/databases/(default)/documents/" + qrPath;
     const publicAccount = { applicationReference: updated.applicationReference, accountId: updated.qrAccount.accountId, businessName: app.fields.businessName, businessType: app.fields.businessType, status: "ACTIVE", issuedAt: now };
