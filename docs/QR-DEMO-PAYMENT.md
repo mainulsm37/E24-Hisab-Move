@@ -1,8 +1,17 @@
 # E24 Hisab QR Demo Payment
 
+## বর্তমান API-বিহীন Test Simulator
+
+- Worker-এর `PAYMENT_MODE` না থাকলে ডিফল্ট `DEMO`; এই মোডই API ছাড়াই পূর্ণ QR payment flow পরীক্ষা করার নিরাপদ simulator।
+- Customer checkout-এ Test payment method (bKash/Nagad/Bank) এবং ফলাফল SUCCESS, FAILED বা PENDING বেছে নিয়ে পরীক্ষা করা যায়।
+- SUCCESS/FAILED ফলাফল সার্ভারে transaction record তৈরি করে; PENDING intent অপেক্ষমাণ থাকে এবং Payment History-তে সফল পেমেন্ট হিসেবে গণনা হয় না।
+- প্রতিটি Test intent-এ provider key `E24_TEST_SIMULATOR`, integer poisha `amountMinor`, immutable `paymentId` এবং `idempotencyKey` রাখা হয়। Future provider adapter-ও একই normalized payment record shape ব্যবহার করবে।
+- একই QR checkout URL, Payment History, receipt এবং merchant balance interface বজায় থাকবে। ভবিষ্যতে official provider adapter যুক্ত হলে browser/UI contract বদলানোর প্রয়োজন হবে না; শুধু Worker-এর provider adapter ও verified webhook/status integration যোগ হবে।
+- Test Simulator কোনো real provider API call করে না, বাস্তব টাকা কাটে না বা গ্রহণ করে না এবং LIVE ledger/withdrawal-এ কোনো credit দেয় না।
+
 ## বর্তমান Demo Mode
 
-- Worker-এর `PAYMENT_MODE` না থাকলে ডিফল্ট `DEMO`।
+- Worker-এর `PAYMENT_MODE` না থাকলে ডিফল্ট `DEMO`.
 - Demo Checkout URL: `/qr-checkout.html?ref=E24APP-...`
 - QR-এ এখন ব্যবসার পরিচয় lookup URL নয়, Customer Checkout URL থাকবে।
 - Customer amount এবং Demo method নির্বাচন করে Demo Pay করতে পারবেন।
