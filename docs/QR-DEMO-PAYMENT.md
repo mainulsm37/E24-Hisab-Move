@@ -8,6 +8,8 @@
 - Customer amount এবং Demo method নির্বাচন করে Demo Pay করতে পারবেন।
 - Demo payment status server-side-এ `PENDING` থেকে `SUCCESS` অথবা `FAILED` হবে।
 - Merchant নিজের লগইন করা account থেকে `/merchant/transactions` দিয়ে নিজের Demo transaction history দেখতে পারবেন।
+- Merchant Dashboard-এর `/merchant/balance` endpoint সফল Demo transaction-এর server-side Firestore aggregation করে Demo Balance দেখায়; এটি বাস্তব টাকা বা উত্তোলনযোগ্য balance নয়।
+- Demo balance query-এর জন্য `qrPaymentTransactions` composite index-এ `ownerUid ASC`, `status ASC`, `amount ASC` প্রয়োজন; index READY না হওয়া পর্যন্ত balance API কাজ করবে না।
 - History newest-first, প্রতি request-এ সর্বোচ্চ 100টি record; `limit` (1–100) এবং opaque `cursor` দিয়ে পরের page আনা যায়। Response-এ `hasMore` ও `nextCursor` থাকে।
 - History query-এর জন্য root-এর `firestore.indexes.json`-এ `qrPaymentTransactions` composite index সংজ্ঞায়িত আছে। Worker deploy-এর আগে Firebase project `e24-hisab`-এ এই index deploy/READY করতে হবে।
 - Demo data `qrPaymentIntents` এবং `qrPaymentTransactions` collection-এ থাকে। SMS Wallet, recharge balance, বা ব্যবসার বাস্তব balance-এ কোনো credit/debit হয় না।
@@ -42,3 +44,10 @@ Checkout UI এবং transaction record shape একই রাখার উদ�
 ## Deploy সতর্কতা
 
 GitHub Pages workflow main branch push-এ স্বয়ংক্রিয়ভাবে চালু হয়। QR Worker আলাদা Cloudflare Worker; GitHub commit করলেই Worker deploy হয় না। Worker deploy করার আগে code review ও syntax/build test করতে হবে।
+
+
+## Demo Merchant Balance API
+
+Authenticated merchant request: `GET /merchant/balance`। API শুধু APPROVED QR account-এর জন্য সফল `qrPaymentTransactions` record-এর `amount` server-side aggregate করে। Response-এ `mode: "DEMO"`, `withdrawableAmount: 0` এবং `DEMO_ONLY_NO_REAL_MONEY` notice থাকে।
+
+এটি কেবল UI-তে Demo Balance দেখানোর জন্য। Demo withdrawal form কোনো টাকা ছাড় করে না। বাস্তব balance চালুর আগে Provider webhook/signature verification, idempotent settlement ledger এবং reconciliation আবশ্যক।
