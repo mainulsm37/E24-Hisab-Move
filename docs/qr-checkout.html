@@ -12,14 +12,15 @@
 <body>
 <main class="wrap">
 <div class="brand">E24 HISAB · TALLYPAY QR</div>
-<div class="pill">DEMO PAYMENT · REAL MONEY IS NOT TRANSFERRED</div>
+<div class="pill">TEST MODE · REAL MONEY IS NOT TRANSFERRED</div>
 <h1>QR পেমেন্ট</h1>
-<p class="muted">পেমেন্টের পরিমাণ লিখে Demo Payment সম্পন্ন করুন। এটি পরীক্ষামূলক ব্যবস্থা; বিকাশ, নগদ বা ব্যাংকের সঙ্গে বাস্তব সংযোগ নেই।</p>
+<p class="muted">এখানে API ছাড়াই bKash, Nagad ও Bank-এর পেমেন্ট ফ্লো পরীক্ষা করুন। সফল, ব্যর্থ ও অপেক্ষমাণ—তিনটি ফলাফলই বেছে নেওয়া যাবে। বাস্তব টাকা লেনদেন হয় না।</p>
 <section id="business" class="business"><span class="muted">ব্যবসার তথ্য লোড হচ্ছে…</span></section>
 <form id="pay-form" class="hidden">
 <label class="field">পেমেন্টের পরিমাণ (৳)<input id="amount" type="number" min="1" max="1000000" step="0.01" placeholder="যেমন ৫০০" required></label>
-<label class="field">Demo পেমেন্ট মাধ্যম<select id="method" required><option value="BKASH_DEMO">বিকাশ (Demo)</option><option value="NAGAD_DEMO">নগদ (Demo)</option><option value="BANK_DEMO">ব্যাংক (Demo)</option></select></label>
-<button id="pay" class="btn" type="submit">Demo Pay করুন</button>
+<label class="field">টেস্ট পেমেন্ট মাধ্যম<select id="method" required><option value="BKASH_DEMO">বিকাশ · Test</option><option value="NAGAD_DEMO">নগদ · Test</option><option value="BANK_DEMO">ব্যাংক · Test</option></select></label>
+<label class="field">টেস্ট ফলাফল নির্বাচন করুন<select id="test-outcome" required><option value="SUCCESS">সফল পেমেন্ট (SUCCESS)</option><option value="FAILED">ব্যর্থ পেমেন্ট (FAILED)</option><option value="PENDING">অপেক্ষমাণ পেমেন্ট (PENDING)</option></select></label>
+<button id="pay" class="btn" type="submit">টেস্ট পেমেন্ট চালান</button>
 </form>
 <div id="error" class="error" role="alert"></div>
 <section id="receipt" class="result hidden" aria-live="polite"></section>
@@ -44,7 +45,7 @@ try{const result=await request("/public/qr/"+encodeURIComponent(ref));account=re
 catch(error){$("business").innerHTML="<b>QR অ্যাকাউন্ট পাওয়া যায়নি</b>";showError("এই QR নিষ্ক্রিয় বা খুঁজে পাওয়া যায়নি। ("+error.message+")");}}
 $("pay-form").addEventListener("submit",async e=>{e.preventDefault();showError("");const amount=Number($("amount").value),method=$("method").value;if(!Number.isFinite(amount)||amount<1||amount>1000000){showError("১ থেকে ১০,০০,০০০ টাকার মধ্যে সঠিক পরিমাণ লিখুন।");return;}
 const button=$("pay");button.disabled=true;button.textContent="Demo Payment হচ্ছে…";
-try{const created=await request("/public/pay/"+encodeURIComponent(ref)+"/session",{amount,method});const result=await request("/public/pay/session/"+encodeURIComponent(created.payment.paymentId)+"/confirm",{});showReceipt({...created.payment,...result.payment,method});$("pay-form").classList.add("hidden");}
+try{const created=await request("/public/pay/"+encodeURIComponent(ref)+"/session",{amount,method});const result=await request("/public/pay/session/"+encodeURIComponent(created.payment.paymentId)+"/confirm",{testOutcome:$("test-outcome").value});showReceipt({...created.payment,...result.payment,method});$("pay-form").classList.add("hidden");}
 catch(error){showError("পেমেন্ট সম্পন্ন হয়নি: "+error.message);button.disabled=false;button.textContent="আবার Demo Pay করুন";}});
 init();
 })();
