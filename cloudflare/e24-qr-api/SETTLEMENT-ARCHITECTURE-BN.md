@@ -178,3 +178,17 @@ Webhook delivery order অনিশ্চিত হতে পারে। `PENDI
 ---
 
 **Implementation guardrail:** এই architecture নথি যোগ করা মানে live payout feature চালু করা নয়। Provider-এর official API/contract ও sandbox details না পাওয়া পর্যন্ত current DEMO mode, existing payment history এবং `withdrawableAmount = 0` অপরিবর্তিত থাকবে।
+
+
+## 11. Phase A implementation status (2026-12-03)
+
+**Code foundation added to `cloudflare/e24-qr-api/src/index.js`:**
+
+- Added integer-paisa validation and an internal append-only LIVE ledger writer using deterministic event-derived IDs and Firestore create-only writes.
+- Duplicate retries verify that the existing record belongs to the same merchant, source event, type and LIVE mode.
+- Added owner-scoped `qrMerchantLedgerEntries` reading with cursor paging and strict entry validation.
+- `GET /merchant/balance` now preserves the existing `balance.amount` and successful Demo count, and also returns separate Demo and LIVE ledger summary fields.
+- LIVE ledger totals are read only from documents marked `mode: "LIVE"`; DEMO transactions are never copied into the ledger.
+- `withdrawableAmount` and `withdrawablePaisa` remain zero. No payout endpoint, provider webhook, provider API, or ledger-credit caller has been enabled.
+
+**Not yet completed:** automated runtime tests, Firestore index verification under the production project, and Worker deployment. Deploy only after review and test; current deployed Worker behavior is unchanged until then.
