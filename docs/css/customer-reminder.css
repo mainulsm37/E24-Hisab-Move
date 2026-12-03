@@ -43,7 +43,7 @@
 
 /* Page 16 layout correction: clear the fixed app bar and restore the reference whitespace. */
 .screen-body:has(#page-16.active-page) {
-  padding: 94px 12px 8px !important;
+  padding: 94px 12px 88px !important;
   overflow-x: hidden !important;
   overflow-y: auto !important;
   box-sizing: border-box !important;
