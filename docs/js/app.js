@@ -254,7 +254,7 @@ function switchPage(pageKey) {
     } catch (_) {}
   }
   // Hide all pages & remove active navs
-  for (let i = 1; i <= 17; i++) {
+  for (let i = 1; i <= 18; i++) {
     const p = document.getElementById("page-" + i);
     const n = document.getElementById("nav-" + i);
     if (p) p.classList.remove("active-page");
@@ -268,6 +268,7 @@ function switchPage(pageKey) {
   const targetNav = document.getElementById("nav-" + pageKey);
   if (targetPage) targetPage.classList.add("active-page");
   if (String(pageKey) === "16" && typeof window.e24RenderCustomerReminderPage === "function") window.e24RenderCustomerReminderPage();
+  if (String(pageKey) === "18" && typeof window.e24RenderCustomerStatement === "function") window.e24RenderCustomerStatement();
   // Reset the screen scroller whenever a page is opened.
   if (screenBody) screenBody.scrollTop = 0;
   window.scrollTo(0, 0);
@@ -294,6 +295,7 @@ function switchPage(pageKey) {
     15: "QR পেমেন্ট",
     16: "তাগাদা পাঠাই",
     17: "টালি-মেসেজ কিনি",
+    18: "লেনদেনের বিবরণী",
   };
 
   if (pageKey === "17") {
