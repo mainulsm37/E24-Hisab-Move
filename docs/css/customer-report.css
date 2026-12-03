@@ -13,7 +13,7 @@
   margin: 0 !important;
   width: 100%;
   min-width: 0;
-  background: #f4f5f7;
+  background: #EAF5EE;
   overflow: hidden;
 }
 #page-12 .e24-report-content {
@@ -38,7 +38,7 @@
   padding: 12px 16px;
   border: 0;
   border-radius: 12px;
-  background: #f8fafc;
+  background: #EAF5EE;
   color: #dc2626;
   font: inherit;
   font-size: 14px;
@@ -79,7 +79,7 @@
   position: absolute;
   inset: 0;
   border-radius: 24px;
-  background: #cbd5e1;
+  background: #D5E8DB;
   transition: background .2s ease;
 }
 #page-12 .e24-report-switch-slider::before {
@@ -94,13 +94,13 @@
   transition: transform .2s ease;
 }
 #page-12 .e24-report-switch input:checked + .e24-report-switch-slider {
-  background: #dc2626;
+  background: #087A35;
 }
 #page-12 .e24-report-switch input:checked + .e24-report-switch-slider::before {
   transform: translateX(18px);
 }
 #page-12 .e24-report-switch input:focus-visible + .e24-report-switch-slider {
-  outline: 2px solid #2563eb;
+  outline: 2px solid #087A35;
   outline-offset: 3px;
 }
 #page-12 .e24-report-share-button {
@@ -112,8 +112,8 @@
   padding: 6px 10px;
   border: 0;
   border-radius: 8px;
-  background: #fee2e2;
-  color: #b91c1c;
+  background: #EAF5EE;
+  color: #087A35;
   font: inherit;
   font-size: 12px;
   font-weight: 700;
@@ -137,8 +137,8 @@
 }
 #page-12 .e24-report-ledger th {
   padding: 10px 8px;
-  border-bottom: 1px solid #e2e8f0;
-  background: #f1f5f9;
+  border-bottom: 1px solid #D5E8DB;
+  background: #EAF5EE;
   color: #64748b;
   font-size: 12px;
   font-weight: 700;
@@ -153,7 +153,7 @@
 #page-12 .e24-report-ledger th:last-child { width: 27%; padding-right: 16px; }
 #page-12 .e24-report-ledger td {
   padding: 12px 8px;
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid #F3F8F4;
   vertical-align: top;
   font-size: 13px;
 }
@@ -161,7 +161,7 @@
 #page-12 .e24-report-ledger td:last-child { padding-right: 16px; }
 #page-12 .customer-report-row[data-txid] { cursor: pointer; }
 #page-12 .customer-report-row[data-txid]:focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid #087A35;
   outline-offset: -2px;
 }
 #page-12 .e24-report-details {
@@ -199,13 +199,13 @@
   margin-top: 4px;
   padding: 4px 9px;
   border-radius: 14px;
-  background: #f1f5f9;
+  background: #EAF5EE;
   color: #dc2626;
   font-size: 10px;
   font-weight: 700;
   overflow-wrap: anywhere;
 }
-#page-12 .e24-report-balance.advance { color: #16834b; }
+#page-12 .e24-report-balance.advance { color: #087A35; }
 #page-12 .e24-report-gave,
 #page-12 .e24-report-got {
   text-align: right;
@@ -214,16 +214,16 @@
   overflow-wrap: anywhere;
 }
 #page-12 .e24-report-gave { background: #fef2f2; color: #dc2626; }
-#page-12 .e24-report-got { color: #16a34a; }
+#page-12 .e24-report-got { color: #087A35; }
 #page-12 .e24-report-total td {
   padding-top: 15px;
   padding-bottom: 15px;
-  border-top: 1px solid #cbd5e1;
+  border-top: 1px solid #D5E8DB;
   font-size: 13px;
   font-weight: 800;
 }
 #page-12 .e24-report-total-label { color: #0f172a; }
-#page-12 .e24-report-total .e24-report-got { color: #0f172a; }
+#page-12 .e24-report-total .e24-report-got { color: #087A35; }
 #page-12 .e24-report-empty {
   padding: 24px 10px !important;
   color: #64748b;
@@ -308,8 +308,8 @@
   width:100%; min-width:290px; border-collapse:collapse; table-layout:fixed;
 }
 #page-12 .e24-report-header-table th {
-  padding:10px 8px; border-top:1px solid #e2e8f0; border-bottom:1px solid #e2e8f0;
-  background:#f1f5f9; color:#64748b; font-size:12px; font-weight:700; text-align:right;
+  padding:10px 8px; border-top:1px solid #D5E8DB; border-bottom:1px solid #D5E8DB;
+  background:#F3F8F4; color:#64748b; font-size:12px; font-weight:700; text-align:right;
 }
 #page-12 .e24-report-header-table th:first-child { width:45%; padding-left:16px; text-align:left; }
 #page-12 .e24-report-header-table th:nth-child(2) { width:28%; text-align:center; }
@@ -329,7 +329,7 @@
 #page-12 .e24-report-ledger td:nth-child(2) { width:28%; }
 #page-12 .e24-report-ledger td:last-child { width:27%; }
 #page-12 .e24-report-sticky-total {
-  flex:0 0 auto!important; width:100%; background:#fff; border-top:1px solid #cbd5e1;
+  flex:0 0 auto!important; width:100%; background:#fff; border-top:1px solid #D5E8DB;
   z-index:5; box-shadow:0 -2px 10px rgba(0,0,0,.04);
 }
 #page-12 .e24-report-total-table td { padding:14px 8px; font-size:13px; font-weight:800; }
