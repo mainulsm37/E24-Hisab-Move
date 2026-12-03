@@ -58,7 +58,15 @@
     if (avatarElement) {
       const photo = typeof customer.photo === "string" && customer.photo.length <= 512000 &&
         /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(customer.photo) ? customer.photo : "";
-      avatarElement.innerHTML = photo ? '<img src="' + photo + '" alt="">' : '<i class="fa-solid fa-user"></i>';
+      if (photo) {
+        avatarElement.innerHTML = '<img src="' + photo + '" alt="">';
+      } else {
+        const name = String(customer.name || "").trim();
+        const initials = /^[A-Za-z0-9]/.test(name)
+          ? Array.from(name.split(/\s+/)[0]).slice(0, 2).join("").toUpperCase()
+          : Array.from(name.replace(/\s+/g, "")).slice(0, 2).join("");
+        avatarElement.textContent = initials || "•";
+      }
     }
     setText("e24-reminder-customer-name", customer.name || "গ্রাহক");
     setText("e24-reminder-due", money(totals.due));
