@@ -225,21 +225,43 @@
       const noteInput = document.getElementById("e24-edit-note");
       const noteBox = document.getElementById("e24-edit-note-box");
       const calcKeypad = document.getElementById("e24-edit-calc-keypad");
+      const textKeyboard = document.getElementById("e24-edit-text-keyboard");
       const updateNoteState = () => noteBox.classList.toggle("has-value", noteInput.value.trim().length > 0);
       noteBox.onclick = () => {
         setActiveField("e24-edit-note");
         calcKeypad.classList.add("hidden");
+        textKeyboard.classList.add("active");
         noteInput.focus();
       };
-      noteInput.addEventListener("focus", () => {
-        setActiveField("e24-edit-note");
-        calcKeypad.classList.add("hidden");
-      });
       noteInput.addEventListener("input", updateNoteState);
       updateNoteState();
+      document.querySelectorAll("#page-13 [data-note-char]").forEach((key) => key.addEventListener("click", () => {
+        const start = noteInput.selectionStart ?? noteInput.value.length;
+        const end = noteInput.selectionEnd ?? start;
+        const ch = key.getAttribute("data-note-char");
+        noteInput.value = noteInput.value.slice(0, start) + ch + noteInput.value.slice(end);
+        noteInput.setSelectionRange(start + ch.length, start + ch.length);
+        noteInput.dispatchEvent(new Event("input", { bubbles: true }));
+        noteInput.focus();
+      }));
+      document.getElementById("e24-edit-note-backspace").onclick = () => {
+        const start = noteInput.selectionStart ?? noteInput.value.length;
+        const end = noteInput.selectionEnd ?? start;
+        const from = start === end ? Math.max(0, start - 1) : start;
+        noteInput.value = noteInput.value.slice(0, from) + noteInput.value.slice(end);
+        noteInput.setSelectionRange(from, from);
+        noteInput.dispatchEvent(new Event("input", { bubbles: true }));
+        noteInput.focus();
+      };
+      document.getElementById("e24-edit-show-calculator").onclick = () => {
+        setActiveField("e24-edit-gave");
+        calcKeypad.classList.remove("hidden");
+        textKeyboard.classList.remove("active");
+      };
       document.getElementById("e24-edit-gave-box").onclick = () => {
         setActiveField("e24-edit-gave");
         calcKeypad.classList.remove("hidden");
+        textKeyboard.classList.remove("active");
       };
       document.getElementById("e24-edit-got-box").onclick = () => {
         setActiveField("e24-edit-got");
