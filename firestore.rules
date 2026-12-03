@@ -49,6 +49,11 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // FCM device tokens are private and writable only by the trusted Admin Worker.
+    match /pushDevices/{deviceId} {
+      allow read, write: if false;
+    }
+
     match /users/{userId} {
       // Recharge request documents are readable by their owner and Full/Main Admin.
       // All client writes are blocked; only the trusted Admin Worker can change them.
