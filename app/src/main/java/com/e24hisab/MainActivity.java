@@ -40,6 +40,7 @@ import android.provider.ContactsContract;
 import android.provider.MediaStore;
 import android.content.ContentValues;
 import org.json.JSONObject;
+import com.google.firebase.messaging.FirebaseMessaging;
 
 public class MainActivity extends Activity {
     private WebView webView;
@@ -250,6 +251,7 @@ public class MainActivity extends Activity {
         webView.addJavascriptInterface(new AndroidContactsBridge(this), "AndroidContacts");
         webView.addJavascriptInterface(new AndroidBackupBridge(this), "AndroidBackup");
         webView.addJavascriptInterface(new AndroidNavBarBridge(this), "AndroidNavBar");
+        webView.addJavascriptInterface(new AndroidPushBridge(this), "AndroidPush");
     }
 
     private void removeAppJavascriptInterfaces() {
@@ -258,6 +260,7 @@ public class MainActivity extends Activity {
         webView.removeJavascriptInterface("AndroidContacts");
         webView.removeJavascriptInterface("AndroidBackup");
         webView.removeJavascriptInterface("AndroidNavBar");
+        webView.removeJavascriptInterface("AndroidPush");
     }
 
     private boolean openExternalOrBlock(Uri uri) {
@@ -313,6 +316,15 @@ public class MainActivity extends Activity {
             if (isTrustedAppAsset(Uri.parse(url))) {
                 installAppJavascriptInterfaces();
                 dispatchPendingPhoneBookContact();
+                FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
+                    if (task.isSuccessful() && task.getResult() != null && webView != null) {
+                        String token = JSONObject.quote(task.getResult());
+                        view.evaluateJavascript(
+                            "if(typeof window.e24HandlePushToken==='function'){window.e24HandlePushToken(" + token + ");}else{window.e24PendingPushToken=" + token + ";}",
+                            null
+                        );
+                    }
+                });
                 view.evaluateJavascript(
                     "(function(){" +
                     "function sync(){var n=document.querySelector('.bottom-nav');if(!n||!window.AndroidNavBar)return;" +
@@ -567,6 +579,23 @@ public class MainActivity extends Activity {
                 }
             }
         ));
+    }
+
+    public static class AndroidPushBridge {
+        private final MainActivity activity;
+        AndroidPushBridge(MainActivity activity) { this.activity = activity; }
+
+        @JavascriptInterface
+        public void requestPermission() {
+            activity.runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= 33
+                    && activity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                    activity.requestPermissions(
+                        new String[] { Manifest.permission.POST_NOTIFICATIONS }, 2405
+                    );
+                }
+            });
+        }
     }
 
     public static class AndroidNavBarBridge {
