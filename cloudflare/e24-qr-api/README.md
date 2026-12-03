@@ -4,7 +4,9 @@ Separate Cloudflare Worker for the QR application/KYC flow. It uses the existing
 
 ## Endpoints
 
-- `GET /public/qr/:reference` — public lookup of an issued business identity QR (returns limited business details only).\n- `POST /customer-links` — authenticated creation of a random, unguessable customer statement link for one customer.\n- `GET /public/customer-statement/:token` — public, read-only statement for only the customer attached to that link.
+- `GET /public/qr/:reference` — public lookup of an issued business identity QR (returns limited business details only).
+- `POST /customer-links` — authenticated creation of a random, unguessable customer statement link for one customer.
+- `GET /public/customer-statement/:token` — public, read-only statement for only the customer attached to that link.
 - `GET /health` — configuration check (does not expose secrets).
 - `POST /applications` — authenticated, verified-email user submits application fields and four base64 image data URLs: `nidFront`, `nidBack`, `selfie`, `businessPhoto`.
 - `GET /applications/me` — signed-in user's application/status.
@@ -14,7 +16,9 @@ Separate Cloudflare Worker for the QR application/KYC flow. It uses the existing
 
 Application metadata is stored in Firestore collection `qrApplications`. Each image is stored as a data URL in its own `qrApplicationDocuments` document to stay below Firestore's 1 MiB per-document limit. Each image data URL is limited to 600,000 characters and decoded image bytes to 450 KiB. The frontend compresses images before upload. The full NID number is validated in memory and only its last four digits are stored in application metadata. The complete JSON request is limited to 18 MiB. CORS rejects origins outside the configured allowlist (the `null` origin is retained for the app WebView). Limited Admin is not granted QR application review or document access.
 
-Public customer statement links are stored in the `customerPublicLinks` collection with a 192-bit random token. The public endpoint returns only that customer's name/phone, the business name/phone, due amount, transaction rows and configured payment method labels; it never returns the full account data, other customers, profile photo, or account credentials. Treat the link as private: anyone who receives it can view that customer's statement. To disable a link, set its `active` field to `false` in Firestore. The public page is `https://mainulsm37.github.io/E24-Hisab-Move/public-statement.html`; its base URL is configured by `PUBLIC_STATEMENT_BASE_URL` in `wrangler.toml`.\n\nThe Worker uses the existing Firebase service account for Firestore access. It verifies Firebase ID tokens and checks ownership/role before returning image bytes. Image data URLs are never returned in application-list/status responses. Approval creates an internal application reference only; it does not issue a payment QR. Real payment acquiring, settlement and withdrawals are not enabled by this API.
+Public customer statement links are stored in the `customerPublicLinks` collection with a 192-bit random token. The public endpoint returns only that customer's name/phone, the business name/phone, due amount, transaction rows and configured payment method labels; it never returns the full account data, other customers, profile photo, or account credentials. Treat the link as private: anyone who receives it can view that customer's statement. To disable a link, set its `active` field to `false` in Firestore. The public page is `https://mainulsm37.github.io/E24-Hisab-Move/public-statement.html`; its base URL is configured by `PUBLIC_STATEMENT_BASE_URL` in `wrangler.toml`.
+
+The Worker uses the existing Firebase service account for Firestore access. It verifies Firebase ID tokens and checks ownership/role before returning image bytes. Image data URLs are never returned in application-list/status responses. Approval creates an internal application reference only; it does not issue a payment QR. Real payment acquiring, settlement and withdrawals are not enabled by this API.
 
 ## Configure and deploy only this Worker
 
