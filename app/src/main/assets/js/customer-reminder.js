@@ -76,7 +76,7 @@
     setText("e24-reminder-business-phone", String(window.e24OrgPhone || db.businessPhone || db.shopPhone || db.phone || "").trim());
     setText("e24-reminder-sms-balance", Number(db.smsWalletBalance || 0).toLocaleString("bn-BD"));
     const payUrl = getPayUrl(customer);
-    if (payLink) { payLink.hidden = !payUrl; payLink.href = payUrl || "#"; payLink.textContent = payUrl ? "পে করুন " + payUrl : ""; }
+    if (payLink) { payLink.hidden = !payUrl; payLink.href = "#page-18"; payLink.textContent = payUrl ? "পে করুন " + payUrl : ""; payLink.onclick = (event) => { event.preventDefault(); if (typeof window.e24OpenCustomerStatement === "function") window.e24OpenCustomerStatement(); }; }
     if (copyButton) copyButton.disabled = !payUrl;
   };
   window.e24CopyCustomerReminder = async function () {
