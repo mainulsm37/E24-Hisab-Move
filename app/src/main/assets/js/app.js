@@ -172,8 +172,41 @@ window.e24OpenMessagePackReport = function () {
 };
 
 window.e24OpenCustomerMessage = function () {
+  switchPage("16");
+  if (typeof window.e24RenderCustomerReminderPage === "function") {
+    window.e24RenderCustomerReminderPage();
+  }
+};
+window.e24OpenSmsCenterFromReminder = function () {
+  const selectedCustomer = (db.customers || []).find(
+    (item) => String(item.id) === String(db.selectedCustomerId || ""),
+  );
+  if (!selectedCustomer) {
+    showToast("আগে একজন গ্রাহক নির্বাচন করুন");
+    return;
+  }
   window.e24MessageOpenedFromCustomer = true;
+  window.e24MessagePrefillCustomerId = String(selectedCustomer.id);
   switchPage("6");
+  const smsSelect = document.getElementById("sms-customer-select");
+  const phoneInput = document.getElementById("sms-test-phone");
+  const messageInput = document.getElementById("sms-test-message");
+  const customerId = String(selectedCustomer.id);
+  if (smsSelect) {
+    let customerOption = Array.from(smsSelect.options).find(
+      (option) => option.value === customerId,
+    );
+    if (!customerOption) {
+      customerOption = document.createElement("option");
+      customerOption.value = customerId;
+      customerOption.textContent = selectedCustomer.name || "নির্বাচিত গ্রাহক";
+      smsSelect.appendChild(customerOption);
+    }
+    smsSelect.value = customerId;
+    smsSelect.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  if (phoneInput) phoneInput.value = selectedCustomer.phone || "";
+  if (messageInput) messageInput.value = e24SmsDefaultMessage(selectedCustomer);
 };
 
 function switchPage(pageKey) {
@@ -1625,32 +1658,8 @@ function printLedger() {
         return;
       }
 
-      window.e24MessageOpenedFromCustomer = true;
-      window.e24MessagePrefillCustomerId = String(selectedCustomer.id);
-      switchPage("6");
-
-      const smsSelect = document.getElementById("sms-customer-select");
-      const phoneInput = document.getElementById("sms-test-phone");
-      const messageInput = document.getElementById("sms-test-message");
-      const customerId = String(selectedCustomer.id);
-      if (smsSelect) {
-        let customerOption = Array.from(smsSelect.options).find(
-          (option) => option.value === customerId,
-        );
-        if (!customerOption) {
-          customerOption = document.createElement("option");
-          customerOption.value = customerId;
-          customerOption.textContent =
-            selectedCustomer.name || "নির্বাচিত গ্রাহক";
-          smsSelect.appendChild(customerOption);
-        }
-        smsSelect.value = customerId;
-        smsSelect.dispatchEvent(new Event("change", { bubbles: true }));
-      }
-      if (phoneInput) phoneInput.value = selectedCustomer.phone || "";
-      if (messageInput) {
-        messageInput.value = e24SmsDefaultMessage(selectedCustomer);
-      }
+      db.selectedCustomerId = selectedCustomer.id;
+      window.e24OpenCustomerMessage();
     };
     document.getElementById("e24-ref-report").onclick = () => switchPage("12");
     const customerSearch = document.getElementById("tx-customer-search"),
