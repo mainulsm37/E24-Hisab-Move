@@ -55,7 +55,7 @@ async function googleToken(env) {
   const head = b64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
   const claim = b64url(JSON.stringify({
     iss: sa.client_email,
-    scope: "https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/identitytoolkit",
+    scope: "https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/identitytoolkit https://www.googleapis.com/auth/firebase.messaging",
     aud: "https://oauth2.googleapis.com/token",
     iat: now,
     exp: now + 3600
@@ -74,6 +74,29 @@ async function googleToken(env) {
   const data = await res.json();
   if (!res.ok || !data.access_token) throw new Error("SERVICE_ACCOUNT_AUTH_FAILED");
   return data.access_token;
+}
+
+async function sendFirebasePush(env, accessToken, deviceToken, title, body) {
+  const response = await fetch(
+    "https://fcm.googleapis.com/v1/projects/" + encodeURIComponent(env.FIREBASE_PROJECT_ID) + "/messages:send",
+    {
+      method: "POST",
+      headers: { Authorization: "Bearer " + accessToken, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message: {
+          token: deviceToken,
+          notification: { title, body },
+          data: { type: "announcement" },
+          android: {
+            priority: "HIGH",
+            notification: { channel_id: "e24_general" }
+          }
+        }
+      })
+    }
+  );
+  const result = await response.json().catch(() => ({}));
+  return { ok: response.ok, error: String(result.error?.details?.[0]?.errorCode || result.error?.status || "") };
 }
 
 async function verifyCaller(request, env) {
@@ -419,8 +442,60 @@ async function route(request, env) {
       }
     }
 
+    // Device registration is owner-authenticated; tokens are stored outside user-readable profile data.
+    if (url.pathname === "/push/register" && request.method === "POST") {
+      const body = await request.json();
+      const deviceToken = String(body.token || "").trim();
+      if (deviceToken.length < 20 || deviceToken.length > 4096) throw new Error("INVALID_PUSH_TOKEN");
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(deviceToken));
+      const tokenId = Array.from(new Uint8Array(digest)).map(x => x.toString(16).padStart(2, "0")).join("");
+      await fs(env, token, "pushDevices/" + tokenId, {
+        method: "PATCH",
+        body: { fields: encodeFields({
+          uid: caller.uid, token: deviceToken, platform: "android",
+          updatedAt: new Date().toISOString()
+        }) }
+      });
+      return reply({ success: true, registered: true }, 200, allowedOrigin);
+    }
+
     const admin = await getAdmin(env, token, caller);
     const main = admin.role === "main";
+
+    if (url.pathname === "/admin/push/broadcast" && request.method === "POST") {
+      if (!main) throw new Error("MAIN_ADMIN_REQUIRED");
+      const body = await request.json();
+      const title = String(body.title || "").trim();
+      const message = String(body.message || "").trim();
+      if (!title || title.length > 80 || !message || message.length > 500) {
+        throw new Error("INVALID_PUSH_CONTENT");
+      }
+      const devices = await listDocs(env, token, "pushDevices");
+      if (devices.length > 5000) throw new Error("PUSH_DEVICE_LIMIT");
+      let sent = 0, failed = 0, removed = 0;
+      for (let i = 0; i < devices.length; i += 15) {
+        const batch = devices.slice(i, i + 15);
+        const results = await Promise.all(batch.map(async device => {
+          const data = decodeFields(device.fields || {});
+          const deviceToken = String(data.token || "");
+          const devicePath = device.name.split("/documents/")[1];
+          if (!deviceToken) return { ok: false, remove: true };
+          const result = await sendFirebasePush(env, token, deviceToken, title, message);
+          const stale = ["UNREGISTERED", "NOT_FOUND", "REGISTRATION_TOKEN_NOT_REGISTERED"].includes(result.error);
+          if (stale) {
+            await fs(env, token, devicePath, { method: "DELETE", allow404: true });
+            return { ok: false, remove: true };
+          }
+          return { ok: result.ok, remove: false };
+        }));
+        for (const result of results) {
+          if (result.ok) sent++;
+          else failed++;
+          if (result.remove) removed++;
+        }
+      }
+      return reply({ success: true, total: devices.length, sent, failed, removed }, 200, allowedOrigin);
+    }
 
     if (url.pathname === "/admin/users" && request.method === "GET") {
       if (admin.role === "limited") throw new Error("USER_MANAGEMENT_REQUIRED");
@@ -645,7 +720,8 @@ async function route(request, env) {
       "INVALID_RECHARGE_AMOUNT", "INVALID_PAYMENT_METHOD", "INVALID_TRANSACTION_ID",
       "DUPLICATE_TRX", "RECHARGE_REQUEST_RETRY", "RECHARGE_ACCESS_REQUIRED",
       "RECHARGE_COMMIT_CONFLICT", "RECHARGE_COMMIT_INVALID_ARGUMENT", "RECHARGE_COMMIT_FAILED",
-      "CANNOT_DELETE_MAIN_ADMIN", "AUTH_USER_DELETE_FAILED"
+      "CANNOT_DELETE_MAIN_ADMIN", "AUTH_USER_DELETE_FAILED",
+      "INVALID_PUSH_TOKEN", "INVALID_PUSH_CONTENT", "PUSH_DEVICE_LIMIT"
     ];
     const firestoreCodes = [
       "PERMISSION_DENIED", "FAILED_PRECONDITION", "ABORTED", "ALREADY_EXISTS",
