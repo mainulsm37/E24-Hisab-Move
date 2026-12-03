@@ -1,33 +1,40 @@
 /* E24 Page 16 — customer reminder screen */
-.e24-customer-reminder-page{display:flex;flex-direction:column;min-height:100%;box-sizing:border-box;padding:13px 14px 18px;background:#fff}
-.e24-reminder-customer-card{background:#f3f3f3;border:0;border-radius:13px;padding:13px 12px;margin:0 0 14px;box-shadow:none}
+.screen-body:has(#page-16.active-page){overflow:hidden!important;padding:0 12px 10px!important}
+.e24-customer-reminder-page{display:flex;flex-direction:column;height:100%;min-height:0;box-sizing:border-box;padding:0 4px;overflow:hidden;background:#fff}
+.e24-reminder-header{flex:0 0 46px;min-height:46px;display:flex;align-items:center;gap:14px;padding:0 4px;color:#17211b}
+.e24-reminder-header h1{margin:0;font-size:17px;line-height:1.2;font-weight:700}
+.e24-reminder-back{width:34px;height:34px;flex:0 0 34px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:transparent;color:#17211b;font-size:17px;cursor:pointer}
+.e24-reminder-customer-card{flex:0 0 auto;background:#f5f7f5;border:0;border-radius:13px;padding:12px;margin:2px 0 14px}
 .e24-reminder-customer-main{display:flex;align-items:center;gap:10px;min-width:0}
-.e24-reminder-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:50%;overflow:hidden;background:#f3e4df;color:#b45b45;display:flex;align-items:center;justify-content:center;font-size:18px}
+.e24-reminder-avatar{width:44px;height:44px;flex:0 0 44px;border-radius:50%;overflow:hidden;background:#e5f1e8;color:#087a35;display:flex;align-items:center;justify-content:center;font-size:18px}
 .e24-reminder-avatar img{width:100%;height:100%;object-fit:cover}
-.e24-reminder-customer-meta{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
-.e24-reminder-customer-meta>strong{font-size:15px;line-height:1.25;color:#242424;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.e24-reminder-due-label{display:flex;align-items:center;gap:4px;font-size:13px;color:#555}
-.e24-reminder-due-label strong{font-size:14px;color:#d0443c}
-.e24-reminder-last-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:0 0 auto;color:#666;font-size:11px;white-space:nowrap}
-.e24-reminder-last-wrap strong{font-size:12px;font-weight:600;color:#333}
-.e24-reminder-payment-card{overflow:hidden;border:1px solid #f1dfe1;border-radius:12px;background:#fff;margin:0;box-shadow:none}
-.e24-reminder-payment-main{display:flex;flex-direction:column;gap:7px;padding:13px 14px 12px;color:#333}
-.e24-reminder-payment-main>strong{font-size:17px;font-weight:700;color:#d0443c}
-.e24-reminder-payment-main>span{font-size:14px;font-weight:600;color:#333}
-.e24-reminder-payment-main>a{font-size:12px;color:#087a35;text-decoration:none;overflow-wrap:anywhere}
-.e24-reminder-payment-footer{min-height:42px;box-sizing:border-box;padding:8px 12px;background:#fbf3f4;display:flex;align-items:center;justify-content:space-between;gap:8px;color:#555;font-size:11px}
-.e24-reminder-copy{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:#087a35;padding:4px 2px;font-size:11px;font-weight:700;white-space:nowrap}
-.e24-reminder-spacer{flex:1 1 auto;min-height:105px}
-.e24-reminder-bottom{margin-top:auto}
-.e24-reminder-prompt{margin:0 0 13px;text-align:center;color:#555;font-size:13px;font-weight:500}
-.e24-reminder-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.e24-reminder-actions button{min-width:0;min-height:51px;border:1px solid #087a35;border-radius:28px;padding:7px 8px;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:7px}
-.e24-reminder-send{background:#fff;color:#087a35}
+.e24-reminder-customer-meta{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.e24-reminder-customer-meta>strong{font-size:15px;line-height:1.25;color:#1e293b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.e24-reminder-due-label{display:flex;align-items:center;gap:4px;font-size:13px;color:#64748b}
+.e24-reminder-due-label strong{font-size:14px;color:#087a35}
+.e24-reminder-last-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:0 0 auto;color:#64748b;font-size:11px;white-space:nowrap}
+.e24-reminder-last-wrap strong{font-size:12px;font-weight:600;color:#334155}
+.e24-reminder-payment-card{flex:0 0 auto;overflow:hidden;border:1px solid #dcebe0;border-radius:13px;background:#fff;margin:0}
+.e24-reminder-payment-main{display:flex;flex-direction:column;gap:7px;padding:16px 15px 14px;text-align:center;color:#334155;font-size:15px;line-height:1.45}
+.e24-reminder-payment-main>strong{font-size:17px;font-weight:700;color:#087a35}
+.e24-reminder-payment-main>span{font-size:14px;font-weight:700;color:#1e293b}
+.e24-reminder-payment-main>a{font-size:12px;color:#087a35;text-decoration:underline;overflow-wrap:anywhere}
+.e24-reminder-payment-footer{min-height:44px;box-sizing:border-box;padding:8px 13px;background:#f0f7f2;display:flex;align-items:center;justify-content:space-between;gap:8px;color:#334155;font-size:12px}
+#e24-reminder-business-phone:empty{display:none}
+.e24-reminder-copy{display:inline-flex;align-items:center;gap:6px;border:0;border-left:1px solid #c8ddce;background:transparent;color:#087a35;padding:4px 2px 4px 10px;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
+.e24-reminder-copy:disabled{opacity:.45;cursor:not-allowed}
+.e24-reminder-spacer{flex:1 1 auto;min-height:8px}
+.e24-reminder-bottom{flex:0 0 auto;margin-top:auto;padding-bottom:2px}
+.e24-reminder-prompt{margin:0 0 13px;text-align:center;color:#334155;font-size:14px;font-weight:600}
+.e24-reminder-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.e24-reminder-actions button{min-width:0;min-height:54px;border:1.5px solid #087a35;border-radius:28px;padding:7px 9px;background:#fff;color:#334155;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.e24-reminder-actions button>i{color:#087a35;font-size:17px}
 .e24-reminder-send>span{display:flex;flex-direction:column;align-items:flex-start;gap:2px;line-height:1.15}
-.e24-reminder-send small{font-size:10px;font-weight:500;color:#777}
-.e24-reminder-send small b{font-weight:700;color:#d0443c}
-.e24-reminder-share{background:#fff;color:#087a35}
-.e24-reminder-buy-wrap{margin-top:17px;padding-top:12px;border-top:1px dashed #d8d8d8;text-align:center}
-.e24-reminder-buy{border:0;background:transparent;color:#087a35;font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:5px 10px}
-.e24-reminder-buy i{margin-left:5px;font-size:11px}
-@media(max-width:360px){.e24-customer-reminder-page{padding-left:11px;padding-right:11px}.e24-reminder-actions{gap:7px}.e24-reminder-actions button{font-size:11px}}
+.e24-reminder-send small{font-size:10px;font-weight:500;color:#64748b}
+.e24-reminder-send small b{font-weight:700;color:#087a35}
+.e24-reminder-share>span{font-size:14px}
+.e24-reminder-buy-wrap{margin-top:16px;padding-top:12px;border-top:1px dashed #cbd5e1;text-align:center}
+.e24-reminder-buy{border:0;background:transparent;color:#087a35;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:5px 10px;cursor:pointer}
+.e24-reminder-buy i{margin-left:6px;font-size:12px}
+@media(max-height:650px){.e24-reminder-header{flex-basis:40px;min-height:40px}.e24-reminder-customer-card{padding:9px 11px;margin-bottom:10px}.e24-reminder-payment-main{padding:11px 13px;gap:5px}.e24-reminder-prompt{margin-bottom:9px}.e24-reminder-actions button{min-height:48px}.e24-reminder-buy-wrap{margin-top:10px;padding-top:8px}}
+@media(max-width:360px){.screen-body:has(#page-16.active-page){padding-left:9px!important;padding-right:9px!important}.e24-reminder-actions{gap:7px}.e24-reminder-actions button{font-size:11px;gap:6px}}
