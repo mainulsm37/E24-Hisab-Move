@@ -303,8 +303,11 @@ async function createDemoPayment(request, env, token, reference) {
   }
   const id = "E24PAY-" + crypto.randomUUID().replace(/-/g, "").toUpperCase();
   const now = new Date().toISOString();
-  const intent = { paymentId: id, applicationReference: reference, accountId: account.accountId, ownerUid: account.ownerUid,
-    businessName: account.businessName, amount, currency: "BDT", method: body.method, mode: "DEMO", status: "PENDING", createdAt: now, updatedAt: now };
+  const amountMinor = Math.round(amount * 100);
+  const intent = { paymentId: id, provider: "E24_TEST_SIMULATOR", providerPaymentId: id,
+    idempotencyKey: id, schemaVersion: 2, applicationReference: reference, accountId: account.accountId, ownerUid: account.ownerUid,
+    businessName: account.businessName, amount, amountMinor, currency: "BDT", method: body.method,
+    mode: "DEMO", status: "PENDING", createdAt: now, updatedAt: now };
   const path = "qrPaymentIntents/" + id;
   const name = "projects/" + env.FIREBASE_PROJECT_ID + "/databases/(default)/documents/" + path;
   const response = await fetch("https://firestore.googleapis.com/v1/projects/" + env.FIREBASE_PROJECT_ID + "/databases/(default)/documents:commit", {
@@ -314,21 +317,26 @@ async function createDemoPayment(request, env, token, reference) {
   if (!response.ok) throw fail("PAYMENT_CREATE_FAILED", 500);
   return { success: true, mode: "DEMO", payment: { paymentId: id, amount, currency: "BDT", method: body.method, status: "PENDING", businessName: account.businessName } };
 }
-async function confirmDemoPayment(env, token, paymentId) {
+async function confirmDemoPayment(env, token, paymentId, requestedOutcome) {
   if (!/^E24PAY-[A-F0-9]{32}$/.test(paymentId)) throw fail("PAYMENT_NOT_FOUND", 404);
+  const outcome = String(requestedOutcome || "SUCCESS").toUpperCase();
+  if (!["SUCCESS", "FAILED", "PENDING"].includes(outcome)) throw fail("INVALID_TEST_OUTCOME");
   const path = "qrPaymentIntents/" + paymentId;
   const current = await firestore(env, token, path, { allow404: true });
   if (current.status === 404) throw fail("PAYMENT_NOT_FOUND", 404);
   const intent = decodeFields(current.data.fields || {});
   if (intent.mode !== "DEMO") throw fail("PAYMENT_MODE_INVALID", 409);
-  if (intent.status !== "PENDING") return { success: true, mode: "DEMO", payment: { paymentId, status: intent.status, amount: intent.amount, currency: "BDT", businessName: intent.businessName } };
-  const status = crypto.getRandomValues(new Uint8Array(1))[0] < 230 ? "SUCCESS" : "FAILED";
+  if (intent.status !== "PENDING") return { success: true, mode: "DEMO", provider: "E24_TEST_SIMULATOR", payment: { paymentId, status: intent.status, amount: intent.amount, amountMinor: intent.amountMinor || Math.round(Number(intent.amount) * 100), currency: "BDT", businessName: intent.businessName, method: intent.method } };
+  if (outcome === "PENDING") return { success: true, mode: "DEMO", provider: "E24_TEST_SIMULATOR", payment: { paymentId, status: "PENDING", amount: intent.amount, amountMinor: intent.amountMinor || Math.round(Number(intent.amount) * 100), currency: "BDT", businessName: intent.businessName, method: intent.method } };
+  const status = outcome;
   const now = new Date().toISOString();
   const updated = { ...intent, status, updatedAt: now, completedAt: now };
   const intentName = "projects/" + env.FIREBASE_PROJECT_ID + "/databases/(default)/documents/" + path;
   const txPath = "qrPaymentTransactions/" + paymentId;
   const txName = "projects/" + env.FIREBASE_PROJECT_ID + "/databases/(default)/documents/" + txPath;
-  const transaction = { ...updated, demoNotice: "DEMO_ONLY_NO_REAL_MONEY", transactionId: paymentId };
+  const transaction = { ...updated, provider: "E24_TEST_SIMULATOR", providerPaymentId: intent.providerPaymentId || paymentId,
+    amountMinor: intent.amountMinor || Math.round(Number(intent.amount) * 100), idempotencyKey: intent.idempotencyKey || paymentId,
+    simulationOutcome: outcome, simulatedAt: now, demoNotice: "DEMO_ONLY_NO_REAL_MONEY", transactionId: paymentId };
   const response = await fetch("https://firestore.googleapis.com/v1/projects/" + env.FIREBASE_PROJECT_ID + "/databases/(default)/documents:commit", {
     method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
     body: JSON.stringify({ writes: [
@@ -344,7 +352,9 @@ async function confirmDemoPayment(env, token, paymentId) {
     }
     throw fail("PAYMENT_CONFIRM_FAILED", 409);
   }
-  return { success: true, mode: "DEMO", payment: { paymentId, status, amount: intent.amount, currency: "BDT", businessName: intent.businessName, completedAt: now } };
+  return { success: true, mode: "DEMO", provider: "E24_TEST_SIMULATOR", payment: { paymentId, status, amount: intent.amount,
+    amountMinor: intent.amountMinor || Math.round(Number(intent.amount) * 100), currency: "BDT",
+    businessName: intent.businessName, method: intent.method, completedAt: now } };
 }
 function decodeCursor(value) {
   if (!value) return null;
@@ -719,7 +729,8 @@ async function handle(request, env) {
     const confirmPayment = url.pathname.match(/^\/public\/pay\/session\/([^/]+)\/confirm$/);
     if (confirmPayment && request.method === "POST") {
       const publicToken = await googleToken(env);
-      return json(await confirmDemoPayment(env, publicToken, decodeURIComponent(confirmPayment[1])), 200, origin);
+      const confirmBody = await readBody(request);
+      return json(await confirmDemoPayment(env, publicToken, decodeURIComponent(confirmPayment[1]), confirmBody.testOutcome), 200, origin);
     }
     const user = await verifyUser(request, env);
     const token = await googleToken(env);
