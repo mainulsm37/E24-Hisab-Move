@@ -508,7 +508,7 @@ async function createCustomerPublicLink(request, env, user, token) {
   await firestore(env, token, "customerPublicLinks/" + linkToken, {
     method: "PATCH", createOnly: true, body: { fields: encodeFields(record) }
   });
-  const base = String(env.PUBLIC_STATEMENT_BASE_URL || "https://mainulsm37.github.io/E24-Hisab-Move/public-statement.html").replace(/\\/$/, "");
+  const base = String(env.PUBLIC_STATEMENT_BASE_URL || "https://mainulsm37.github.io/E24-Hisab-Move/public-statement.html").replace(/\/$/, "")
   return { success: true, url: base + "?token=" + encodeURIComponent(linkToken) };
 }
 async function getPublicCustomerStatement(env, token) {
@@ -575,7 +575,11 @@ async function handle(request, env) {
   }
   try {
     if (!env.FIREBASE_API_KEY || !env.FIREBASE_PROJECT_ID || !env.FIREBASE_SERVICE_ACCOUNT) throw fail("WORKER_CONFIG_MISSING", 503);
-    const publicStatement = url.pathname.match(/^\\/public\\/customer-statement\\/([^/]+)$/);\n    if (publicStatement && request.method === "GET") {\n      return json(await getPublicCustomerStatement(env, decodeURIComponent(publicStatement[1])), 200, origin);\n    }\n    if (url.pathname.startsWith("/public/qr/") && request.method === "GET") {
+    const publicStatement = url.pathname.match(/^\/public\/customer-statement\/([^/]+)$/);
+    if (publicStatement && request.method === "GET") {
+      return json(await getPublicCustomerStatement(env, decodeURIComponent(publicStatement[1])), 200, origin);
+    }
+    if (url.pathname.startsWith("/public/qr/") && request.method === "GET") {
       const reference = decodeURIComponent(url.pathname.slice("/public/qr/".length));
       if (!/^E24APP-[A-Z0-9]{12}$/.test(reference)) throw fail("QR_ACCOUNT_NOT_FOUND", 404);
       const publicToken = await googleToken(env);
