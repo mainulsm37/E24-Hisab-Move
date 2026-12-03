@@ -5,9 +5,11 @@
   const fail=message=>{const rows=document.getElementById("statement-rows");if(rows)rows.innerHTML='<tr><td colspan="3" class="public-empty"></td></tr>';const cell=rows&&rows.querySelector(".public-empty");if(cell)cell.textContent=message;};
   async function load(){
     const token=new URLSearchParams(location.search).get("token")||"";
-    if(!token){fail("এই লিংকটি সঠিক নয়।");return;}
+    const shortMatch=location.pathname.match(/\\/pay\\/([A-HJ-NP-Z2-9]{6})\\/?$/);
+    if(!token&&!shortMatch){fail("এই লিংকটি সঠিক নয়।");return;}
     try{
-      const response=await fetch(API+"/public/customer-statement/"+encodeURIComponent(token),{headers:{Accept:"application/json"},cache:"no-store"});
+      const endpoint=shortMatch?API+"/public/customer-short-link/"+encodeURIComponent(shortMatch[1]):API+"/public/customer-statement/"+encodeURIComponent(token);
+      const response=await fetch(endpoint,{headers:{Accept:"application/json"},cache:"no-store"});
       const result=await response.json().catch(()=>({}));
       if(!response.ok||!result.success)throw new Error("এই লিংকটি পাওয়া যায়নি অথবা বন্ধ করা হয়েছে।");
       const c=result.customer||{},b=result.business||{};
