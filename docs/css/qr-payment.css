@@ -550,3 +550,37 @@ body.e24-qr-liveness-active .e24-qr-wizard{overflow:visible!important}
 @media(max-width:420px){.e24-qr-live-balance-card{padding:14px}.e24-qr-live-hero{grid-template-columns:1fr 1fr;gap:7px}.e24-qr-live-net-block,.e24-qr-live-available-block{min-height:102px;padding:11px}.e24-qr-live-balance-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.e24-qr-live-balance-grid>div{min-height:65px;padding:9px}.e24-qr-live-balance-grid>div>strong{font-size:13px}}
 @media(max-width:340px){.e24-qr-live-hero{grid-template-columns:1fr}.e24-qr-live-net-block,.e24-qr-live-available-block{min-height:88px}.e24-qr-live-balance-heading h3{font-size:15px}}
 @media(prefers-color-scheme:dark){.e24-qr-balance-card{background:linear-gradient(120deg,#2c291e,#342e1e);border-color:#594c2e}.e24-qr-balance-main>span,.e24-qr-balance-main>strong{color:#f2e8c8}.e24-qr-balance-main>small,.e24-qr-balance-tag>small{color:#d0bd8a}.e24-qr-balance-main>span i,.e24-qr-balance-tag>b{background:#493e25;color:#f1d58d}.e24-qr-live-balance-card{background:linear-gradient(145deg,#1b2a20,#17251b);border-color:#304a37;color:#e8f4eb}.e24-qr-live-balance-heading h3{color:#e8f4eb}.e24-qr-live-balance-heading>div>small,.e24-qr-live-section-label{color:#b4c9b9}.e24-qr-live-balance-heading>b{background:#203e2a;border-color:#385a40;color:#8cdaa2}.e24-qr-live-available-block{background:#203729;border-color:#385a40}.e24-qr-live-available-block>small,.e24-qr-live-available-block>span{color:#b8d5bf}.e24-qr-live-available-block>strong{color:#8cdaa2}.e24-qr-live-balance-grid>div{background:#203729;border-color:#385a40}.e24-qr-live-balance-grid>div>small{color:#b8cabe}.e24-qr-live-balance-grid>div>strong{color:#e8f4eb}.e24-qr-live-metric-withdrawable>em{background:#3b3020;color:#f0c77e}#e24-qr-live-balance-status{background:#203729;border-color:#385a40;color:#c1d6c6}.e24-qr-live-balance-note{color:#cbb985}}
+
+/* Payment history receipt actions and printable receipt panel */
+.e24-qr-payment-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-top:1px solid #e8eee9}
+.e24-qr-payment-main{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}
+.e24-qr-payment-main>b{font-size:11px;overflow-wrap:anywhere;color:#263b30}
+.e24-qr-payment-main>small{font-size:9px;line-height:1.45;color:#89968d}
+.e24-qr-payment-side{display:flex;flex:0 0 auto;align-items:flex-end;flex-direction:column;gap:8px}
+.e24-qr-payment-side>b{font-size:13px;color:#263b30;text-align:right}
+.e24-qr-payment-status{display:block;margin-top:4px;font-size:10px;text-align:right}
+.e24-qr-payment-status.is-success{color:#16834b}.e24-qr-payment-status.is-failed{color:#c0392b}.e24-qr-payment-status.is-pending{color:#a8791d}
+.e24-qr-receipt-open{display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border:1px solid #cfe5d5;border-radius:9px;background:#f2faf4;color:#087a35;font-size:10px;font-weight:800;white-space:nowrap}
+.e24-qr-receipt-panel{margin-top:15px;padding:13px;border:1px solid #dce9df;border-radius:15px;background:#f7fbf8}
+.e24-qr-receipt-card{padding:18px;border:1px solid #e0ebe2;border-radius:13px;background:#fff;color:#183526}
+.e24-qr-receipt-brand{display:flex;align-items:center;gap:10px}
+.e24-qr-receipt-mark{width:40px;height:40px;display:grid;place-items:center;border-radius:11px;background:#eaf7ee;color:#087a35;font-size:19px}
+.e24-qr-receipt-brand b,.e24-qr-receipt-brand small{display:block}
+.e24-qr-receipt-brand b{font-size:13px;letter-spacing:1px}
+.e24-qr-receipt-brand small{margin-top:3px;color:#788b7e;font-size:9px}
+.e24-qr-receipt-status{display:flex;align-items:center;justify-content:center;gap:7px;width:max-content;margin:17px auto 12px;padding:7px 13px;border-radius:25px;font-size:11px}
+.e24-qr-receipt-status.is-success{background:#eaf7ee;color:#087a35}.e24-qr-receipt-status.is-failed{background:#fff0ef;color:#bd3434}.e24-qr-receipt-status.is-pending{background:#fff6df;color:#946b16}
+.e24-qr-receipt-amount{text-align:center;padding:10px 0}
+.e24-qr-receipt-amount small,.e24-qr-receipt-amount strong{display:block}
+.e24-qr-receipt-amount small{font-size:10px;color:#788b7e}
+.e24-qr-receipt-amount strong{margin-top:6px;font-size:29px;font-weight:900;color:#183526}
+.e24-qr-receipt-divider{margin:12px 0;border-top:1px dashed #d8e4da}
+.e24-qr-receipt-card dl{margin:0}
+.e24-qr-receipt-card dl div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #edf2ee;font-size:10px}
+.e24-qr-receipt-card dt{color:#788b7e}
+.e24-qr-receipt-card dd{max-width:67%;margin:0;text-align:right;font-weight:750;overflow-wrap:anywhere;color:#263b30}
+.e24-qr-receipt-demo{margin:14px 0 0;padding:10px;border-radius:8px;background:#f2f8f3;color:#55715d;font-size:9px;line-height:1.6;text-align:center}
+.e24-qr-receipt-print{margin-top:11px}
+.e24-qr-receipt-help{display:block;margin-top:7px;text-align:center;color:#788b7e;font-size:9px}
+@media(max-width:380px){.e24-qr-payment-row{gap:7px}.e24-qr-payment-main>b{font-size:9px}.e24-qr-receipt-open{padding:7px 8px;font-size:9px}}
+@media(prefers-color-scheme:dark){.e24-qr-payment-main>b,.e24-qr-payment-side>b{color:#e8f4eb}.e24-qr-payment-row{border-color:#385a40}.e24-qr-receipt-panel{background:#203729;border-color:#385a40}.e24-qr-receipt-card{background:#1b2a20;border-color:#385a40;color:#e8f4eb}.e24-qr-receipt-brand b,.e24-qr-receipt-card dd,.e24-qr-receipt-amount strong{color:#e8f4eb}.e24-qr-receipt-demo{background:#203729;color:#b8d5bf}}
