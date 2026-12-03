@@ -229,6 +229,7 @@
       const noteBackspace = document.getElementById("e24-edit-note-backspace");
       const updateNoteState = () => noteBox.classList.toggle("has-value", noteInput.value.trim().length > 0);
       noteBox.onclick = () => {
+        noteInput.removeAttribute("readonly");
         setActiveField("e24-edit-note");
         calcKeypad.classList.add("hidden");
         if (textKeyboard && noteBackspace) textKeyboard.classList.add("active");
