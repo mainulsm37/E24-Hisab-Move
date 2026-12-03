@@ -42,7 +42,7 @@
     if (link) {
       link.hidden = false;
       link.href = result.url;
-      link.target = "_blank";
+      link.target = "_self";
       link.rel = "noopener noreferrer";
       link.textContent = "পে করুন " + result.url;
     }
