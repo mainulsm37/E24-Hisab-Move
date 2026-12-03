@@ -377,6 +377,16 @@
       </summary>
       <!-- Developer note: এই settings বিভাগটি অনুমোদিত Admin role-এর জন্য সীমাবদ্ধ। -->
       <div class="e24-settings-content">
+        <section class="sms-wallet-panel" id="e24-admin-push-panel" hidden>
+          <strong><i class="fa-solid fa-bullhorn"></i> সব Android অ্যাপে Push Notification</strong>
+          <label class="e24-admin-label" for="e24-push-title">নোটিফিকেশনের শিরোনাম</label>
+          <input id="e24-push-title" class="form-input" type="text" maxlength="80" placeholder="যেমন: E24 Hisab আপডেট">
+          <label class="e24-admin-label" for="e24-push-message">বার্তা</label>
+          <textarea id="e24-push-message" class="form-input" rows="3" maxlength="500" placeholder="সব ইনস্টল করা অ্যাপে যে বার্তা পাঠাতে চান"></textarea>
+          <button id="e24-push-send" type="button" class="btn btn-green" onclick="e24SendPushAnnouncement()">সব অ্যাপে পাঠান</button>
+          <div id="e24-push-status" class="sms-wallet-note" aria-live="polite"></div>
+          <div class="sms-wallet-note">শুধু Notification অনুমতি দেওয়া Android ডিভাইসে পৌঁছাবে।</div>
+        </section>
         <section class="sms-wallet-panel" id="sms-admin-recharge-panel" hidden>
           <strong
             ><i class="fa-solid fa-user-shield"></i> Admin: Recharge
