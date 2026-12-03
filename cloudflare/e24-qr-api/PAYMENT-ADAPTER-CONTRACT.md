@@ -25,6 +25,18 @@ Every provider adapter must map its native response into this record:
 
 The existing UI may continue to display amount in taka, but backend comparisons and provider requests must use integer poisha.
 
+## Current API-free test adapter
+
+The current `E24_TEST_SIMULATOR` is the only enabled adapter. It supports selectable SUCCESS, FAILED and PENDING outcomes without calling any external provider. It writes the same canonical payment identifiers and integer-poisha amount field used by the future adapters:
+
+- `provider: E24_TEST_SIMULATOR`
+- `providerPaymentId` and `paymentId`
+- `amountMinor` (integer poisha) and `currency: BDT`
+- `idempotencyKey`, `mode: DEMO`, and normalized `status`
+- Merchant Payment History stores PENDING from creation and updates that record on completion; only SUCCESS contributes to Demo Balance.
+
+The test simulator is not a provider sandbox and does not prove a real provider integration. It validates E24's checkout, persistence, status transitions, history, receipt and balance behavior. A future official provider adapter must map its verified response into this same canonical record and must never reuse the client-selected test outcome.
+
 ## Adapter interface
 
 A provider-specific server module must implement:
