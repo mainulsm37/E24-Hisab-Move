@@ -234,6 +234,7 @@ function switchPage(pageKey) {
   const targetPage = document.getElementById("page-" + pageKey);
   const targetNav = document.getElementById("nav-" + pageKey);
   if (targetPage) targetPage.classList.add("active-page");
+  if (String(pageKey) === "16" && typeof window.e24RenderCustomerReminderPage === "function") window.e24RenderCustomerReminderPage();
   // Reset the screen scroller whenever a page is opened.
   if (screenBody) screenBody.scrollTop = 0;
   window.scrollTo(0, 0);
@@ -258,6 +259,7 @@ function switchPage(pageKey) {
     12: "গ্রাহকের রিপোর্ট",
     13: "লেনদেন",
     15: "QR পেমেন্ট",
+    16: "তাগাদা পাঠাই",
     17: "টালি-মেসেজ কিনি",
   };
 
