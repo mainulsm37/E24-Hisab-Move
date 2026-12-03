@@ -310,9 +310,16 @@ async function createDemoPayment(request, env, token, reference) {
     mode: "DEMO", status: "PENDING", createdAt: now, updatedAt: now };
   const path = "qrPaymentIntents/" + id;
   const name = "projects/" + env.FIREBASE_PROJECT_ID + "/databases/(default)/documents/" + path;
+  const txPath = "qrPaymentTransactions/" + id;
+  const txName = "projects/" + env.FIREBASE_PROJECT_ID + "/databases/(default)/documents/" + txPath;
+  const pendingTransaction = { ...intent, transactionId: id, provider: "E24_TEST_SIMULATOR",
+    providerPaymentId: id, demoNotice: "DEMO_ONLY_NO_REAL_MONEY", idempotencyKey: id };
   const response = await fetch("https://firestore.googleapis.com/v1/projects/" + env.FIREBASE_PROJECT_ID + "/databases/(default)/documents:commit", {
     method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
-    body: JSON.stringify({ writes: [{ update: { name, fields: encodeFields(intent) }, currentDocument: { exists: false } }] })
+    body: JSON.stringify({ writes: [
+      { update: { name, fields: encodeFields(intent) }, currentDocument: { exists: false } },
+      { update: { name: txName, fields: encodeFields(pendingTransaction) }, currentDocument: { exists: false } }
+    ] })
   });
   if (!response.ok) throw fail("PAYMENT_CREATE_FAILED", 500);
   return { success: true, mode: "DEMO", payment: { paymentId: id, amount, currency: "BDT", method: body.method, status: "PENDING", businessName: account.businessName } };
@@ -337,11 +344,15 @@ async function confirmDemoPayment(env, token, paymentId, requestedOutcome) {
   const transaction = { ...updated, provider: "E24_TEST_SIMULATOR", providerPaymentId: intent.providerPaymentId || paymentId,
     amountMinor: intent.amountMinor || Math.round(Number(intent.amount) * 100), idempotencyKey: intent.idempotencyKey || paymentId,
     simulationOutcome: outcome, simulatedAt: now, demoNotice: "DEMO_ONLY_NO_REAL_MONEY", transactionId: paymentId };
+  const txCurrent = await firestore(env, token, txPath, { allow404: true });
+  const txWrite = txCurrent.status === 404
+    ? { update: { name: txName, fields: encodeFields(transaction) }, currentDocument: { exists: false } }
+    : { update: { name: txName, fields: encodeFields(transaction) }, currentDocument: { updateTime: txCurrent.data.updateTime } };
   const response = await fetch("https://firestore.googleapis.com/v1/projects/" + env.FIREBASE_PROJECT_ID + "/databases/(default)/documents:commit", {
     method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
     body: JSON.stringify({ writes: [
       { update: { name: intentName, fields: encodeFields(updated) }, currentDocument: { updateTime: current.data.updateTime } },
-      { update: { name: txName, fields: encodeFields(transaction) }, currentDocument: { exists: false } }
+      txWrite
     ] })
   });
   if (!response.ok) {
