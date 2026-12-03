@@ -501,15 +501,37 @@ async function createCustomerPublicLink(request, env, user, token) {
   const random = new Uint8Array(24);
   crypto.getRandomValues(random);
   const linkToken = b64url(random);
-  const record = {
-    uid: user.uid, customerId, active: true,
-    createdAt: new Date().toISOString()
-  };
+  const record = { uid: user.uid, customerId, active: true, createdAt: new Date().toISOString() };
   await firestore(env, token, "customerPublicLinks/" + linkToken, {
     method: "PATCH", createOnly: true, body: { fields: encodeFields(record) }
   });
-  const base = String(env.PUBLIC_STATEMENT_BASE_URL || "https://mainulsm37.github.io/E24-Hisab-Move/public-statement.html").replace(/\/$/, "")
-  return { success: true, url: base + "?token=" + encodeURIComponent(linkToken) };
+  const alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+  let shortCode = "";
+  let saved = false;
+  for (let attempt = 0; attempt < 8 && !saved; attempt++) {
+    const bytes = crypto.getRandomValues(new Uint8Array(6));
+    shortCode = Array.from(bytes, byte => alphabet[byte % alphabet.length]).join("");
+    try {
+      await firestore(env, token, "customerPublicShortLinks/" + shortCode, {
+        method: "PATCH", createOnly: true,
+        body: { fields: encodeFields({ token: linkToken, active: true, createdAt: record.createdAt }) }
+      });
+      saved = true;
+    } catch (error) { if (error.status !== 409) throw error; }
+  }
+  if (!saved) throw fail("SHORT_LINK_CREATE_FAILED", 503);
+  const statementBase = String(env.PUBLIC_STATEMENT_BASE_URL || "https://mainulsm37.github.io/E24-Hisab-Move/public-statement.html");
+  const base = statementBase.replace("/public-statement.html", "");
+  return { success: true, code: shortCode, url: base + "/pay/" + shortCode };
+}
+async function getPublicCustomerStatementByCode(env, code) {
+  if (!/^[A-HJ-NP-Z2-9]{6}$/.test(code)) throw fail("LINK_NOT_FOUND", 404);
+  const accessToken = await googleToken(env);
+  const result = await firestore(env, accessToken, "customerPublicShortLinks/" + code, { allow404: true });
+  if (result.status === 404) throw fail("LINK_NOT_FOUND", 404);
+  const shortLink = decodeFields(result.data.fields || {});
+  if (shortLink.active !== true || !shortLink.token) throw fail("LINK_INACTIVE", 404);
+  return getPublicCustomerStatement(env, String(shortLink.token));
 }
 async function getPublicCustomerStatement(env, token) {
   if (!/^[A-Za-z0-9_-]{30,50}$/.test(token)) throw fail("LINK_NOT_FOUND", 404);
@@ -575,6 +597,10 @@ async function handle(request, env) {
   }
   try {
     if (!env.FIREBASE_API_KEY || !env.FIREBASE_PROJECT_ID || !env.FIREBASE_SERVICE_ACCOUNT) throw fail("WORKER_CONFIG_MISSING", 503);
+    const publicShortStatement = url.pathname.match(/^\/public\/customer-short-link\/([A-HJ-NP-Z2-9]{6})$/);
+    if (publicShortStatement && request.method === "GET") {
+      return json(await getPublicCustomerStatementByCode(env, publicShortStatement[1]), 200, origin);
+    }
     const publicStatement = url.pathname.match(/^\/public\/customer-statement\/([^/]+)$/);
     if (publicStatement && request.method === "GET") {
       return json(await getPublicCustomerStatement(env, decodeURIComponent(publicStatement[1])), 200, origin);
