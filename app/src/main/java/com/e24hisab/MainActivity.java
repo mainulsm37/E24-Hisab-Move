@@ -62,6 +62,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        E24FirebaseMessagingService.ensureNotificationChannel(this);
 
         Window window = getWindow();
         // Draw the app background behind transparent system bars, but explicitly
