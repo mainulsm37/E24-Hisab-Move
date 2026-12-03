@@ -123,7 +123,7 @@
   const values=rows.map(x=>[x.paymentId||x.transactionId||"",x.createdAt||x.paidAt||x.updatedAt||"",x.method||"DEMO",Number(x.amount||0),x.status||""]);
   if(format==="csv"){
    const csv=[fields,...values].map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
-   const blob=new Blob(["\\uFEFF",csv],{type:"text/csv;charset=utf-8"});
+   const blob=new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8"});
    const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="E24-Payment-History.csv";a.click();URL.revokeObjectURL(url);
    return;
   }
