@@ -421,41 +421,32 @@ async function merchantTransactions(env, token, uid, urlParams) {
   return { transactions, hasMore, nextCursor };
 }
 async function merchantDemoBalance(env, token, uid) {
-  const url = "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(env.FIREBASE_PROJECT_ID) +
-    "/databases/(default)/documents:runAggregationQuery";
-  const structuredQuery = {
-    from: [{ collectionId: "qrPaymentTransactions" }],
-    where: {
-      compositeFilter: {
-        op: "AND",
-        filters: [
-          { fieldFilter: { field: { fieldPath: "ownerUid" }, op: "EQUAL", value: { stringValue: uid } } },
-          { fieldFilter: { field: { fieldPath: "status" }, op: "EQUAL", value: { stringValue: "SUCCESS" } } }
-        ]
-      }
+  // Use the exact owner-scoped query already used by Payment History.
+  // This avoids aggregation/index discrepancies and keeps the calculation server-side.
+  const params = new URLSearchParams({ limit: "100" });
+  let cursor = null;
+  let totalPaisa = 0;
+  let successfulPayments = 0;
+  let pages = 0;
+  do {
+    if (cursor) params.set("cursor", cursor);
+    const page = await merchantTransactions(env, token, uid, params);
+    for (const transaction of page.transactions) {
+      if (transaction.status !== "SUCCESS") continue;
+      const amount = Number(transaction.amount);
+      if (!Number.isFinite(amount) || amount < 0) throw fail("MERCHANT_BALANCE_INVALID_PAYMENT", 500);
+      totalPaisa += Math.round(amount * 100);
+      successfulPayments++;
     }
-  };
-  const response = await fetch(url, {
-    method: "POST",
-    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      structuredAggregationQuery: {
-        structuredQuery,
-        aggregations: [
-          { alias: "demoAmount", sum: { field: { fieldPath: "amount" } } },
-          { alias: "successfulPayments", count: {} }
-        ]
-      }
-    })
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw fail("FIRESTORE_BALANCE_" + response.status, response.status);
-  const aggregate = (Array.isArray(data) ? data.find(item => item.aggregateFields) : null)?.aggregateFields || {};
-  const amount = Number(decodeValue(aggregate.demoAmount || { integerValue: "0" }) || 0);
-  const count = Number(decodeValue(aggregate.successfulPayments || { integerValue: "0" }) || 0);
+    cursor = page.nextCursor;
+    pages++;
+    // Fail explicitly rather than returning a misleading partial balance.
+    if (page.hasMore && pages >= 100) throw fail("MERCHANT_BALANCE_SCAN_LIMIT", 503);
+  } while (cursor);
+
   return {
-    amount: Number.isFinite(amount) ? amount : 0,
-    successfulPayments: Number.isFinite(count) ? count : 0,
+    amount: totalPaisa / 100,
+    successfulPayments,
     currency: "BDT",
     mode: "DEMO",
     withdrawableAmount: 0,
