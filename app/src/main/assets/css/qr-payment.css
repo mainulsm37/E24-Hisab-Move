@@ -487,3 +487,20 @@ body.e24-qr-liveness-active .e24-qr-wizard{overflow:visible!important}
 .e24-qr-balance-tag{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:5px}
 .e24-qr-balance-tag>b{padding:5px 9px;border-radius:7px;background:#fff0c8;color:#805b12;font-size:10px;letter-spacing:.6px}
 .e24-qr-balance-tag>small{font-size:9px;color:#8b6b2e}
+
+
+/* Separate LIVE settlement summary; visually distinct from DEMO funds. */
+.e24-qr-live-balance-card{margin:0 12px 14px;padding:15px;border:1px solid #cfe5d5;border-radius:15px;background:#f5fbf6;box-shadow:0 3px 12px #153d2408;color:#183526}
+.e24-qr-live-balance-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.e24-qr-live-balance-heading span{font-size:9px;font-weight:800;letter-spacing:1px;color:#087a35}
+.e24-qr-live-balance-heading h3{margin:3px 0 0;font-size:14px;color:#183526}
+.e24-qr-live-balance-heading>b{padding:5px 9px;border-radius:7px;background:#e2f3e7;color:#087a35;font-size:10px;letter-spacing:.5px}
+.e24-qr-live-balance-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.e24-qr-live-balance-grid>div{min-width:0;padding:10px;border:1px solid #e2eee5;border-radius:10px;background:#fff;display:flex;flex-direction:column;gap:4px}
+.e24-qr-live-balance-grid small{font-size:10px;color:#66786b}
+.e24-qr-live-balance-grid strong{font-size:16px;line-height:1.3;color:#183526;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#e24-qr-live-net,#e24-qr-live-available{color:#087a35}
+#e24-qr-live-withdrawable{color:#a15c13}
+#e24-qr-live-balance-status{display:block;margin:11px 0 0;font-size:10px;line-height:1.5;color:#42634e}
+.e24-qr-live-balance-note{display:block;margin-top:5px;font-size:9px;color:#8a6d3b}
+@media(prefers-color-scheme:dark){.e24-qr-live-balance-card{background:#1b2a20;border-color:#385a40;color:#e8f4eb}.e24-qr-live-balance-heading h3,.e24-qr-live-balance-grid strong{color:#e8f4eb}.e24-qr-live-balance-grid>div{background:#203729;border-color:#385a40}.e24-qr-live-balance-grid small,#e24-qr-live-balance-status{color:#b8d5bf}.e24-qr-live-balance-heading>b{background:#203e2a;color:#8cdaa2}}
