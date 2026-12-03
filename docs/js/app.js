@@ -817,11 +817,19 @@ function printLedger() {
     const avatarEl = document.getElementById("e24-reminder-avatar");
     if (avatarEl) avatarEl.innerHTML = avatar(c.photo, true);
     set("e24-reminder-customer-name", c.name || "গ্রাহক");
-    set("e24-reminder-customer-phone", c.phone || "মোবাইল নম্বর নেই");
     set("e24-reminder-due", money(totals.due));
-    set("e24-reminder-last-tx", recent ? "সর্বশেষ লেনদেন: " + (recent.date || "") + " · " + money(recent.amount) : "সর্বশেষ লেনদেন: পাওয়া যায়নি");
+    set("e24-reminder-payment-due", money(totals.due));
+    set("e24-reminder-last-tx", recent ? (recent.date || "আজ") : "আজ");
     set("e24-reminder-business-name", String(window.e24OrgName || "E24 Hisab").trim());
-    set("e24-reminder-link-preview", "বকেয়া " + money(totals.due) + " · " + String(window.e24OrgName || "E24 Hisab").trim());
+    set("e24-reminder-business-phone", String(window.e24OrgPhone || db.businessPhone || db.shopPhone || db.phone || "").trim());
+    set("e24-reminder-sms-balance", Number(db.smsWalletBalance || 0).toLocaleString("bn-BD"));
+    const payUrl = String(c.paymentUrl || c.payUrl || c.paymentLink || "").trim();
+    const payLinkEl = document.getElementById("e24-reminder-pay-link");
+    if (payLinkEl) {
+      payLinkEl.hidden = !payUrl;
+      payLinkEl.href = payUrl || "#";
+      payLinkEl.textContent = payUrl ? "পে করুন " + payUrl : "";
+    }
   };
   window.e24CopyCustomerReminder = async function () {
     const text = window.e24CustomerReminderText();
