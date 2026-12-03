@@ -33,7 +33,7 @@ public class E24FirebaseMessagingService extends FirebaseMessagingService {
         if (title == null || title.trim().isEmpty()) title = "E24 Hisab";
         if (body == null) body = "";
 
-        createNotificationChannel();
+        ensureNotificationChannel(this);
         Intent openApp = new Intent(this, MainActivity.class);
         openApp.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent pendingIntent = PendingIntent.getActivity(
@@ -54,13 +54,13 @@ public class E24FirebaseMessagingService extends FirebaseMessagingService {
         );
     }
 
-    private void createNotificationChannel() {
+    public static void ensureNotificationChannel(Context context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel channel = new NotificationChannel(
                 CHANNEL_ID, "E24 Hisab Notifications", NotificationManager.IMPORTANCE_HIGH
             );
             channel.setDescription("Important updates and announcements from E24 Hisab");
-            NotificationManager manager = getSystemService(NotificationManager.class);
+            NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
             if (manager != null) manager.createNotificationChannel(channel);
         }
     }
