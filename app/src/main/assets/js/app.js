@@ -277,7 +277,13 @@ function switchPage(pageKey) {
     17: "টালি-মেসেজ কিনি",
   };
 
-  if (pageKey === "14") {
+  if (pageKey === "17") {
+    dynamicBar.classList.add("e24-pack-app-bar");
+    dynamicBar.innerHTML = '<button type="button" class="e24-pack-back" onclick="window.e24HandleHeaderBack()" aria-label="ফিরে যান"><i class="fa-solid fa-arrow-left"></i></button><span class="e24-pack-header-title">টালি-মেসেজ কিনি</span><button type="button" class="e24-pack-report" onclick="window.e24OpenMessagePackReport()"><i class="fa-regular fa-file-lines"></i> রিপোর্ট</button>';
+    const balance = document.getElementById("e24-pack-balance-value");
+    if (balance) balance.textContent = money(Number(window.db?.smsWalletBalance) || 0);
+  } else if (pageKey === "14") {
+    dynamicBar.classList.remove("e24-pack-app-bar");
     dynamicBar.innerHTML = "";
     dynamicBar.style.display = "none";
   } else if (pageKey === "1") {
