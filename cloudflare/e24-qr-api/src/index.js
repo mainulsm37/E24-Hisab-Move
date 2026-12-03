@@ -420,6 +420,101 @@ async function merchantTransactions(env, token, uid, urlParams) {
   });
   return { transactions, hasMore, nextCursor };
 }
+const LEDGER_ENTRY_TYPES = new Set([
+  "PAYMENT_CREDIT", "PROCESSING_FEE", "REFUND_DEBIT", "CHARGEBACK_DEBIT",
+  "SETTLEMENT_RELEASE", "PAYOUT_DEBIT", "PAYOUT_REVERSAL", "ADJUSTMENT"
+]);
+function assertLedgerAmount(value) {
+  if (!Number.isSafeInteger(value) || value === 0) throw fail("LEDGER_AMOUNT_INVALID");
+  return value;
+}
+async function appendVerifiedLiveLedgerEntry(env, token, input) {
+  // Internal foundation only: no public route calls this until a provider verifier exists.
+  if (!input || input.verified !== true || input.mode !== "LIVE") throw fail("LIVE_PAYMENT_NOT_VERIFIED", 403);
+  if (typeof input.ownerUid !== "string" || !input.ownerUid ||
+      typeof input.sourceEventId !== "string" || !input.sourceEventId ||
+      !LEDGER_ENTRY_TYPES.has(input.type)) throw fail("LEDGER_ENTRY_INVALID");
+  const amountPaisa = assertLedgerAmount(input.amountPaisa);
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(
+    input.ownerUid + "|" + input.sourceEventId + "|" + input.type
+  ));
+  const entryId = "E24LEDGER-" + Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("").toUpperCase();
+  const now = new Date().toISOString();
+  const record = {
+    entryId, ownerUid: input.ownerUid, paymentId: String(input.paymentId || ""),
+    settlementId: String(input.settlementId || ""), payoutId: String(input.payoutId || ""),
+    type: input.type, amountPaisa, currency: "BDT", mode: "LIVE",
+    sourceEventId: input.sourceEventId, idempotencyKey: entryId,
+    createdAt: now, updatedAt: now, schemaVersion: 1
+  };
+  try {
+    await firestore(env, token, "qrMerchantLedgerEntries/" + entryId, {
+      method: "PATCH", createOnly: true, body: { fields: encodeFields(record) }
+    });
+    return { created: true, entryId };
+  } catch (error) {
+    if (error.status === 409 || error.status === 400) return { created: false, duplicate: true, entryId };
+    throw error;
+  }
+}
+async function merchantLiveLedgerSummary(env, token, uid) {
+  const endpoint = "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(env.FIREBASE_PROJECT_ID) +
+    "/databases/(default)/documents:runQuery";
+  const summary = {
+    grossPaisa: 0, feePaisa: 0, refundPaisa: 0, chargebackPaisa: 0,
+    netReceivablePaisa: 0, settledPaisa: 0, paidOutPaisa: 0,
+    reservedPaisa: 0, availablePaisa: 0, entryCount: 0, currency: "BDT", mode: "LIVE"
+  };
+  let cursorName = null;
+  let pages = 0;
+  do {
+    const structuredQuery = {
+      from: [{ collectionId: "qrMerchantLedgerEntries" }],
+      where: { fieldFilter: {
+        field: { fieldPath: "ownerUid" }, op: "EQUAL", value: { stringValue: uid }
+      }},
+      orderBy: [{ field: { fieldPath: "__name__" }, direction: "ASCENDING" }],
+      limit: 501
+    };
+    if (cursorName) structuredQuery.startAt = { values: [{ referenceValue: cursorName }], before: false };
+    const response = await fetch(endpoint, {
+      method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+      body: JSON.stringify({ structuredQuery })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw fail("MERCHANT_LEDGER_READ_FAILED", response.status);
+    const documents = (Array.isArray(data) ? data : []).map(item => item.document).filter(Boolean);
+    const hasMore = documents.length > 500;
+    const page = documents.slice(0, 500);
+    for (const document of page) {
+      const entry = decodeFields(document.fields || {});
+      if (entry.ownerUid !== uid || entry.mode !== "LIVE") continue;
+      if (!LEDGER_ENTRY_TYPES.has(entry.type)) throw fail("MERCHANT_LEDGER_ENTRY_INVALID", 500);
+      const amount = assertLedgerAmount(entry.amountPaisa);
+      summary.entryCount++;
+      if (entry.type === "PAYMENT_CREDIT") summary.grossPaisa += Math.abs(amount);
+      else if (entry.type === "PROCESSING_FEE") summary.feePaisa += Math.abs(amount);
+      else if (entry.type === "REFUND_DEBIT") summary.refundPaisa += Math.abs(amount);
+      else if (entry.type === "CHARGEBACK_DEBIT") summary.chargebackPaisa += Math.abs(amount);
+      else if (entry.type === "SETTLEMENT_RELEASE") summary.settledPaisa += amount;
+      else if (entry.type === "PAYOUT_DEBIT") summary.paidOutPaisa += Math.abs(amount);
+      else if (entry.type === "PAYOUT_REVERSAL") summary.paidOutPaisa -= Math.abs(amount);
+      else if (entry.type === "ADJUSTMENT") summary.settledPaisa += amount;
+      for (const key of ["grossPaisa", "feePaisa", "refundPaisa", "chargebackPaisa", "settledPaisa", "paidOutPaisa"]) {
+        if (!Number.isSafeInteger(summary[key])) throw fail("MERCHANT_LEDGER_TOTAL_OVERFLOW", 500);
+      }
+    }
+    cursorName = hasMore && page.length ? page[page.length - 1].name : null;
+    pages++;
+    if (hasMore && pages >= 100) throw fail("MERCHANT_LEDGER_SCAN_LIMIT", 503);
+  } while (cursorName);
+  summary.netReceivablePaisa = summary.grossPaisa - summary.feePaisa - summary.refundPaisa - summary.chargebackPaisa;
+  summary.availablePaisa = Math.max(0, summary.settledPaisa - summary.paidOutPaisa - summary.reservedPaisa);
+  summary.withdrawablePaisa = 0;
+  summary.withdrawableAmount = 0;
+  summary.notice = "LIVE_LEDGER_FOUNDATION_ONLY_PAYOUT_DISABLED";
+  return summary;
+}
 async function merchantDemoBalance(env, token, uid) {
   // Use the exact owner-scoped query already used by Payment History.
   // This avoids aggregation/index discrepancies and keeps the calculation server-side.
@@ -634,7 +729,21 @@ async function handle(request, env) {
       const appResult = await firestore(env, token, "qrApplications/" + encodeURIComponent(user.uid), { allow404: true });
       const app = appResult.status === 404 ? null : decodeFields(appResult.data.fields || {});
       if (!app || app.status !== "APPROVED") throw fail("QR_ACCOUNT_NOT_ACTIVE", 403);
-      return json({ success: true, mode: "DEMO", balance: await merchantDemoBalance(env, token, user.uid) }, 200, origin);
+      const demoBalance = await merchantDemoBalance(env, token, user.uid);
+      const liveLedger = await merchantLiveLedgerSummary(env, token, user.uid);
+      return json({
+        success: true, mode: "DEMO",
+        balance: {
+          ...demoBalance,
+          demoAmount: demoBalance.amount,
+          demoSuccessfulPayments: demoBalance.successfulPayments,
+          liveLedger,
+          liveReceivableAmount: liveLedger.netReceivablePaisa / 100,
+          settledAmount: liveLedger.settledPaisa / 100,
+          availableAmount: liveLedger.availablePaisa / 100,
+          withdrawableAmount: 0
+        }
+      }, 200, origin);
     }
     if (url.pathname === "/merchant/transactions" && request.method === "GET") {
       const appResult = await firestore(env, token, "qrApplications/" + encodeURIComponent(user.uid), { allow404: true });
