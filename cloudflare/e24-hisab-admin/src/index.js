@@ -259,6 +259,28 @@ async function commitAdminWrites(env, token, writes) {
   }
   return result;
 }
+async function sendFirebasePushToUid(env, token, uid, title, body) {
+  const devices = await listDocs(env, token, "pushDevices");
+  let sent = 0;
+  for (const device of devices) {
+    const data = decodeFields(device.fields || {});
+    if (String(data.uid || "") !== String(uid)) continue;
+    const deviceToken = String(data.token || "");
+    const devicePath = device.name.split("/documents/")[1];
+    if (!deviceToken || !devicePath) continue;
+    try {
+      const result = await sendFirebasePush(env, token, deviceToken, title, body);
+      if (result.ok) sent++;
+      else if (["UNREGISTERED", "NOT_FOUND", "REGISTRATION_TOKEN_NOT_REGISTERED"].includes(result.error)) {
+        await fs(env, token, devicePath, { method: "DELETE", allow404: true });
+      }
+    } catch (error) {
+      console.error("Firebase push delivery failed for device:", error);
+    }
+  }
+  return sent;
+}
+
 async function notifyAdminsOfRechargeRequest(env, token, requestData) {
   const adminUids = new Set([MAIN_UID]);
   try {
@@ -287,6 +309,14 @@ async function notifyAdminsOfRechargeRequest(env, token, requestData) {
   };
   let delivered = 0;
   for (const uid of adminUids) {
+    try {
+      await sendFirebasePushToUid(
+        env, token, uid, "নতুন Recharge Request",
+        Number(requestData.amount).toLocaleString("bn-BD") + " টাকার নতুন Recharge Request এসেছে।"
+      );
+    } catch (pushError) {
+      console.error("Admin recharge push failed:", uid, pushError);
+    }
     try {
       const mainPath = "users/" + encodeURIComponent(uid) + "/data/main";
       for (let attempt = 0; attempt < 3; attempt++) {
@@ -638,6 +668,17 @@ async function route(request, env) {
           }
         }
         await commitAdminWrites(env, token, writes);
+        try {
+          await sendFirebasePushToUid(
+            env, token, uid,
+            action === "approve" ? "Recharge Approved" : "Recharge Cancelled",
+            action === "approve"
+              ? Number(req.amount).toLocaleString("bn-BD") + " টাকার Recharge Request অনুমোদিত হয়েছে।"
+              : "আপনার Recharge Request বাতিল করা হয়েছে।"
+          );
+        } catch (pushError) {
+          console.error("User recharge status push failed:", uid, pushError);
+        }
         return reply({ success: true, message: action === "approve" ? "RECHARGE_APPROVED" : "REQUEST_CANCELLED" }, 200, allowedOrigin);
       }
 
@@ -683,6 +724,17 @@ async function route(request, env) {
         await commitAdminWrites(env, token, writes);
       } else {
         await fs(env, token, path, { method: "PATCH", currentDocumentUpdateTime: doc.data.updateTime, body: { fields: encodeFields(data) } });
+      }
+      try {
+        await sendFirebasePushToUid(
+          env, token, uid,
+          action === "approve" ? "Recharge Approved" : "Recharge Cancelled",
+          action === "approve"
+            ? Number(req.amount).toLocaleString("bn-BD") + " টাকার Recharge Request অনুমোদিত হয়েছে।"
+            : "আপনার Recharge Request বাতিল করা হয়েছে।"
+        );
+      } catch (pushError) {
+        console.error("User recharge status push failed:", uid, pushError);
       }
       return reply({ success: true, message: action === "approve" ? "RECHARGE_APPROVED" : "REQUEST_CANCELLED" }, 200, allowedOrigin);
     }
