@@ -8,7 +8,7 @@ This is the source for the separate Cloudflare Worker named `e24-hisab-admin`.
 - `FIREBASE_PROJECT_ID` — Text variable: `e24-hisab`.
 - `FIREBASE_SERVICE_ACCOUNT` — encrypted Secret containing the complete service-account JSON.
 
-Never commit the service-account JSON, private key, or any user credentials to GitHub. The Firebase web API key is a public client configuration value; access control is enforced by Firebase Authentication, Firestore Rules, and this Worker.
+Never commit the service-account JSON, private key, or any user credentials to GitHub. The service account must also have the **Firebase Cloud Messaging API Admin** permission, and the Firebase Cloud Messaging API must be enabled for the `e24-hisab` Google Cloud project. The Firebase web API key is a public client configuration value; access control is enforced by Firebase Authentication, Firestore Rules, and this Worker.
 
 ## API routes
 
@@ -21,6 +21,8 @@ All protected routes require `Authorization: Bearer <Firebase ID token>`.
 - `PUT /admin/roles` — Main Admin only; body: `{ "uid": "...", "role": "limited|full|none", "managedUsers": ["..."] }`.
 - `GET /admin/recharge` — pending recharge requests in the caller's permitted scope.
 - `POST /admin/recharge/action` — Limited Admin can approve only; Full/Main Admin can approve or cancel. Body: `{ "uid": "...", "requestId": "...", "action": "approve|cancel" }`.
+- `POST /push/register` — authenticated Android app registers its current FCM device token.
+- `POST /admin/push/broadcast` — Main Admin only; sends a title and message to registered Android devices. Body: `{ "title": "...", "message": "..." }`.
 - `DELETE /admin/users/:uid` — Main Admin only; permanently deletes the Firebase Auth user and their Firestore profile/ledger.
 
 When an Admin approves a user's first SMS Wallet recharge request, the Worker atomically adds a one-time ৳5 SMS Wallet referral bonus to the referring account (if the account was registered with a valid referral code). The reward is idempotent per referred user.
@@ -38,7 +40,7 @@ When an Admin approves a user's first SMS Wallet recharge request, the Worker at
 
 Limited Admin has no direct Firestore access to another user's profile or ledger. The Admin Worker uses its service account internally to locate pending recharge requests and applies an approval only after validating that the request is still pending. It never returns wallet transaction history or SMS history to Limited Admin.
 
-The Worker and Firestore Rules must be deployed separately from the existing payment and OTP Workers. Do not replace or edit those Workers.
+The Worker and Firestore Rules must be deployed separately from the existing payment and OTP Workers. After adding push support, redeploy this same Admin Worker so it receives the FCM OAuth scope and broadcast route; keep the existing encrypted `FIREBASE_SERVICE_ACCOUNT` secret. Do not deploy or modify the separate payment and OTP Workers. Do not replace or edit those Workers.
 
 
 ## Deploy this Worker
