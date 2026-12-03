@@ -26,6 +26,7 @@ def main():
         "13": "page-13.html",
         "14": "customer-entry.html",
         "15": "qr-payment.html",
+        "16": "customer-reminder.html",
         "17": "message-packs.html",
     }
     for page_id, filename in pages.items():
