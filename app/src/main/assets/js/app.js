@@ -84,14 +84,6 @@ function e24SaveActivePage(uid) {
     try {
       sessionStorage.setItem("e24-session-page-" + String(owner), match[1]);
     } catch (_) {}
-    // Keep the current page available if Android recreates the WebView while
-    // an external activity (such as the native contact picker) is open.
-    try {
-      localStorage.setItem(
-        "e24-android-return-page-" + String(owner),
-        match[1],
-      );
-    } catch (_) {}
   }
 }
 window.addEventListener("pagehide", () => e24SaveActivePage());
@@ -104,18 +96,10 @@ function e24PageStorageKey(uid) {
 function e24RestoreLastPage(uid) {
   let pageKey = "1";
   try {
-    const owner = String(uid || "");
-    const sessionSaved = sessionStorage.getItem("e24-session-page-" + owner);
-    const androidSaved = localStorage.getItem(
-      "e24-android-return-page-" + owner,
+    const saved = sessionStorage.getItem(
+      "e24-session-page-" + String(uid || ""),
     );
-    const saved = /^(?:[1-9]|1[0-2]|14|15)$/.test(androidSaved || "")
-      ? androidSaved
-      : sessionSaved;
     if (/^(?:[1-9]|1[0-2]|14|15)$/.test(saved || "")) pageKey = saved;
-    // Consume the Android return marker after restoring it once.
-    if (androidSaved)
-      localStorage.removeItem("e24-android-return-page-" + owner);
   } catch (_) {
     pageKey = "1";
   }
@@ -309,6 +293,7 @@ function switchPage(pageKey) {
     12: "গ্রাহকের রিপোর্ট",
     13: "লেনদেন",
     15: "QR পেমেন্ট",
+    16: "তাগাদা পাঠাই",
     17: "টালি-মেসেজ কিনি",
     18: "লেনদেনের বিবরণী",
   };
@@ -2127,16 +2112,8 @@ function printLedger() {
   }
   window.printReport = () => {
     document.body.classList.add("report-printing");
-    if (
-      window.AndroidPrint &&
-      typeof window.AndroidPrint.printReport === "function"
-    ) {
-      window.AndroidPrint.printReport();
-      setTimeout(() => document.body.classList.remove("report-printing"), 1800);
-    } else {
-      window.print();
-      setTimeout(() => document.body.classList.remove("report-printing"), 500);
-    }
+    window.print();
+    setTimeout(() => document.body.classList.remove("report-printing"), 500);
   };
 
   window.e24ReportSelectedTransactionId = null;
@@ -2391,23 +2368,6 @@ window.e24BackFromTransaction = () => {
       );
     }
   };
-  window.e24SetSupplierPhoneBookContact = (name, phone) => {
-    const form = document.getElementById("supplier-form-view");
-    if (!form) return false;
-    if (form.hidden && typeof window.e24OpenSupplierForm === "function")
-      window.e24OpenSupplierForm();
-    const nf = document.getElementById("supplier-name"),
-      pf = document.getElementById("supplier-phone");
-    if (!nf || !pf) return false;
-    nf.value = String(name || "").trim();
-    pf.value = String(phone || "").trim();
-    showToast(
-      pf.value
-        ? "ফোনবুক থেকে তথ্য যোগ হয়েছে"
-        : "এই কন্টাক্টে মোবাইল নম্বর পাওয়া যায়নি",
-    );
-    return true;
-  };
   (() => {
     const camera = document.getElementById("supplier-avatar-camera"),
       photo = document.getElementById("supplier-entry-photo"),
@@ -2454,13 +2414,6 @@ window.e24BackFromTransaction = () => {
       phonebook.dataset.bound = "1";
       phonebook.onclick = async () => {
         try {
-          if (
-            window.AndroidContacts &&
-            typeof window.AndroidContacts.pickPhoneNumber === "function"
-          ) {
-            window.AndroidContacts.pickPhoneNumber("supplier");
-            return;
-          }
           if (!navigator.contacts || !navigator.contacts.select) {
             showToast("এই ডিভাইসে ফোনবুক সুবিধা পাওয়া যাচ্ছে না");
             return;
@@ -3297,13 +3250,6 @@ window.e24BackFromTransaction = () => {
     };
     document.getElementById("customer-phonebook").onclick = async () => {
       try {
-        if (
-          window.AndroidContacts &&
-          typeof window.AndroidContacts.pickPhoneNumber === "function"
-        ) {
-          window.AndroidContacts.pickPhoneNumber("customer");
-          return;
-        }
         if (!navigator.contacts || !navigator.contacts.select) {
           showToast("এই ডিভাইসে ফোনবুক সুবিধা পাওয়া যাচ্ছে না");
           return;
@@ -3318,12 +3264,6 @@ window.e24BackFromTransaction = () => {
       } catch (e) {
         showToast("ফোনবুক থেকে তথ্য নেওয়া যায়নি");
       }
-    };
-    window.e24SetCustomerPhoneBookContact = (name, phone) => {
-      nameField.value = String(name || "").trim();
-      phoneField.value = String(phone || "").trim();
-      if (phoneField.value) showToast("ফোনবুক থেকে তথ্য যোগ হয়েছে");
-      else showToast("এই কন্টাক্টে মোবাইল নম্বর পাওয়া যায়নি");
     };
     const resetCustomerEntry = () => {
       setCustomerEntryType("customer");
@@ -3646,6 +3586,12 @@ window.e24BackFromTransaction = () => {
     get store() {
       return e24Store;
     },
+    get adminApi() {
+      return e24AdminApi;
+    },
+    get isMainAdmin() {
+      return isMainAdmin;
+    },
   };
   // Payment module dependencies are exposed explicitly across classic script scopes.
   window.E24PaymentContext = {
@@ -3856,16 +3802,42 @@ window.e24BackFromTransaction = () => {
         : "আগে অ্যাকাউন্ট আছে? লগইন করুন";
     document.getElementById("e24-auth-error").textContent = "";
   }
+  function e24Diagnostic(stage, details = {}) {
+    try {
+      const safe = { time: new Date().toISOString(), stage, ...details };
+      console.info("[E24-DIAG]", safe);
+    } catch (logErr) {
+      console.info("[E24-DIAG]", stage);
+    }
+  }
   async function e24LoadData(uid) {
     const started = performance.now();
     activeDataUid = uid;
     const ref = e24Store
-        .collection("users")
-        .doc(uid)
-        .collection("data")
-        .doc("main"),
-      snap = await ref.get(),
-      elapsed = (performance.now() - started) / 1000;
+      .collection("users")
+      .doc(uid)
+      .collection("data")
+      .doc("main");
+    e24Diagnostic("main-data-read-start", {
+      uidSuffix: String(uid || "").slice(-6),
+      path: "users/{uid}/data/main",
+    });
+    let snap;
+    try {
+      snap = await ref.get();
+    } catch (err) {
+      e24Diagnostic("main-data-read-failed", {
+        code: (err && err.code) || "unknown",
+        message: (err && err.message) || String(err),
+        path: "users/{uid}/data/main",
+      });
+      throw err;
+    }
+    const elapsed = (performance.now() - started) / 1000;
+    e24Diagnostic("main-data-read-success", {
+      exists: snap.exists,
+      elapsedSeconds: Number(elapsed.toFixed(2)),
+    });
     if (snap.exists)
       db = {
         customers: [],
@@ -3934,13 +3906,30 @@ window.e24BackFromTransaction = () => {
       patch.smsWalletBalance = 0;
     }
     if (!snap.exists || Object.keys(patch).length) {
-      const schemaPatch = {
-        ...db,
-        ...patch,
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-      };
-      if (e24LegacySmsRechargeRequests === undefined) delete schemaPatch.smsRechargeRequests;
-      await ref.set(schemaPatch, { merge: true });
+      e24Diagnostic("main-data-write-start", {
+        reason: !snap.exists ? "document-missing" : "schema-patch",
+        patchFields: Object.keys(patch),
+      });
+      try {
+        const schemaPatch = {
+          ...db,
+          ...patch,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        };
+        if (e24LegacySmsRechargeRequests === undefined) delete schemaPatch.smsRechargeRequests;
+        await ref.set(schemaPatch, { merge: true });
+        e24Diagnostic("main-data-write-success", {
+          reason: !snap.exists ? "document-missing" : "schema-patch",
+        });
+      } catch (err) {
+        e24Diagnostic("main-data-write-failed", {
+          code: (err && err.code) || "unknown",
+          message: (err && err.message) || String(err),
+          path: "users/{uid}/data/main",
+          patchFields: Object.keys(patch),
+        });
+        throw err;
+      }
       if (legacy) localStorage.removeItem(KEY);
     }
     // Read dedicated recharge request documents; legacy entries remain untouched in the main ledger.
@@ -4307,7 +4296,6 @@ window.e24BackFromTransaction = () => {
   }
 
   function e24SetupAuthUI() {
-    window.__e24AuthUiStarted = true;
     e24SetupSmsWalletUI();
     window.e24SetupSettings();
     const screen = document.getElementById("e24-auth-screen"),
@@ -4346,18 +4334,27 @@ window.e24BackFromTransaction = () => {
       .addEventListener("submit", async (e) => {
         e.preventDefault();
         error.textContent = "লগইন হচ্ছে...";
+        e24Diagnostic("login-submit");
         try {
           const remember = document.getElementById("e24-remember-me").checked;
+          e24Diagnostic("auth-persistence-start", { remember });
           await e24Auth.setPersistence(
             remember
               ? firebase.auth.Auth.Persistence.LOCAL
               : firebase.auth.Auth.Persistence.SESSION,
           );
+          e24Diagnostic("auth-persistence-success");
+          e24Diagnostic("email-password-signin-start");
           await e24Auth.signInWithEmailAndPassword(
             document.getElementById("e24-login-email").value.trim(),
             document.getElementById("e24-login-password").value,
           );
+          e24Diagnostic("email-password-signin-resolved");
         } catch (err) {
+          e24Diagnostic("login-failed", {
+            code: (err && err.code) || "unknown",
+            message: (err && err.message) || String(err),
+          });
           error.textContent = e24AuthMessage(err);
         }
       });
@@ -4462,7 +4459,11 @@ window.e24BackFromTransaction = () => {
         error.textContent = "লগআউট হয়েছে।";
       });
     e24Auth.onAuthStateChanged(async (user) => {
-      window.__e24AuthStateReceived = true;
+      e24Diagnostic("auth-state-changed", {
+        signedIn: !!user,
+        uidSuffix: user && user.uid ? String(user.uid).slice(-6) : null,
+        emailVerified: user ? !!user.emailVerified : null,
+      });
       window.e24ActivePageUid = user && user.uid ? user.uid : null;
       currentUser = user || null;
       if (!user) {
@@ -4477,6 +4478,8 @@ window.e24BackFromTransaction = () => {
         document.getElementById("e24-admin-settings").hidden = true;
         document.getElementById("sms-admin-recharge-panel").hidden = true;
         document.getElementById("e24-admin-role-manager").hidden = true;
+        const pushPanel = document.getElementById("e24-admin-push-panel");
+        if (pushPanel) pushPanel.hidden = true;
         db = {
           customers: [],
           transactions: [],
@@ -4531,13 +4534,36 @@ window.e24BackFromTransaction = () => {
       document.getElementById("e24-account-role").textContent =
         e24AdminRoleName(e24AdminRole);
       document.getElementById("e24-admin-settings").hidden = !isAdmin;
+      if (window.e24PendingAdminSettingsOpen) {
+        if (isAdmin && typeof window.e24OpenAdminSettingsAfterAuth === "function") {
+          window.e24OpenAdminSettingsAfterAuth();
+        } else if (!isAdmin) {
+          window.e24PendingAdminSettingsOpen = false;
+        }
+      }
       document.getElementById("e24-admin-role-manager").hidden = !isMainAdmin;
+      const pushPanel = document.getElementById("e24-admin-push-panel");
+      if (pushPanel) pushPanel.hidden = !isMainAdmin;
       document.getElementById("e24-admin-panel").hidden = !(
         isMainAdmin || e24AdminRole === "full"
       );
       try {
-        const profile = e24Store.collection("users").doc(user.uid),
+        e24Diagnostic("profile-read-start", { path: "users/{uid}" });
+        const profile = e24Store.collection("users").doc(user.uid);
+        let p;
+        try {
           p = await profile.get();
+          e24Diagnostic("profile-read-success", { exists: p.exists });
+        } catch (profileReadErr) {
+          e24Diagnostic("profile-read-failed", {
+            code: (profileReadErr && profileReadErr.code) || "unknown",
+            message:
+              (profileReadErr && profileReadErr.message) ||
+              String(profileReadErr),
+            path: "users/{uid}",
+          });
+          throw profileReadErr;
+        }
         if (p.exists) {
           const pd = p.data() || {};
           document.getElementById("e24-settings-name").value = pd.name || "";
@@ -4555,18 +4581,59 @@ window.e24BackFromTransaction = () => {
         }
         window.e24ProfileNameReady = true;
         e24ApplyHomeHeaderName();
-        if (!p.exists)
-          await profile.set(
-            {
-              email: user.email || "",
+        if (!p.exists) {
+          e24Diagnostic("profile-create-start", { path: "users/{uid}" });
+          try {
+            await profile.set(
+              {
+                email: user.email || "",
+                emailVerified: !!user.emailVerified,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+              },
+              { merge: true },
+            );
+            e24Diagnostic("profile-create-success");
+          } catch (profileWriteErr) {
+            e24Diagnostic("profile-create-failed", {
+              code: (profileWriteErr && profileWriteErr.code) || "unknown",
+              message:
+                (profileWriteErr && profileWriteErr.message) ||
+                String(profileWriteErr),
+              path: "users/{uid}",
+            });
+            throw profileWriteErr;
+          }
+        } else if (p.data().emailVerified !== !!user.emailVerified) {
+          e24Diagnostic("profile-update-start", {
+            fields: ["email", "emailVerified"],
+            refreshingAuthToken: true,
+          });
+          try {
+            await user.getIdToken(true);
+            e24Diagnostic("profile-update-token-refreshed");
+            await profile.update({
+              email: String(user.email || p.data().email || ""),
               emailVerified: !!user.emailVerified,
-              createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-            },
-            { merge: true },
-          );
-        else if (p.data().emailVerified !== !!user.emailVerified)
-          await profile.update({ emailVerified: !!user.emailVerified });
+            });
+            e24Diagnostic("profile-update-success");
+          } catch (profileUpdateErr) {
+            e24Diagnostic("profile-update-failed", {
+              code: (profileUpdateErr && profileUpdateErr.code) || "unknown",
+              message:
+                (profileUpdateErr && profileUpdateErr.message) ||
+                String(profileUpdateErr),
+              path: "users/{uid}",
+            });
+            throw profileUpdateErr;
+          }
+        }
         await e24LoadData(user.uid);
+        if (window.AndroidPush && typeof window.AndroidPush.requestPermission === "function") {
+          window.AndroidPush.requestPermission();
+        }
+        if (window.e24PendingPushToken && typeof window.e24HandlePushToken === "function") {
+          window.e24HandlePushToken(window.e24PendingPushToken);
+        }
         e24RenderPaymentSettings();
         e24RestoreLastPage(user.uid);
         await e24LoadReferralPanel();
@@ -4586,6 +4653,11 @@ window.e24BackFromTransaction = () => {
           document.getElementById("sms-admin-recharge-panel").hidden = true;
         }
       } catch (err) {
+        e24Diagnostic("startup-failed", {
+          code: (err && err.code) || "unknown",
+          message: (err && err.message) || String(err),
+          name: (err && err.name) || "Error",
+        });
         console.error("E24 startup / Firestore load failed:", err);
         screen.hidden = false;
         const code = String((err && err.code) || "unknown");
@@ -4681,12 +4753,7 @@ window.e24BackFromTransaction = () => {
                 modeLabel +
                 '</span><br><span class="sms-wallet-note">রেফারেন্স: ' +
                 e24SmsEscape(x.id || "-") +
-                '</span></span><span style="text-align:right"><b style="color:' +
-                (x.type === "CREDIT"
-                  ? "var(--primary-green)"
-                  : "var(--accent-red)") +
-                '">' +
-                (x.type === "CREDIT" ? "+ " : "- ") +
+                '</span></span><span style="text-align:right"><b style="color:var(--primary-green)">+ ' +
                 e24Money(x.amount) +
                 '</b><br><span class="sms-wallet-note">ব্যালেন্স: ' +
                 e24Money(x.balanceAfter) +
@@ -5010,35 +5077,12 @@ if(autoRecharge)autoRecharge.addEventListener('click',async()=>{
           window.AndroidContacts &&
           typeof window.AndroidContacts.pickPhoneNumber === "function"
         )
-          window.AndroidContacts.pickPhoneNumber("sms");
+          window.AndroidContacts.pickPhoneNumber();
         else showToast("Phone Book সুবিধা শুধু Android APK-তে পাওয়া যাবে");
       });
     window.e24SetPhoneBookContact = (name, phone) => {
-      const v = String(phone || "").trim(),
-        n = String(name || "").trim(),
-        customerModal = document.getElementById("page-14");
-      if (customerModal && customerModal.classList.contains("show")) {
-        if (typeof window.e24SetCustomerPhoneBookContact === "function") {
-          window.e24SetCustomerPhoneBookContact(n, v);
-          return;
-        }
-        const nf = document.getElementById("new-customer-name"),
-          pf = document.getElementById("new-customer-phone");
-        if (nf) nf.value = n;
-        if (pf) pf.value = v;
-        showToast(v ? "ফোনবুক থেকে তথ্য যোগ হয়েছে" : "ফোন নম্বর পাওয়া যায়নি");
-        return;
-      }
-      const supplierForm = document.getElementById("supplier-form-view");
-      if (supplierForm && !supplierForm.hidden) {
-        const nf = document.getElementById("supplier-name"),
-          pf = document.getElementById("supplier-phone");
-        if (nf) nf.value = n;
-        if (pf) pf.value = v;
-        showToast(v ? "ফোনবুক থেকে তথ্য যোগ হয়েছে" : "ফোন নম্বর পাওয়া যায়নি");
-        return;
-      }
       const f = document.getElementById("sms-test-phone"),
+        v = String(phone || "").trim(),
         norm = (x) =>
           String(x || "")
             .replace(/[\s()+.-]/g, "")
