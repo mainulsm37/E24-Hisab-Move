@@ -20,11 +20,29 @@
   const toast = (message, type = "info") => {
     if (typeof window.showToast === "function") window.showToast(message, type);
   };
-  let generatedPublicLink = "";\n  let generatedForCustomer = "";\n  const getPayUrl = (customer) => {
+  let generatedPublicLink = "";
+  let generatedForCustomer = "";\n  const getPayUrl = (customer) => {
     const value = String(customer?.paymentUrl || customer?.payUrl || customer?.paymentLink || "").trim();
     return /^https?:\/\//i.test(value) ? value : "";
   };
-  async function ensurePublicCustomerLink(customer) {\n    if (!customer) throw new Error("আগে একজন গ্রাহক নির্বাচন করুন");\n    if (generatedPublicLink && generatedForCustomer === String(customer.id)) return generatedPublicLink;\n    const user = window.firebase && firebase.auth ? firebase.auth().currentUser : null;\n    if (!user) throw new Error("আবার লগইন করুন");\n    const idToken = await user.getIdToken();\n    const response = await fetch("https://e24-qr-api.ah0788767.workers.dev/customer-links", {\n      method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + idToken },\n      body: JSON.stringify({ customerId: String(customer.id) })\n    });\n    const result = await response.json().catch(() => ({}));\n    if (!response.ok || !result.success || !result.url) throw new Error(result.error || "লিংক তৈরি করা যায়নি");\n    generatedPublicLink = result.url; generatedForCustomer = String(customer.id);\n    const link = document.getElementById("e24-reminder-pay-link");\n    if (link) { link.hidden = false; link.href = result.url; link.target = "_blank"; link.rel = "noopener noreferrer"; link.textContent = "পে করুন " + result.url; }\n    return result.url;\n  }\n  window.e24CustomerReminderText = function () {
+  async function ensurePublicCustomerLink(customer) {
+    if (!customer) throw new Error("আগে একজন গ্রাহক নির্বাচন করুন");
+    if (generatedPublicLink && generatedForCustomer === String(customer.id)) return generatedPublicLink;
+    const user = window.firebase && firebase.auth ? firebase.auth().currentUser : null;
+    if (!user) throw new Error("আবার লগইন করুন");
+    const idToken = await user.getIdToken();
+    const response = await fetch("https://e24-qr-api.ah0788767.workers.dev/customer-links", {
+      method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + idToken },
+      body: JSON.stringify({ customerId: String(customer.id) })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.success || !result.url) throw new Error(result.error || "লিংক তৈরি করা যায়নি");
+    generatedPublicLink = result.url; generatedForCustomer = String(customer.id);
+    const link = document.getElementById("e24-reminder-pay-link");
+    if (link) { link.hidden = false; link.href = result.url; link.target = "_blank"; link.rel = "noopener noreferrer"; link.textContent = "পে করুন " + result.url; }
+    return result.url;
+  }
+  window.e24CustomerReminderText = function () {
     const customer = getSelectedCustomer();
     if (!customer) return "";
     const totals = getCustomerTotals(customer.id);
