@@ -420,6 +420,48 @@ async function merchantTransactions(env, token, uid, urlParams) {
   });
   return { transactions, hasMore, nextCursor };
 }
+async function merchantDemoBalance(env, token, uid) {
+  const url = "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(env.FIREBASE_PROJECT_ID) +
+    "/databases/(default)/documents:runAggregationQuery";
+  const structuredQuery = {
+    from: [{ collectionId: "qrPaymentTransactions" }],
+    where: {
+      compositeFilter: {
+        op: "AND",
+        filters: [
+          { fieldFilter: { field: { fieldPath: "ownerUid" }, op: "EQUAL", value: { stringValue: uid } } },
+          { fieldFilter: { field: { fieldPath: "status" }, op: "EQUAL", value: { stringValue: "SUCCESS" } } }
+        ]
+      }
+    }
+  };
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      structuredAggregationQuery: {
+        structuredQuery,
+        aggregations: [
+          { alias: "demoAmount", sum: { field: { fieldPath: "amount" } } },
+          { alias: "successfulPayments", count: {} }
+        ]
+      }
+    })
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw fail("FIRESTORE_BALANCE_" + response.status, response.status);
+  const aggregate = (Array.isArray(data) ? data.find(item => item.aggregateFields) : null)?.aggregateFields || {};
+  const amount = Number(decodeValue(aggregate.demoAmount || { integerValue: "0" }) || 0);
+  const count = Number(decodeValue(aggregate.successfulPayments || { integerValue: "0" }) || 0);
+  return {
+    amount: Number.isFinite(amount) ? amount : 0,
+    successfulPayments: Number.isFinite(count) ? count : 0,
+    currency: "BDT",
+    mode: "DEMO",
+    withdrawableAmount: 0,
+    notice: "DEMO_ONLY_NO_REAL_MONEY"
+  };
+}
 async function serveDocument(request, env, user, token, uid, docType) {
   const role = await callerRole(env, token, user);
   if (user.uid !== uid && !["main", "full"].includes(role)) throw fail("FORBIDDEN", 403);
@@ -562,6 +604,12 @@ async function handle(request, env) {
         application = await ensureApprovedQrAccount(env, token, user.uid, result);
       }
       return json({ application: publicApplication(application) }, 200, origin);
+    }
+    if (url.pathname === "/merchant/balance" && request.method === "GET") {
+      const appResult = await firestore(env, token, "qrApplications/" + encodeURIComponent(user.uid), { allow404: true });
+      const app = appResult.status === 404 ? null : decodeFields(appResult.data.fields || {});
+      if (!app || app.status !== "APPROVED") throw fail("QR_ACCOUNT_NOT_ACTIVE", 403);
+      return json({ success: true, mode: "DEMO", balance: await merchantDemoBalance(env, token, user.uid) }, 200, origin);
     }
     if (url.pathname === "/merchant/transactions" && request.method === "GET") {
       const appResult = await firestore(env, token, "qrApplications/" + encodeURIComponent(user.uid), { allow404: true });
