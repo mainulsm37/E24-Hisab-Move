@@ -453,7 +453,16 @@ async function appendVerifiedLiveLedgerEntry(env, token, input) {
     });
     return { created: true, entryId };
   } catch (error) {
-    if (error.status === 409 || error.status === 400) return { created: false, duplicate: true, entryId };
+    if (error.status === 409 || error.status === 400) {
+      const existing = await firestore(env, token, "qrMerchantLedgerEntries/" + entryId, { allow404: true });
+      if (existing.status !== 404) {
+        const saved = decodeFields(existing.data.fields || {});
+        if (saved.ownerUid === input.ownerUid && saved.sourceEventId === input.sourceEventId &&
+            saved.type === input.type && saved.mode === "LIVE") {
+          return { created: false, duplicate: true, entryId };
+        }
+      }
+    }
     throw error;
   }
 }
