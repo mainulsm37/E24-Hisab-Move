@@ -38,7 +38,3 @@ The Android and Pages QR modules call `https://e24-qr-api.ah0788767.workers.dev`
 - Firestore has a 1 MiB limit per document, so large images are compressed/rejected and each image uses its own document.
 - NID and selfie data are sensitive. Restrict Firestore access, set a retention/deletion policy, and never log image data or full NID numbers.
 - The Worker must be deployed and tested end-to-end before live submission/status/review can work.
-
-## Demo Payment storage (optional D1)
-
-New Demo Payment creation, confirmation, and merchant Payment History can use Cloudflare D1 through the `QR_PAYMENTS_DB` binding. QR application/KYC and issued-account records remain in Firebase/Firestore. Without the binding, the existing Firestore Demo Payment path continues to work. See [D1-DEMO-PAYMENTS-SETUP.md](./D1-DEMO-PAYMENTS-SETUP.md) before enabling D1. Existing Firestore payment rows are not automatically migrated.
