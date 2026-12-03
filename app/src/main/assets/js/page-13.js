@@ -28,7 +28,7 @@
   function setPage13Image(container, id, image, alt) {
     if (!container || !image) return;
     const part = clonePage13Part(id);
-    const img = part.querySelector("img");
+    const img = part.matches("img") ? part : part.querySelector("img");
     if (img) { img.src = image; img.alt = alt; }
     container.replaceChildren(part);
   }
