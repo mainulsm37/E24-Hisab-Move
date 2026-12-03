@@ -3,6 +3,8 @@
   "use strict";
   const scriptUrl = document.currentScript && document.currentScript.src ? document.currentScript.src : new URL("js/page-13.js", window.location.href).href;
   let sourcePromise = null;
+  let page13SourceRoot = null;
+  let page13SourceRoot = null;
   async function ensurePage13Source() {
     if (!sourcePromise) {
       sourcePromise = fetch(new URL("../pages/page-13.html", scriptUrl), { credentials: "same-origin" })
@@ -11,7 +13,7 @@
           const parsed = new DOMParser().parseFromString(markup, "text/html");
           const source = parsed.getElementById("e24-page13-html");
           if (!source) throw new Error("Page 13 HTML root missing");
-          if (!document.getElementById("e24-page13-html")) { const imported = document.importNode(source, true); imported.hidden = true; document.body.appendChild(imported); }
+          page13SourceRoot = source;
           ["e24-page13-detail-source","e24-page13-edit-source","e24-page13-detail-image-source","e24-page13-image-preview-source","e24-page13-missing-source"].forEach(id => {
             if (!document.getElementById(id)) throw new Error("Page 13 section missing: " + id);
           });
@@ -20,7 +22,7 @@
     return sourcePromise;
   }
   function clonePage13Part(id) {
-    const source = document.getElementById(id);
+    const source = page13SourceRoot && page13SourceRoot.querySelector("#" + id);
     if (!source || !source.firstElementChild) throw new Error("Page 13 section not ready: " + id);
     return source.firstElementChild.cloneNode(true);
   }
@@ -225,47 +227,32 @@
       const noteBox = document.getElementById("e24-edit-note-box");
       const calcKeypad = document.getElementById("e24-edit-calc-keypad");
       const textKeyboard = document.getElementById("e24-edit-text-keyboard");
+      const noteBackspace = document.getElementById("e24-edit-note-backspace");
       const updateNoteState = () => noteBox.classList.toggle("has-value", noteInput.value.trim().length > 0);
       noteBox.onclick = () => {
         setActiveField("e24-edit-note");
         calcKeypad.classList.add("hidden");
-        textKeyboard.classList.add("active");
+        if (textKeyboard && noteBackspace) textKeyboard.classList.add("active");
         noteInput.focus();
       };
+      if (!(textKeyboard && noteBackspace)) noteInput.addEventListener("focus", () => {
+        setActiveField("e24-edit-note");
+        calcKeypad.classList.add("hidden");
+      });
       noteInput.addEventListener("input", updateNoteState);
       updateNoteState();
-      document.querySelectorAll("#page-13 [data-note-char]").forEach((key) => key.addEventListener("click", () => {
-        const start = noteInput.selectionStart ?? noteInput.value.length;
-        const end = noteInput.selectionEnd ?? start;
-        const ch = key.getAttribute("data-note-char");
-        noteInput.value = noteInput.value.slice(0, start) + ch + noteInput.value.slice(end);
-        noteInput.setSelectionRange(start + ch.length, start + ch.length);
-        noteInput.dispatchEvent(new Event("input", { bubbles: true }));
-        noteInput.focus();
-      }));
-      document.getElementById("e24-edit-note-backspace").onclick = () => {
-        const start = noteInput.selectionStart ?? noteInput.value.length;
-        const end = noteInput.selectionEnd ?? start;
-        const from = start === end ? Math.max(0, start - 1) : start;
-        noteInput.value = noteInput.value.slice(0, from) + noteInput.value.slice(end);
-        noteInput.setSelectionRange(from, from);
-        noteInput.dispatchEvent(new Event("input", { bubbles: true }));
-        noteInput.focus();
-      };
-      document.getElementById("e24-edit-show-calculator").onclick = () => {
+      const showCalculatorButton = document.getElementById("e24-edit-show-calculator");
+      if (showCalculatorButton) showCalculatorButton.onclick = () => {
         setActiveField("e24-edit-gave");
         calcKeypad.classList.remove("hidden");
-        textKeyboard.classList.remove("active");
       };
       document.getElementById("e24-edit-gave-box").onclick = () => {
         setActiveField("e24-edit-gave");
         calcKeypad.classList.remove("hidden");
-        textKeyboard.classList.remove("active");
       };
       document.getElementById("e24-edit-got-box").onclick = () => {
         setActiveField("e24-edit-got");
         calcKeypad.classList.remove("hidden");
-        textKeyboard.classList.remove("active");
       };
       document.querySelectorAll("#page-13 [data-calc-key]").forEach((key) => {
         if (key.getAttribute("data-calc-key") === ".") key.disabled = true;
