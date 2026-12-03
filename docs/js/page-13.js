@@ -4,6 +4,7 @@
   const scriptUrl = document.currentScript && document.currentScript.src ? document.currentScript.src : new URL("js/page-13.js", window.location.href).href;
   let sourcePromise = null;
   let page13SourceRoot = null;
+  let page13SourceRoot = null;
   async function ensurePage13Source() {
     if (!sourcePromise) {
       sourcePromise = fetch(new URL("../pages/page-13.html", scriptUrl), { credentials: "same-origin" })
@@ -225,19 +226,23 @@
       const noteInput = document.getElementById("e24-edit-note");
       const noteBox = document.getElementById("e24-edit-note-box");
       const calcKeypad = document.getElementById("e24-edit-calc-keypad");
+      const textKeyboard = document.getElementById("e24-edit-text-keyboard");
+      const noteBackspace = document.getElementById("e24-edit-note-backspace");
       const updateNoteState = () => noteBox.classList.toggle("has-value", noteInput.value.trim().length > 0);
       noteBox.onclick = () => {
         setActiveField("e24-edit-note");
         calcKeypad.classList.add("hidden");
+        if (textKeyboard && noteBackspace) textKeyboard.classList.add("active");
         noteInput.focus();
       };
-      noteInput.addEventListener("focus", () => {
+      if (!(textKeyboard && noteBackspace)) noteInput.addEventListener("focus", () => {
         setActiveField("e24-edit-note");
         calcKeypad.classList.add("hidden");
       });
       noteInput.addEventListener("input", updateNoteState);
       updateNoteState();
-      document.getElementById("e24-edit-show-calculator").onclick = () => {
+      const showCalculatorButton = document.getElementById("e24-edit-show-calculator");
+      if (showCalculatorButton) showCalculatorButton.onclick = () => {
         setActiveField("e24-edit-gave");
         calcKeypad.classList.remove("hidden");
       };
