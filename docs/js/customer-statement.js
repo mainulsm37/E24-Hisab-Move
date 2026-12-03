@@ -11,8 +11,15 @@
     const rows=document.getElementById("e24-statement-rows");
     if(!customer){text("e24-statement-shop-name",String(window.e24OrgName||"E24 Hisab"));text("e24-statement-shop-phone","");text("e24-statement-customer-line","গ্রাহক নির্বাচন করা হয়নি");text("e24-statement-balance","০.০০");if(rows)rows.innerHTML='<tr><td colspan="3" class="e24-statement-empty">গ্রাহক নির্বাচন করা হয়নি</td></tr>';return;}
     const transactions=(typeof window.validTransactions==="function"?window.validTransactions():db.transactions||[])
-      .filter(t=>String(t.customerId)===String(customer.id))
-      .slice().sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||String(b.time||"").localeCompare(String(a.time||"")));
+      .filter(t=>String(t.customerId)===String(customer.id));
+    let runningDue=0;
+    const runningBalances=new Map();
+    transactions.forEach(tx=>{
+      if(tx.type==="বাকি")runningDue+=Math.max(0,Number(tx.amount)||0)-(Number(tx.paid)||0);
+      else if(tx.type==="জমা")runningDue-=Number(tx.amount)||0;
+      runningBalances.set(tx,Math.max(0,runningDue));
+    });
+    transactions.reverse();
     const totals=typeof window.customerTotals==="function"?window.customerTotals(customer.id):{due:0};
     text("e24-statement-shop-name",String(window.e24OrgName||"E24 Hisab").trim()||"E24 Hisab");
     text("e24-statement-shop-phone",String(window.e24OrgPhone||db.businessPhone||db.shopPhone||db.phone||"").trim());
@@ -32,7 +39,7 @@
       const tr=document.createElement("tr"),detail=document.createElement("td"),date=document.createElement("span");
       date.className="e24-statement-date";date.textContent=[tx.date||"",tx.time||""].filter(Boolean).join(", ")||"তারিখ নেই";detail.appendChild(date);
       if(tx.note){const note=document.createElement("small");note.className="e24-statement-note";note.textContent=tx.note;detail.appendChild(note);}
-      const balance=document.createElement("span");balance.className="e24-statement-due-badge";balance.textContent="বাকি "+money(typeof window.customerTotals==="function"?window.customerTotals(customer.id).due:totals.due);detail.appendChild(balance);
+      const balance=document.createElement("span");balance.className="e24-statement-due-badge";balance.textContent="বাকি "+money(runningBalances.get(tx));detail.appendChild(balance);
       const buy=document.createElement("td");buy.className="e24-statement-buy";buy.textContent=tx.type==="বাকি"?money(tx.amount):"—";
       const paid=document.createElement("td");paid.className="e24-statement-paid";paid.textContent=tx.type==="জমা"?money(tx.amount):Number(tx.paid||0)>0?money(tx.paid):"—";
       tr.append(detail,buy,paid);rows.appendChild(tr);
