@@ -149,3 +149,7 @@
 .e24-pack-tag{position:absolute;right:0;top:0;background:#b8df00;color:#202124;border-radius:0 16px 0 10px;padding:5px 9px;font-size:14px}
 .e24-pack-tag-best{background:#b8df00}
 @media(max-width:420px){.e24-pack-list{padding:0 20px;gap:18px}.e24-pack-card{min-height:105px;padding:16px 14px}.e24-pack-info strong{font-size:18px}.e24-pack-price{right:14px;min-width:105px;font-size:16px}.e24-pack-heading{margin-left:20px}.e24-pack-balance{padding:0 20px}}
+
+/* Open the dedicated Tally message package screen */
+.e24-open-message-packs{width:100%;min-height:48px;margin:8px 0 12px;padding:0 16px;border:0;border-radius:12px;background:#087a35;color:#fff;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+.e24-open-message-packs i{transform:rotate(180deg)}
