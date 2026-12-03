@@ -12,7 +12,7 @@
 - Demo balance query-এর জন্য `qrPaymentTransactions` composite index-এ `ownerUid ASC`, `status ASC`, `amount ASC` প্রয়োজন; index READY না হওয়া পর্যন্ত balance API কাজ করবে না।
 - History newest-first, প্রতি request-এ সর্বোচ্চ 100টি record; `limit` (1–100) এবং opaque `cursor` দিয়ে পরের page আনা যায়। Response-এ `hasMore` ও `nextCursor` থাকে।
 - History query-এর জন্য root-এর `firestore.indexes.json`-এ `qrPaymentTransactions` composite index সংজ্ঞায়িত আছে। Worker deploy-এর আগে Firebase project `e24-hisab`-এ এই index deploy/READY করতে হবে।
-- Demo data `qrPaymentIntents` এবং `qrPaymentTransactions` collection-এ থাকে। SMS Wallet, recharge balance, বা ব্যবসার বাস্তব balance-এ কোনো credit/debit হয় না।
+- Demo data `qrPaymentIntents` এবং `qrPaymentTransactions` collection-এ থাকে। সফল Demo Payment Demo Merchant Balance-এ গণনা হয়; তবে SMS Wallet, recharge balance, বা ব্যবসার বাস্তব/উত্তোলনযোগ্য balance-এ কোনো credit/debit হয় না।
 
 ## প্রয়োজনীয় Worker configuration
 
