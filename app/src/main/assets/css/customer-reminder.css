@@ -111,3 +111,27 @@
   #page-16 .e24-reminder-actions button{font-size:11px}
   #page-16 .e24-reminder-buy{font-size:13px}
 }
+
+/* Page 16: make the full reminder content the scrollable height, including the package button. */
+.screen-body:has(#page-16.active-page) {
+  min-height: 0 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior-y: contain !important;
+  touch-action: pan-y !important;
+  align-items: stretch !important;
+}
+.screen-body:has(#page-16.active-page) > #page-16,
+.screen-body:has(#page-16.active-page) #page-16.e24-customer-reminder-page {
+  flex: 0 0 auto !important;
+  height: auto !important;
+  min-height: 620px !important;
+  overflow: visible !important;
+}
+@media (max-height: 740px) {
+  .screen-body:has(#page-16.active-page) > #page-16,
+  .screen-body:has(#page-16.active-page) #page-16.e24-customer-reminder-page {
+    min-height: 590px !important;
+  }
+}
