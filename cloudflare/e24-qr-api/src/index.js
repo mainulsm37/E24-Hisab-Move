@@ -517,7 +517,7 @@ async function createCustomerPublicLink(request, env, user, token) {
         body: { fields: encodeFields({ token: linkToken, active: true, createdAt: record.createdAt }) }
       });
       saved = true;
-    } catch (error) { if (error.status !== 409) throw error; }
+    } catch (error) { if (error.status !== 409 && error.status !== 400) throw error; }
   }
   if (!saved) throw fail("SHORT_LINK_CREATE_FAILED", 503);
   const statementBase = String(env.PUBLIC_STATEMENT_BASE_URL || "https://mainulsm37.github.io/E24-Hisab-Move/public-statement.html");
