@@ -124,3 +124,53 @@
 #page-13 .e24-edit-bottom-panel{position:relative!important;inset:auto!important;display:block!important;flex:0 0 auto!important;width:100%!important;max-width:100%!important;margin:0!important;padding:0!important;transform:none!important;z-index:2;background:#fff;box-sizing:border-box;overflow:visible}
 #page-13 .e24-edit-keypad{display:grid;width:100%;margin:0;box-sizing:border-box}
 #page-13 .e24-edit-form-section{padding-bottom:12px!important}
+
+/* 2026-12-03: Unified E24 green theme across the complete Page 13. */
+#page-13.e24-page-13,
+#page-13 .e24-page13-detail,
+#page-13 .e24-edit-reference-screen,
+#page-13 .e24-page13-detail.e24-tx-detail-editing{background:#fff;color:#1e293b}
+#page-13 .e24-page13-table th{background:#eaf5ee;color:#087a35;border-color:#d4e8da}
+#page-13 .e24-page13-table td{border-bottom-color:#dcebe0}
+#page-13 .e24-page13-date,
+#page-13 .e24-page13-got{color:#1e293b}
+#page-13 .e24-page13-time{color:#64748b}
+#page-13 .e24-page13-gave{background:#eaf5ee;color:#087a35}
+#page-13 .e24-page13-got{background:#f7fbf8}
+#page-13 .e24-page13-actions #e24-tx-edit{background:#087a35!important;color:#fff!important;border:1.5px solid #087a35!important}
+#page-13 .e24-page13-actions #e24-tx-edit:hover{background:#06652c!important}
+#page-13 .e24-page13-actions #e24-tx-delete{background:#fff!important;color:#dc2626!important;border:1.5px solid #dc2626!important}
+#page-13 .e24-page13-actions #e24-tx-delete:hover{background:#fff5f5!important}
+#page-13 .e24-edit-input-box,
+#page-13 .e24-edit-note-box{border-color:#b9d9c2;background:#fff}
+#page-13 .e24-edit-input-box:hover,
+#page-13 .e24-edit-note-box:hover{border-color:#70ad80}
+#page-13 .e24-edit-input-box.active,
+#page-13 .e24-edit-input-box.active:hover,
+#page-13 .e24-edit-note-box.active,
+#page-13 .e24-edit-note-box.active:hover{border-color:#087a35}
+#page-13 .e24-edit-floating-label,
+#page-13 .e24-edit-input-box.active .e24-edit-floating-label,
+#page-13 .e24-edit-note-floating-label{color:#087a35}
+#page-13 .e24-edit-currency,
+#page-13 .e24-edit-amount-input,
+#page-13 .e24-edit-note-box input{color:#1e293b}
+#page-13 .e24-edit-note-box i,
+#page-13 .e24-edit-note-box.active i{color:#087a35}
+#page-13 .e24-edit-photo-btn{background:#eaf5ee;color:#087a35}
+#page-13 .e24-edit-photo-btn:hover{background:#dcefe1}
+#page-13 .e24-edit-next-btn{background:#cfe5d4;color:#fff}
+#page-13 .e24-edit-next-btn.ready{background:#087a35;color:#fff}
+#page-13 .e24-edit-bottom-panel{border-top-color:#d4e8da;background:#f7fbf8}
+#page-13 .e24-edit-keypad{background:#f7fbf8}
+#page-13 .e24-edit-key{background:#fff;color:#1e293b;border-right-color:#e5f0e8;border-bottom-color:#e5f0e8}
+#page-13 .e24-edit-key:hover{background:#f1f8f3}
+#page-13 .e24-edit-key:active{background:#e5f2e8}
+#page-13 .e24-edit-key-pink,
+#page-13 .e24-edit-key-pink:hover{background:#eaf5ee;color:#087a35}
+#page-13 .e24-edit-text-keyboard{background:#eaf5ee}
+#page-13 .e24-edit-kb-key{color:#1e293b;background:#fff}
+#page-13 .e24-edit-kb-key:active{background:#d4e8da}
+#page-13 .e24-edit-kb-key.e24-edit-kb-wide{background:#d4e8da;color:#087a35}
+#page-13 .e24-tx-edit-preview-wrap{border-color:#b9d9c2!important}
+#page-13 .e24-tx-edit-photo-remove{background:#dc2626}
