@@ -338,26 +338,48 @@
         const file = event.target.files && event.target.files[0];
         if (!file) return;
         if (
-          !/^image\/(?:jpeg|png|webp)$/.test(file.type) ||
+          (file.type && !/^image\/(?:jpeg|png|webp)$/i.test(file.type)) ||
           file.size > 20 * 1024 * 1024
         ) {
           showToast("JPG, PNG বা WebP ছবি দিন (সর্বোচ্চ ২০ MB)");
           event.target.value = "";
           return;
         }
-        let bitmap = null;
+        let bitmap = null, objectUrl = "";
+        const canvas = document.createElement("canvas");
         try {
-          bitmap = await createImageBitmap(file);
-          const canvas = document.createElement("canvas"),
-            ctx = canvas.getContext("2d", { alpha: false });
+          let source = null, sourceWidth = 0, sourceHeight = 0;
+          if (typeof createImageBitmap === "function") {
+            try {
+              bitmap = await createImageBitmap(file);
+              source = bitmap;
+              sourceWidth = bitmap.width;
+              sourceHeight = bitmap.height;
+            } catch (_) {
+              bitmap = null;
+            }
+          }
+          if (!source) {
+            objectUrl = URL.createObjectURL(file);
+            const image = new Image();
+            await new Promise((resolve, reject) => {
+              image.onload = resolve;
+              image.onerror = () => reject(new Error("ছবি খোলা যায়নি, অন্য ছবি চেষ্টা করুন"));
+              image.src = objectUrl;
+            });
+            source = image;
+            sourceWidth = image.naturalWidth;
+            sourceHeight = image.naturalHeight;
+          }
+          if (!sourceWidth || !sourceHeight) throw new Error("ছবির মাপ পড়া যায়নি");
+          const ctx = canvas.getContext("2d", { alpha: false });
           if (!ctx) throw new Error("ছবি প্রস্তুত করা যায়নি");
-          let scale = Math.min(1, 640 / Math.max(bitmap.width, bitmap.height)),
-            encoded = "";
+          let scale = Math.min(1, 640 / Math.max(sourceWidth, sourceHeight));
+          let encoded = "";
           for (let pass = 0; pass < 8; pass++) {
-            canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-            canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+            canvas.width = Math.max(1, Math.round(sourceWidth * scale));
+            canvas.height = Math.max(1, Math.round(sourceHeight * scale));
+            ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
             for (const quality of [0.72, 0.58, 0.46, 0.34]) {
               encoded = canvas.toDataURL("image/jpeg", quality);
               if (encoded.length <= 45000) break;
@@ -374,6 +396,9 @@
           showToast(err.message || "ছবি যোগ করা যায়নি");
         } finally {
           if (bitmap && typeof bitmap.close === "function") bitmap.close();
+          if (objectUrl) URL.revokeObjectURL(objectUrl);
+          canvas.width = 0;
+          canvas.height = 0;
           event.target.value = "";
         }
       };
