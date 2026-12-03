@@ -4,7 +4,6 @@
   const scriptUrl = document.currentScript && document.currentScript.src ? document.currentScript.src : new URL("js/page-13.js", window.location.href).href;
   let sourcePromise = null;
   let page13SourceRoot = null;
-  let page13SourceRoot = null;
   async function ensurePage13Source() {
     if (!sourcePromise) {
       sourcePromise = fetch(new URL("../pages/page-13.html", scriptUrl), { credentials: "same-origin" })
@@ -15,7 +14,7 @@
           if (!source) throw new Error("Page 13 HTML root missing");
           page13SourceRoot = source;
           ["e24-page13-detail-source","e24-page13-edit-source","e24-page13-detail-image-source","e24-page13-image-preview-source","e24-page13-missing-source"].forEach(id => {
-            if (!document.getElementById(id)) throw new Error("Page 13 section missing: " + id);
+            if (!page13SourceRoot.querySelector("#" + id)) throw new Error("Page 13 section missing: " + id);
           });
         }).catch(error => { sourcePromise = null; throw error; });
     }
