@@ -584,3 +584,15 @@ body.e24-qr-liveness-active .e24-qr-wizard{overflow:visible!important}
 .e24-qr-receipt-help{display:block;margin-top:7px;text-align:center;color:#788b7e;font-size:9px}
 @media(max-width:380px){.e24-qr-payment-row{gap:7px}.e24-qr-payment-main>b{font-size:9px}.e24-qr-receipt-open{padding:7px 8px;font-size:9px}}
 @media(prefers-color-scheme:dark){.e24-qr-payment-main>b,.e24-qr-payment-side>b{color:#e8f4eb}.e24-qr-payment-row{border-color:#385a40}.e24-qr-receipt-panel{background:#203729;border-color:#385a40}.e24-qr-receipt-card{background:#1b2a20;border-color:#385a40;color:#e8f4eb}.e24-qr-receipt-brand b,.e24-qr-receipt-card dd,.e24-qr-receipt-amount strong{color:#e8f4eb}.e24-qr-receipt-demo{background:#203729;color:#b8d5bf}}
+
+/* Payment History: preserve the original Payment ID-first row layout */
+.e24-qr-history-row{align-items:center}
+.e24-qr-history-info{flex:1;min-width:0;overflow:hidden}
+.e24-qr-history-info>b{display:block;overflow-wrap:anywhere;word-break:break-word;color:#263238;font-size:12px}
+.e24-qr-history-info>small{display:block;line-height:1.45}
+.e24-qr-history-side{display:flex;flex:0 0 auto;align-items:flex-end;flex-direction:column;gap:7px;text-align:right}
+.e24-qr-history-side>b{font-size:12px;white-space:nowrap}
+.e24-qr-receipt-open{display:inline-flex;align-items:center;gap:5px;padding:6px 9px;border:1px solid #cfe5d5;border-radius:8px;background:#f2faf4;color:#087a35;font-size:10px;font-weight:800;white-space:nowrap}
+.e24-qr-receipt-share{margin-top:8px;background:#fff}
+@media(max-width:360px){.e24-qr-history-row{gap:7px}.e24-qr-history-info>b{font-size:10px}.e24-qr-history-side>b{font-size:11px}.e24-qr-receipt-open{padding:6px 7px;font-size:9px}}
+@media(prefers-color-scheme:dark){.e24-qr-history-info>b,.e24-qr-history-side>b{color:#e8f4eb}.e24-qr-history-row{border-color:#385a40}.e24-qr-receipt-share{background:#202833;color:#e8f4eb;border-color:#465365}}
