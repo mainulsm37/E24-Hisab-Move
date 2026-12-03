@@ -107,12 +107,14 @@
       payLink.hidden = false;
       payLink.href = payUrl || "#";
       payLink.textContent = payUrl ? "পে করুন " + payUrl : "পেমেন্ট লিংক তৈরি করুন";
-      payLink.target = payUrl ? "_blank" : "";
+      payLink.target = "_self";
       payLink.onclick = async event => {
-        if (!payUrl) {
-          event.preventDefault();
-          try { await ensurePublicCustomerLink(customer); }
-          catch (error) { toast(error.message || "লিংক তৈরি করা যায়নি", "error"); }
+        event.preventDefault();
+        try {
+          const url = payUrl || await ensurePublicCustomerLink(customer);
+          window.location.assign(url);
+        } catch (error) {
+          toast(error.message || "লিংক তৈরি করা যায়নি", "error");
         }
       };
     }
