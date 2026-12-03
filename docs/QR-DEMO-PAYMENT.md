@@ -8,6 +8,8 @@
 - Customer amount এবং Demo method নির্বাচন করে Demo Pay করতে পারবেন।
 - Demo payment status server-side-এ `PENDING` থেকে `SUCCESS` অথবা `FAILED` হবে।
 - Merchant নিজের লগইন করা account থেকে `/merchant/transactions` দিয়ে নিজের Demo transaction history দেখতে পারবেন।
+- History newest-first, প্রতি request-এ সর্বোচ্চ 100টি record; `limit` (1–100) এবং opaque `cursor` দিয়ে পরের page আনা যায়। Response-এ `hasMore` ও `nextCursor` থাকে।
+- History query-এর জন্য root-এর `firestore.indexes.json`-এ `qrPaymentTransactions` composite index সংজ্ঞায়িত আছে। Worker deploy-এর আগে Firebase project `e24-hisab`-এ এই index deploy/READY করতে হবে।
 - Demo data `qrPaymentIntents` এবং `qrPaymentTransactions` collection-এ থাকে। SMS Wallet, recharge balance, বা ব্যবসার বাস্তব balance-এ কোনো credit/debit হয় না।
 
 ## প্রয়োজনীয় Worker configuration
@@ -20,6 +22,16 @@ Demo চালাতে বিদ্যমান QR Worker configuration-ই য
 - `ALLOWED_ORIGINS`-এ Pages origin
 
 `PAYMENT_MODE` optional; না দিলে `DEMO` ধরা হবে। Live চালুর আগে এটি `LIVE` করা যাবে, তবে বর্তমান Worker ইচ্ছাকৃতভাবে `LIVE_PAYMENT_PROVIDER_NOT_CONFIGURED` দিয়ে payment বন্ধ রাখবে।
+
+## Payment History API
+
+প্রথম পৃষ্ঠা: `GET /merchant/transactions?limit=50`
+
+পরের পৃষ্ঠা: `GET /merchant/transactions?limit=50&cursor=<nextCursor>`
+
+Response-এর `transactions` array-এ শুধু লগইন করা merchant-এর record থাকে। `nextCursor`-কে অপরিবর্তিতভাবে পরের request-এ পাঠাতে হবে; cursor-এ Firestore document path ও timestamp থাকে, কোনো secret বা credential নয়। Invalid cursor/limit হলে API স্পষ্ট 400 error দেয়।
+
+Firestore query `ownerUid ASC, createdAt DESC, __name__ DESC` অনুযায়ী সাজানো। Index READY না থাকলে Firestore query error দেবে; তাই index deploy ও READY হওয়া নিশ্চিত না করে Worker deploy করবেন না।
 
 ## ভবিষ্যৎ Live Acquirer সংযোগ
 
