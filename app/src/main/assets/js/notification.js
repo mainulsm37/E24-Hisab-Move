@@ -284,16 +284,10 @@ function e24OpenNotification(item) {
   }
   window.switchPage(page);
   if (page === "8") {
-    document
-      .querySelectorAll("#page-8 details.e24-settings-card")
-      .forEach((section) => {
-        section.open = false;
-      });
-    const adminSettings = document.getElementById("e24-admin-settings");
-    if (adminSettings && !adminSettings.hidden) {
-      adminSettings.open = true;
-      adminSettings.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+    const settings = [
+      ...document.querySelectorAll("#page-8 details.e24-settings-card"),
+    ].find((x) => x.querySelector("#sms-recharge-request"));
+    if (settings) settings.open = true;
   }
 }
 document.addEventListener("click", (event) => {
@@ -424,10 +418,66 @@ function e24StartNotificationPolling() {
     )
       return;
     e24CheckRechargeStatusFromCloud();
-    if (
-      window.E24NotificationContext.isAdmin &&
-      typeof window.e24RenderAdminRechargeRequests === "function"
-    )
+    if (window.E24NotificationContext.isAdmin)
       window.e24RenderAdminRechargeRequests();
   }, 30000);
 }
+
+
+window.e24HandlePushToken = async function (token) {
+  const value = String(token || "").trim();
+  if (value.length < 20 || value.length > 4096) return false;
+  const context = window.E24NotificationContext;
+  if (!context || !context.currentUser || typeof context.adminApi !== "function") {
+    window.e24PendingPushToken = value;
+    return false;
+  }
+  try {
+    await context.adminApi("/push/register", {
+      method: "POST",
+      body: { token: value, platform: "android" },
+    });
+    window.e24PendingPushToken = "";
+    return true;
+  } catch (error) {
+    console.error("E24 push token registration failed:", error);
+    return false;
+  }
+};
+
+window.e24SendPushAnnouncement = async function () {
+  const context = window.E24NotificationContext;
+  const titleInput = document.getElementById("e24-push-title");
+  const messageInput = document.getElementById("e24-push-message");
+  const status = document.getElementById("e24-push-status");
+  const title = String(titleInput?.value || "").trim();
+  const message = String(messageInput?.value || "").trim();
+  if (!context?.isMainAdmin || typeof context.adminApi !== "function") {
+    if (status) status.textContent = "শুধু Main Admin এই নোটিফিকেশন পাঠাতে পারবেন।";
+    return;
+  }
+  if (!title || title.length > 80 || !message || message.length > 500) {
+    if (status) status.textContent = "শিরোনাম (সর্বোচ্চ ৮০) ও বার্তা (সর্বোচ্চ ৫০০ অক্ষর) লিখুন।";
+    return;
+  }
+  const button = document.getElementById("e24-push-send");
+  if (button) button.disabled = true;
+  if (status) status.textContent = "নোটিফিকেশন পাঠানো হচ্ছে...";
+  try {
+    const result = await context.adminApi("/admin/push/broadcast", {
+      method: "POST",
+      body: { title, message },
+    });
+    if (status) status.textContent =
+      "মোট ডিভাইস: " + result.total + " · পাঠানো: " + result.sent +
+      " · ব্যর্থ: " + result.failed + " · অকার্যকর টোকেন সরানো: " + result.removed;
+    if (typeof window.showToast === "function")
+      window.showToast("Push Notification পাঠানো হয়েছে", "success");
+  } catch (error) {
+    if (status) status.textContent = "পাঠানো যায়নি: " + String(error.message || error);
+    if (typeof window.showToast === "function")
+      window.showToast("Push Notification পাঠানো যায়নি", "error");
+  } finally {
+    if (button) button.disabled = false;
+  }
+};
