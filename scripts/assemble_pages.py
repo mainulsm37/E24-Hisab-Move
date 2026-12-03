@@ -28,6 +28,7 @@ def main():
         "15": "qr-payment.html",
         "16": "customer-reminder.html",
         "17": "message-packs.html",
+        "18": "customer-statement.html",
     }
     for page_id, filename in pages.items():
         marker = f"<!-- E24_PAGE:{page_id} -->"
