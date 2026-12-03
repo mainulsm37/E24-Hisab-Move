@@ -31,7 +31,7 @@
     if(String(paymentSettings.nagadPersonalNumber||paymentSettings.nagadMerchantId||"").trim())methods.push("নগদ");
     if(String(paymentSettings.bankAccount||"").trim())methods.push("ব্যাংক");
     const methodBox=document.getElementById("e24-statement-methods");
-    if(methodBox){const list=methods.length?methods:["নগদ","বিকাশ","ব্যাংক"];methodBox.replaceChildren();list.forEach((name,index)=>{if(index){const divider=document.createElement("i");methodBox.appendChild(divider);}const item=document.createElement("span");item.textContent=name;methodBox.appendChild(item);});}
+    if(methodBox){methodBox.replaceChildren();if(methods.length){methods.forEach((name,index)=>{if(index){const divider=document.createElement("i");methodBox.appendChild(divider);}const item=document.createElement("span");item.textContent=name;methodBox.appendChild(item);});}else{methodBox.textContent="পেমেন্ট তথ্য সংরক্ষিত নেই";}}
     if(!rows)return;
     rows.replaceChildren();
     if(!transactions.length){rows.innerHTML='<tr><td colspan="3" class="e24-statement-empty">এখনো কোনো লেনদেন নেই</td></tr>';return;}
