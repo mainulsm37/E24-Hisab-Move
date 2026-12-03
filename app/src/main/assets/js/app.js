@@ -153,6 +153,24 @@ window.e24HandleHeaderBack = () => {
   else switchPage("1");
 };
 
+window.e24SelectMessagePack = function (price, count) {
+  switchPage("8");
+  const section = Array.from(document.querySelectorAll("#page-8 details")).find((item) => item.textContent.includes("মেসেজ সেটিংস"));
+  if (section) section.open = true;
+  const amount = document.getElementById("sms-recharge-amount");
+  if (!amount) { showToast("Recharge ফর্ম পাওয়া যায়নি", "error"); return; }
+  amount.value = String(price);
+  amount.scrollIntoView({ behavior: "smooth", block: "center" });
+  showToast(count.toLocaleString("bn-BD") + " টালি-মেসেজ প্যাক নির্বাচন করা হয়েছে");
+};
+window.e24OpenMessagePackReport = function () {
+  switchPage("8");
+  const section = Array.from(document.querySelectorAll("#page-8 details")).find((item) => item.textContent.includes("মেসেজ সেটিংস"));
+  if (section) section.open = true;
+  const history = document.getElementById("sms-wallet-transactions-panel");
+  if (history) history.scrollIntoView({ behavior: "smooth", block: "center" });
+};
+
 window.e24OpenCustomerMessage = function () {
   window.e24MessageOpenedFromCustomer = true;
   switchPage("6");
@@ -219,7 +237,7 @@ function switchPage(pageKey) {
     } catch (_) {}
   }
   // Hide all pages & remove active navs
-  for (let i = 1; i <= 15; i++) {
+  for (let i = 1; i <= 17; i++) {
     const p = document.getElementById("page-" + i);
     const n = document.getElementById("nav-" + i);
     if (p) p.classList.remove("active-page");
@@ -255,12 +273,14 @@ function switchPage(pageKey) {
     12: "গ্রাহকের রিপোর্ট",
     13: "লেনদেন",
     15: "QR পেমেন্ট",
+    17: "টালি-মেসেজ কিনি",
   };
 
   if (pageKey === "14") {
     dynamicBar.innerHTML = "";
     dynamicBar.style.display = "none";
   } else if (pageKey === "1") {
+    dynamicBar.classList.remove("e24-pack-app-bar");
     dynamicBar.innerHTML = `<span class="app-title e24-header-brand"><span class="e24-header-avatar" aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;flex:0 0 32px;width:32px;height:32px;overflow:hidden;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:17px"><i class="fa-solid fa-user" aria-hidden="true"></i></span><span id="bar-title" style="visibility:hidden">E24 Hisab</span></span><button type="button" class="e24-notification-trigger" id="e24-notification-bell" aria-label="ইনবক্স"><svg viewBox="0 0 32 32" width="32" height="32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M4 10.5 16 5l12 5.5v15H4v-15Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="m4.5 11 11.5 8 11.5-8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 25.5 12 17M27.5 25.5 20 17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span class="e24-notification-label">ইনবক্স</span><span class="e24-notification-count" id="e24-notification-count" hidden>0</span></button><button type="button" class="e24-ai-trigger" id="e24-ai-trigger" aria-label="সাপোর্ট" title="সাপোর্ট"><svg viewBox="0 0 36 32" width="36" height="32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3 5.5C3 3.6 4.6 2 6.5 2h18C26.4 2 28 3.6 28 5.5v12c0 1.9-1.6 3.5-3.5 3.5H13l-7.5 7v-7.2C4 20.2 3 19 3 17.5v-12Z" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 9h20c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2h-2v4l-5-4h-5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="e24-ai-label">সাপোর্ট</span></button><button type="button" class="e24-header-menu interactive-icon" aria-label="মেনু খুলুন" title="মেনু"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>`;
     e24ApplyHomeHeaderName();
   } else if (pageKey === "13") {
@@ -356,6 +376,7 @@ function switchPage(pageKey) {
   } else if (pageKey === "15") {
     dynamicBar.innerHTML = `<i class="fa-solid fa-arrow-left interactive-icon e24-no-hover" onclick="window.e24HandleHeaderBack()" aria-label="ফিরে যান"></i><span class="app-title">QR পেমেন্ট</span><button type="button" class="e24-ai-trigger" id="e24-ai-trigger" aria-label="সাপোর্ট" title="সাপোর্ট"><i class="fa-solid fa-headset" aria-hidden="true"></i><span class="e24-ai-label">সাপোর্ট</span></button>`;
   } else {
+    dynamicBar.classList.remove("e24-pack-app-bar");
     dynamicBar.innerHTML = `<i class="fa-solid fa-arrow-left interactive-icon e24-no-hover" onclick="window.e24HandleHeaderBack()"></i><span class="app-title">${titles[pageKey]}</span>`;
   }
   const homeFab = document.getElementById("home-transaction-fab");
