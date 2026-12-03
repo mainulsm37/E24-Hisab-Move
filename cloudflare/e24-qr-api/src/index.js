@@ -529,18 +529,21 @@ async function getPublicCustomerStatement(env, token) {
     .filter(item => String(item.customerId) === String(link.customerId))
     .sort((a,b) => String(a.date || "").localeCompare(String(b.date || "")) ||
       String(a.time || "").localeCompare(String(b.time || "")));
-  let due = 0;
+  let sales = 0, paidTotal = 0;
   const rows = transactions.map(item => {
-    if (item.type === "বাকি") due += Math.max(0, Number(item.amount) || 0) - (Number(item.paid) || 0);
-    else if (item.type === "জমা") due -= Number(item.amount) || 0;
+    if (item.type === "বাকি") {
+      sales += Number(item.amount) || 0;
+      paidTotal += Number(item.paid) || 0;
+    } else if (item.type === "জমা") paidTotal += Number(item.amount) || 0;
     return {
       date: String(item.date || ""), time: String(item.time || ""),
       note: String(item.note || "").slice(0, 160),
       buy: item.type === "বাকি" ? Number(item.amount) || 0 : 0,
       paid: item.type === "জমা" ? Number(item.amount) || 0 : Number(item.paid) || 0,
-      balance: Math.max(0, due)
+      balance: Math.max(0, sales - paidTotal)
     };
   }).reverse();
+  const due = Math.max(0, sales - paidTotal);
   const profileResult = await firestore(env, accessToken, "users/" + encodeURIComponent(link.uid), { allow404: true });
   const profile = profileResult.status === 404 ? {} : decodeFields(profileResult.data.fields || {});
   const payment = data.paymentSettings && typeof data.paymentSettings === "object" ? data.paymentSettings : {};
