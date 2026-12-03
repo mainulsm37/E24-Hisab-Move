@@ -40,3 +40,46 @@
 .e24-reminder-buy i{margin-left:9px;font-size:17px}
 @media(max-height:700px){.e24-reminder-header{flex-basis:58px;min-height:58px}.e24-reminder-customer-card{padding:10px;margin-bottom:14px}.e24-reminder-avatar{width:50px;height:50px;flex-basis:50px}.e24-reminder-payment-main{padding:11px 9px;min-height:86px}.e24-reminder-prompt{margin-bottom:11px}.e24-reminder-actions button{min-height:50px}.e24-reminder-buy-wrap{margin-top:7px;padding-top:7px}}
 @media(max-width:360px){.screen-body:has(#page-16.active-page){padding-left:9px!important;padding-right:9px!important}.e24-reminder-customer-card{padding:11px}.e24-reminder-avatar{width:50px;height:50px;flex-basis:50px}.e24-reminder-customer-meta>strong{font-size:15px}.e24-reminder-last-wrap{font-size:11px}.e24-reminder-actions{gap:7px}.e24-reminder-actions button{font-size:12px;gap:6px}.e24-reminder-buy{font-size:16px}}
+
+/* Page 16 layout correction: clear the fixed app bar and restore the reference whitespace. */
+.screen-body:has(#page-16.active-page) {
+  padding: 94px 12px 8px !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  box-sizing: border-box !important;
+}
+.screen-body:has(#page-16.active-page) #page-16 {
+  height: 100% !important;
+  min-height: 620px !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+}
+#page-16 .e24-reminder-header {
+  position: relative !important;
+  z-index: 1 !important;
+  flex: 0 0 64px !important;
+  min-height: 64px !important;
+  margin-top: 0 !important;
+}
+#page-16 .e24-reminder-customer-card {
+  position: relative !important;
+  z-index: 1 !important;
+  flex-shrink: 0 !important;
+}
+#page-16 .e24-reminder-spacer {
+  display: block !important;
+  flex: 1 0 170px !important;
+  min-height: 170px !important;
+}
+#page-16 .e24-reminder-bottom {
+  flex-shrink: 0 !important;
+}
+@media (max-height: 740px) {
+  .screen-body:has(#page-16.active-page) #page-16 {
+    min-height: 590px !important;
+  }
+  #page-16 .e24-reminder-spacer {
+    flex-basis: 130px !important;
+    min-height: 130px !important;
+  }
+}
