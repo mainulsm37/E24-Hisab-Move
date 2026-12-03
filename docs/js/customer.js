@@ -1,6 +1,53 @@
+window.e24OpenCustomerReminder = () => {
+  switchPage("16");
+};
 window.e24OpenCustomerMessage = () => {
   window.e24MessageOpenedFromCustomer = true;
   switchPage("6");
+};
+window.e24CustomerReminderText = function () {
+  const c = selected();
+  if (!c) return "";
+  const totals = customerTotals(c.id);
+  const business = String(window.e24OrgName || "E24 Hisab").trim();
+  return "সম্মানিত " + c.name + ", আপনার বর্তমান বকেয়া " + money(totals.due) + "। অনুগ্রহ করে সুবিধামতো পরিশোধ করুন।\n— " + business;
+};
+window.e24RenderCustomerReminderPage = function () {
+  const c = selected();
+  const set = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+  if (!c) {
+    set("e24-reminder-customer-name", "গ্রাহক নির্বাচন করা হয়নি");
+    set("e24-reminder-customer-phone", "গ্রাহক তালিকা থেকে নির্বাচন করুন");
+    set("e24-reminder-due", money(0));
+    set("e24-reminder-last-tx", "সর্বশেষ লেনদেন: পাওয়া যায়নি");
+    return;
+  }
+  const totals = customerTotals(c.id);
+  const recent = validTransactions().filter(t => String(t.customerId) === String(c.id)).slice().sort((a,b) => String(b.date || "").localeCompare(String(a.date || "")))[0];
+  const avatarEl = document.getElementById("e24-reminder-avatar");
+  if (avatarEl) avatarEl.innerHTML = avatar(c.photo, true);
+  set("e24-reminder-customer-name", c.name || "গ্রাহক");
+  set("e24-reminder-customer-phone", c.phone || "মোবাইল নম্বর নেই");
+  set("e24-reminder-due", money(totals.due));
+  set("e24-reminder-last-tx", recent ? "সর্বশেষ লেনদেন: " + (recent.date || "") + " · " + money(recent.amount) : "সর্বশেষ লেনদেন: পাওয়া যায়নি");
+  set("e24-reminder-business-name", String(window.e24OrgName || "E24 Hisab").trim());
+  set("e24-reminder-link-preview", "বকেয়া " + money(totals.due) + " · " + String(window.e24OrgName || "E24 Hisab").trim());
+};
+window.e24CopyCustomerReminder = async function () {
+  const text = window.e24CustomerReminderText();
+  if (!text) { showToast("গ্রাহক নির্বাচন করা হয়নি", "error"); return; }
+  try { await navigator.clipboard.writeText(text); showToast("তাগাদার তথ্য কপি হয়েছে", "success"); }
+  catch (_) { showToast("কপি করা যায়নি", "error"); }
+};
+window.e24ShareCustomerReminder = async function () {
+  const text = window.e24CustomerReminderText();
+  if (!text) { showToast("গ্রাহক নির্বাচন করা হয়নি", "error"); return; }
+  if (navigator.share) {
+    try { await navigator.share({ title: "E24 Hisab — তাগাদা", text }); }
+    catch (error) { if (error && error.name !== "AbortError") showToast("শেয়ার করা যায়নি", "error"); }
+  } else {
+    window.e24CopyCustomerReminder();
+  }
 };
 function validTransactions() {
   const customerIds = new Set(db.customers.map((c) => String(c.id)));
@@ -190,7 +237,7 @@ function renderLedger() {
           .join("")
       : '<p class="e24-customer-payment-qr-empty">Settings-এর Payment Settings-এ bKash বা Nagad নম্বর যোগ করে Save করুন।</p>') +
     '</div><small class="e24-customer-payment-qr-note">Personal QR শুধু অ্যাকাউন্টের তথ্য দেখায়। Merchant API এখনো যুক্ত হয়নি।</small><div class="e24-demo-payment"><strong>Merchant Payment — Demo Test Mode</strong><div class="e24-demo-payment-amount">পরীক্ষার পরিমাণ: ${money(t.due)}</div><p>এখানে কোনো আসল টাকা লেনদেন হবে না এবং গ্রাহকের বকেয়া পরিবর্তন হবে না।</p><div class="e24-demo-payment-actions"><button type="button" class="btn btn-green" id="e24-demo-payment-success">সফল পেমেন্ট পরীক্ষা</button><button type="button" class="btn btn-logout" id="e24-demo-payment-fail">ব্যর্থ পেমেন্ট পরীক্ষা</button></div><div class="e24-demo-payment-result" id="e24-demo-payment-result" aria-live="polite">পরীক্ষার জন্য একটি ফলাফল নির্বাচন করুন।</div></div></section>';
-  p.innerHTML = `<div class="ledger-print-only">${esc(window.currentLedgerTitle)}</div><div class="ledger-customer-nav"><button type="button" class="btn btn-green ledger-nav-btn" id="ledger-prev-customer"><i class="fa-solid fa-chevron-left"></i> আগের গ্রাহক</button><button type="button" class="btn btn-green ledger-nav-btn" id="ledger-next-customer">পরবর্তী গ্রাহক <i class="fa-solid fa-chevron-right"></i></button></div><div class="profile-header"><div class="profile-avatar-large">${avatar(c.photo, true)}</div><div class="profile-details"><div class="profile-edit-row"><div><div class="profile-name">${esc(c.name)}</div>${c.phone ? `<div class="profile-phone"><i class="fa-solid fa-phone"></i> ${esc(c.phone)}</div>` : ""}</div><button class="btn btn-blue" id="edit-customer" type="button"><i class="fa-solid fa-pen"></i> তথ্য এডিট</button></div><div class="customer-manage-actions" style="display:flex;gap:5px;flex-wrap:wrap;margin-top:5px"><button class="btn btn-logout" id="remove-customer" style="padding:4px 8px;width:auto;font-size:10px"><i class="fa-solid fa-trash"></i> গ্রাহক মুছুন</button><button class="btn btn-blue" id="change-customer-photo" style="padding:4px 8px;width:auto;font-size:10px"><i class="fa-solid fa-camera"></i> ছবি</button></div></div></div><div class="two-col-summary ledger-summary"><div class="summary-box box-green"><span><i class="fa-solid fa-sack-dollar"></i> মোট জমা</span><strong>${money(t.paid)}</strong></div><div class="summary-box ${t.due > 0 ? "box-red" : t.advance > 0 ? "box-blue" : "box-green"}"><span><i class="fa-solid ${t.due > 0 ? "fa-wallet" : t.advance > 0 ? "fa-piggy-bank" : "fa-circle-check"}"></i> ${t.due > 0 ? "মোট বাকি" : t.advance > 0 ? "অগ্রিম" : "পরিশোধিত"}</span><strong>${money(t.due > 0 ? t.due : t.advance)}</strong></div></div>${paymentQrHtml}<div class="section-banner border-banner"><i class="fa-solid fa-list"></i> লেনদেনের ইতিহাস</div><ul class="transaction-history">${rows.length ? rows.map((x) => `<li class="history-item" data-txid="${esc(x.id)}" role="button" tabindex="0" aria-label="লেনদেনের বিস্তারিত দেখুন"><span class="tx-icon ${x.type === "জমা" ? "icon-up" : "icon-down"}"><i class="fa-solid ${x.type === "জমা" ? "fa-arrow-up" : "fa-arrow-down"}"></i></span><div class="tx-info"><span class="tx-name">${x.type === "বাকি" ? "বিক্রি" : "জমা"} ${x.note ? "— " + esc(x.note) : ""}</span><span class="${x.type === "জমা" ? "green-text" : "red-text"}" style="font-weight:700">${money(x.amount)}${x.type === "বাকি" && Number(x.paid) > 0 ? ` · জমা ${money(x.paid)}` : ""}</span></div><span class="tx-date">${esc(x.date)}</span></li>`).join("") : '<li style="padding:20px;text-align:center;color:#888">এখনো কোনো লেনদেন নেই</li>'}</ul><div class="action-btn-group"><button class="btn btn-blue" onclick="beginTransaction('বাকি')"><i class="fa-solid fa-plus"></i> নতুন লেনদেন</button><button class="btn btn-purple" onclick="window.e24OpenCustomerMessage()"><i class="fa-regular fa-envelope"></i> মেসেজ পাঠান</button></div>`;
+  p.innerHTML = `<div class="ledger-print-only">${esc(window.currentLedgerTitle)}</div><div class="ledger-customer-nav"><button type="button" class="btn btn-green ledger-nav-btn" id="ledger-prev-customer"><i class="fa-solid fa-chevron-left"></i> আগের গ্রাহক</button><button type="button" class="btn btn-green ledger-nav-btn" id="ledger-next-customer">পরবর্তী গ্রাহক <i class="fa-solid fa-chevron-right"></i></button></div><div class="profile-header"><div class="profile-avatar-large">${avatar(c.photo, true)}</div><div class="profile-details"><div class="profile-edit-row"><div><div class="profile-name">${esc(c.name)}</div>${c.phone ? `<div class="profile-phone"><i class="fa-solid fa-phone"></i> ${esc(c.phone)}</div>` : ""}</div><button class="btn btn-blue" id="edit-customer" type="button"><i class="fa-solid fa-pen"></i> তথ্য এডিট</button></div><div class="customer-manage-actions" style="display:flex;gap:5px;flex-wrap:wrap;margin-top:5px"><button class="btn btn-logout" id="remove-customer" style="padding:4px 8px;width:auto;font-size:10px"><i class="fa-solid fa-trash"></i> গ্রাহক মুছুন</button><button class="btn btn-blue" id="change-customer-photo" style="padding:4px 8px;width:auto;font-size:10px"><i class="fa-solid fa-camera"></i> ছবি</button></div></div></div><div class="two-col-summary ledger-summary"><div class="summary-box box-green"><span><i class="fa-solid fa-sack-dollar"></i> মোট জমা</span><strong>${money(t.paid)}</strong></div><div class="summary-box ${t.due > 0 ? "box-red" : t.advance > 0 ? "box-blue" : "box-green"}"><span><i class="fa-solid ${t.due > 0 ? "fa-wallet" : t.advance > 0 ? "fa-piggy-bank" : "fa-circle-check"}"></i> ${t.due > 0 ? "মোট বাকি" : t.advance > 0 ? "অগ্রিম" : "পরিশোধিত"}</span><strong>${money(t.due > 0 ? t.due : t.advance)}</strong></div></div>${paymentQrHtml}<div class="section-banner border-banner"><i class="fa-solid fa-list"></i> লেনদেনের ইতিহাস</div><ul class="transaction-history">${rows.length ? rows.map((x) => `<li class="history-item" data-txid="${esc(x.id)}" role="button" tabindex="0" aria-label="লেনদেনের বিস্তারিত দেখুন"><span class="tx-icon ${x.type === "জমা" ? "icon-up" : "icon-down"}"><i class="fa-solid ${x.type === "জমা" ? "fa-arrow-up" : "fa-arrow-down"}"></i></span><div class="tx-info"><span class="tx-name">${x.type === "বাকি" ? "বিক্রি" : "জমা"} ${x.note ? "— " + esc(x.note) : ""}</span><span class="${x.type === "জমা" ? "green-text" : "red-text"}" style="font-weight:700">${money(x.amount)}${x.type === "বাকি" && Number(x.paid) > 0 ? ` · জমা ${money(x.paid)}` : ""}</span></div><span class="tx-date">${esc(x.date)}</span></li>`).join("") : '<li style="padding:20px;text-align:center;color:#888">এখনো কোনো লেনদেন নেই</li>'}</ul><div class="action-btn-group"><button class="btn btn-blue" onclick="beginTransaction('বাকি')"><i class="fa-solid fa-plus"></i> নতুন লেনদেন</button><button class="btn btn-purple" onclick="window.e24OpenCustomerReminder()"><i class="fa-regular fa-envelope"></i> মেসেজ পাঠান</button></div>`;
   const demoResult = document.getElementById("e24-demo-payment-result");
   const demoSuccess = document.getElementById("e24-demo-payment-success"),
     demoFail = document.getElementById("e24-demo-payment-fail");
