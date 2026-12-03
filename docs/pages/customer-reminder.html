@@ -3,36 +3,45 @@
     <div class="e24-reminder-customer-main">
       <div class="e24-reminder-avatar" id="e24-reminder-avatar"><i class="fa-solid fa-user"></i></div>
       <div class="e24-reminder-customer-meta">
-        <strong id="e24-reminder-customer-name">গ্রাহক</strong>
-        <span id="e24-reminder-customer-phone">মোবাইল নম্বর নেই</span>
+        <strong id="e24-reminder-customer-name">LOTIF.FR</strong>
+        <span class="e24-reminder-due-label">পাবো <strong id="e24-reminder-due">৳ ০</strong></span>
       </div>
-      <span class="e24-reminder-status">বকেয়া</span>
+      <div class="e24-reminder-last-wrap">
+        <span>সর্বশেষ লেনদেন</span>
+        <strong id="e24-reminder-last-tx">আজ</strong>
+      </div>
     </div>
-    <div class="e24-reminder-due-row">
-      <span>বর্তমান বকেয়া</span>
-      <strong id="e24-reminder-due">৳ ০</strong>
-    </div>
-    <div class="e24-reminder-last-tx" id="e24-reminder-last-tx">সর্বশেষ লেনদেন: পাওয়া যায়নি</div>
   </section>
 
-  <h2 class="e24-reminder-heading">তাগাদা পাঠাই</h2>
-  <section class="e24-reminder-link-card">
-    <div class="e24-reminder-link-icon"><i class="fa-solid fa-link"></i></div>
-    <div class="e24-reminder-link-content">
-      <strong>তাগাদার লিংক</strong>
-      <span id="e24-reminder-link-preview">গ্রাহকের বকেয়ার তথ্যসহ তাগাদা বার্তা</span>
+  <section class="e24-reminder-payment-card">
+    <div class="e24-reminder-payment-main">
+      <strong>বাকি <span id="e24-reminder-payment-due">৳ ০</span></strong>
+      <span id="e24-reminder-business-name">E24 Hisab</span>
+      <a id="e24-reminder-pay-link" href="#" hidden>পে করুন</a>
     </div>
-    <button type="button" id="e24-reminder-copy" class="e24-reminder-copy" onclick="window.e24CopyCustomerReminder()"><i class="fa-regular fa-copy"></i> কপি লিংক</button>
+    <div class="e24-reminder-payment-footer">
+      <span id="e24-reminder-business-phone"></span>
+      <button type="button" id="e24-reminder-copy" class="e24-reminder-copy" onclick="window.e24CopyCustomerReminder()">
+        <i class="fa-regular fa-copy"></i> কপি লিংক
+      </button>
+    </div>
   </section>
 
-  <section class="e24-reminder-business-card">
-    <span>প্রতিষ্ঠানের নাম</span>
-    <strong id="e24-reminder-business-name">E24 Hisab</strong>
-    <span class="e24-reminder-business-note">এই তাগাদা বার্তায় প্রতিষ্ঠানের নাম যুক্ত থাকবে</span>
-  </section>
+  <div class="e24-reminder-spacer" aria-hidden="true"></div>
 
-  <div class="e24-reminder-actions">
-    <button type="button" class="e24-reminder-send" onclick="window.e24OpenSmsCenterFromReminder()"><i class="fa-solid fa-comment-sms"></i> টালি-মেসেজ পাঠাই</button>
-    <button type="button" class="e24-reminder-share" onclick="window.e24ShareCustomerReminder()"><i class="fa-solid fa-share-nodes"></i> শেয়ার করি</button>
-  </div>
+  <section class="e24-reminder-bottom">
+    <p class="e24-reminder-prompt">তাগাদা পাঠাতে ট্যাপ করুন।</p>
+    <div class="e24-reminder-actions">
+      <button type="button" class="e24-reminder-send" onclick="window.e24OpenSmsCenterFromReminder()">
+        <i class="fa-regular fa-envelope"></i>
+        <span>টালি-মেসেজ পাঠাই<small>অবশিষ্ট: <b id="e24-reminder-sms-balance">০</b></small></span>
+      </button>
+      <button type="button" class="e24-reminder-share" onclick="window.e24ShareCustomerReminder()">
+        <i class="fa-solid fa-share-nodes"></i> শেয়ার করি
+      </button>
+    </div>
+    <div class="e24-reminder-buy-wrap">
+      <button type="button" class="e24-reminder-buy" onclick="switchPage('17')">টালি-মেসেজ কিনি <i class="fa-solid fa-arrow-right"></i></button>
+    </div>
+  </section>
 </div>
