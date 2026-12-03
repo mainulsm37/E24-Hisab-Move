@@ -93,6 +93,7 @@ async function firestore(env, token, path, options = {}) {
   let url = "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(env.FIREBASE_PROJECT_ID) +
     "/databases/(default)/documents/" + path;
   if (options.updateTime) url += "?currentDocument.updateTime=" + encodeURIComponent(options.updateTime);
+  else if (options.createOnly) url += "?currentDocument.exists=false";
   const requestInit = {
     method: options.method || "GET",
     headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
@@ -443,6 +444,78 @@ async function serveDocument(request, env, user, token, uid, docType) {
     "X-Content-Type-Options": "nosniff"
   }});
 }
+
+async function createCustomerPublicLink(request, env, user, token) {
+  const body = await readBody(request);
+  const customerId = String(body.customerId || "").trim();
+  if (!customerId || customerId.length > 160) throw fail("CUSTOMER_REQUIRED");
+  const mainPath = "users/" + encodeURIComponent(user.uid) + "/data/main";
+  const main = await firestore(env, token, mainPath, { allow404: true });
+  if (main.status === 404) throw fail("CUSTOMER_NOT_FOUND", 404);
+  const data = decodeFields(main.data.fields || {});
+  const customer = (Array.isArray(data.customers) ? data.customers : [])
+    .find(item => String(item.id) === customerId);
+  if (!customer) throw fail("CUSTOMER_NOT_FOUND", 404);
+  const random = new Uint8Array(24);
+  crypto.getRandomValues(random);
+  const linkToken = b64url(random);
+  const record = {
+    uid: user.uid, customerId, active: true,
+    createdAt: new Date().toISOString()
+  };
+  await firestore(env, token, "customerPublicLinks/" + linkToken, {
+    method: "PATCH", createOnly: true, body: { fields: encodeFields(record) }
+  });
+  const base = String(env.PUBLIC_STATEMENT_BASE_URL || "https://mainulsm37.github.io/E24-Hisab-Move/public-statement.html").replace(/\\/$/, "");
+  return { success: true, url: base + "?token=" + encodeURIComponent(linkToken) };
+}
+async function getPublicCustomerStatement(env, token) {
+  if (!/^[A-Za-z0-9_-]{30,50}$/.test(token)) throw fail("LINK_NOT_FOUND", 404);
+  const linkResult = await firestore(env, await googleToken(env), "customerPublicLinks/" + token, { allow404: true });
+  if (linkResult.status === 404) throw fail("LINK_NOT_FOUND", 404);
+  const link = decodeFields(linkResult.data.fields || {});
+  if (link.active !== true || !link.uid || !link.customerId) throw fail("LINK_INACTIVE", 404);
+  const accessToken = await googleToken(env);
+  const mainResult = await firestore(env, accessToken,
+    "users/" + encodeURIComponent(link.uid) + "/data/main", { allow404: true });
+  if (mainResult.status === 404) throw fail("CUSTOMER_NOT_FOUND", 404);
+  const data = decodeFields(mainResult.data.fields || {});
+  const customer = (Array.isArray(data.customers) ? data.customers : [])
+    .find(item => String(item.id) === String(link.customerId));
+  if (!customer) throw fail("CUSTOMER_NOT_FOUND", 404);
+  const transactions = (Array.isArray(data.transactions) ? data.transactions : [])
+    .filter(item => String(item.customerId) === String(link.customerId))
+    .sort((a,b) => String(a.date || "").localeCompare(String(b.date || "")) ||
+      String(a.time || "").localeCompare(String(b.time || "")));
+  let due = 0;
+  const rows = transactions.map(item => {
+    if (item.type === "বাকি") due += Math.max(0, Number(item.amount) || 0) - (Number(item.paid) || 0);
+    else if (item.type === "জমা") due -= Number(item.amount) || 0;
+    return {
+      date: String(item.date || ""), time: String(item.time || ""),
+      note: String(item.note || "").slice(0, 160),
+      buy: item.type === "বাকি" ? Number(item.amount) || 0 : 0,
+      paid: item.type === "জমা" ? Number(item.amount) || 0 : Number(item.paid) || 0,
+      balance: Math.max(0, due)
+    };
+  }).reverse();
+  const profileResult = await firestore(env, accessToken, "users/" + encodeURIComponent(link.uid), { allow404: true });
+  const profile = profileResult.status === 404 ? {} : decodeFields(profileResult.data.fields || {});
+  const payment = data.paymentSettings && typeof data.paymentSettings === "object" ? data.paymentSettings : {};
+  const methods = [];
+  if (String(payment.bkashPersonalNumber || payment.bkashMerchantId || "").trim()) methods.push("বিকাশ");
+  if (String(payment.nagadPersonalNumber || payment.nagadMerchantId || "").trim()) methods.push("নগদ");
+  if (String(payment.bankAccount || "").trim()) methods.push("ব্যাংক");
+  return {
+    success: true,
+    customer: { name: String(customer.name || "গ্রাহক"), phone: String(customer.phone || "") },
+    business: {
+      name: String(profile.organizationName || profile.businessName || data.organizationName || "E24 Hisab"),
+      phone: String(profile.mobile || data.businessPhone || data.shopPhone || "")
+    },
+    due: Math.max(0, Number(due) || 0), transactions: rows, paymentMethods: methods
+  };
+}
 async function handle(request, env) {
   const origin = originFor(request, env);
   if (request.headers.has("Origin") && origin === null) return new Response("Origin not allowed", { status: 403 });
@@ -457,7 +530,7 @@ async function handle(request, env) {
   }
   try {
     if (!env.FIREBASE_API_KEY || !env.FIREBASE_PROJECT_ID || !env.FIREBASE_SERVICE_ACCOUNT) throw fail("WORKER_CONFIG_MISSING", 503);
-    if (url.pathname.startsWith("/public/qr/") && request.method === "GET") {
+    const publicStatement = url.pathname.match(/^\\/public\\/customer-statement\\/([^/]+)$/);\n    if (publicStatement && request.method === "GET") {\n      return json(await getPublicCustomerStatement(env, decodeURIComponent(publicStatement[1])), 200, origin);\n    }\n    if (url.pathname.startsWith("/public/qr/") && request.method === "GET") {
       const reference = decodeURIComponent(url.pathname.slice("/public/qr/".length));
       if (!/^E24APP-[A-Z0-9]{12}$/.test(reference)) throw fail("QR_ACCOUNT_NOT_FOUND", 404);
       const publicToken = await googleToken(env);
