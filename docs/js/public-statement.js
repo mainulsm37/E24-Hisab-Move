@@ -5,7 +5,7 @@
   const fail=message=>{const rows=document.getElementById("statement-rows");if(rows)rows.innerHTML='<tr><td colspan="3" class="public-empty"></td></tr>';const cell=rows&&rows.querySelector(".public-empty");if(cell)cell.textContent=message;};
   async function load(){
     const token=new URLSearchParams(location.search).get("token")||"";
-    const shortMatch=location.pathname.match(/\\/pay\\/([A-HJ-NP-Z2-9]{6})\\/?$/);
+    const shortMatch=location.pathname.match(/\/pay\/([A-HJ-NP-Z2-9]{6})\/?$/);
     if(!token&&!shortMatch){fail("এই লিংকটি সঠিক নয়।");return;}
     try{
       const endpoint=shortMatch?API+"/public/customer-short-link/"+encodeURIComponent(shortMatch[1]):API+"/public/customer-statement/"+encodeURIComponent(token);
