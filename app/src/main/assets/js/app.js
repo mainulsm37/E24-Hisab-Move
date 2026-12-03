@@ -258,6 +258,7 @@ function switchPage(pageKey) {
   else if (moreNav) moreNav.classList.add("active");
   // Update Header Title
   const dynamicBar = document.getElementById("dynamic-app-bar");
+  if (String(pageKey) !== "17") dynamicBar.classList.remove("e24-pack-app-bar");
   dynamicBar.style.display = "";
   const titles = {
     1: "E24 Hisab",
