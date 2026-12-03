@@ -30,6 +30,7 @@
     ?"সফল Demo Payment: "+Number(balance.successfulPayments||0).toLocaleString("bn-BD")+"টি · বাস্তব টাকা নয়"
     :"QR অনুমোদনের পর Demo Balance দেখা যাবে";
  }
+ // Fetch the same server-calculated DEMO balance in web and Android APK.
  async function loadMerchantBalance(){
   const status=$("e24-qr-demo-balance-status");
   if(status)status.textContent="ব্যালেন্স লোড হচ্ছে…";
