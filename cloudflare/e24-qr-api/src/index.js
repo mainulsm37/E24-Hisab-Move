@@ -101,7 +101,8 @@ async function firestore(env, token, path, options = {}) {
   let response;
   for (let attempt = 0; attempt < 4; attempt++) {
     response = await fetch(url, requestInit);
-    if (response.status !== 429 || attempt === 3) break;
+    const retryable = response.status === 429 || response.status === 408 || [500, 502, 503, 504].includes(response.status);
+    if (!retryable || attempt === 3) break;
     const retryAfter = Number(response.headers.get("Retry-After") || 0);
     const delay = retryAfter > 0
       ? Math.min(retryAfter * 1000, 5000)
@@ -344,31 +345,59 @@ async function confirmDemoPayment(env, token, paymentId) {
   }
   return { success: true, mode: "DEMO", payment: { paymentId, status, amount: intent.amount, currency: "BDT", businessName: intent.businessName, completedAt: now } };
 }
-async function merchantTransactions(env, token, uid) {
-  // Query only this merchant's transactions instead of scanning the whole collection.
+function decodeCursor(value) {
+  if (!value) return null;
+  try {
+    const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
+    const padded = normalized + "=".repeat((4 - normalized.length % 4) % 4);
+    const parsed = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(padded), c => c.charCodeAt(0))));
+    if (typeof parsed.createdAt !== "string" ||
+        typeof parsed.name !== "string" ||
+        !/\/documents\/qrPaymentTransactions\/E24PAY-[A-F0-9]{32}$/.test(parsed.name)) {
+      throw new Error("invalid cursor");
+    }
+    return parsed;
+  } catch (_) {
+    throw fail("INVALID_PAYMENT_HISTORY_CURSOR");
+  }
+}
+async function merchantTransactions(env, token, uid, urlParams) {
+  // Stable newest-first paging; ownerUid keeps every query scoped to this merchant.
+  const pageSize = Math.min(100, Math.max(1, Number(urlParams.get("limit") || 50)));
+  if (!Number.isInteger(pageSize)) throw fail("INVALID_PAYMENT_HISTORY_LIMIT");
+  const cursor = decodeCursor(urlParams.get("cursor"));
   const url = "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(env.FIREBASE_PROJECT_ID) +
     "/databases/(default)/documents:runQuery";
-  const requestBody = {
-    structuredQuery: {
-      from: [{ collectionId: "qrPaymentTransactions" }],
-      where: {
-        fieldFilter: {
-          field: { fieldPath: "ownerUid" },
-          op: "EQUAL",
-          value: { stringValue: uid }
-        }
-      },
-      limit: 100
-    }
+  const structuredQuery = {
+    from: [{ collectionId: "qrPaymentTransactions" }],
+    where: {
+      fieldFilter: {
+        field: { fieldPath: "ownerUid" },
+        op: "EQUAL",
+        value: { stringValue: uid }
+      }
+    },
+    orderBy: [
+      { field: { fieldPath: "createdAt" }, direction: "DESCENDING" },
+      { field: { fieldPath: "__name__" }, direction: "DESCENDING" }
+    ],
+    limit: pageSize + 1
   };
+  if (cursor) {
+    structuredQuery.startAt = {
+      values: [{ stringValue: cursor.createdAt }, { referenceValue: cursor.name }],
+      before: false
+    };
+  }
   let response;
   for (let attempt = 0; attempt < 4; attempt++) {
     response = await fetch(url, {
       method: "POST",
       headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
-      body: JSON.stringify(requestBody)
+      body: JSON.stringify({ structuredQuery })
     });
-    if (response.status !== 429 || attempt === 3) break;
+    const retryable = response.status === 429 || response.status === 408 || [500, 502, 503, 504].includes(response.status);
+    if (!retryable || attempt === 3) break;
     const retryAfter = Number(response.headers.get("Retry-After") || 0);
     const delay = retryAfter > 0
       ? Math.min(retryAfter * 1000, 5000)
@@ -377,12 +406,18 @@ async function merchantTransactions(env, token, uid) {
   }
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw fail("FIRESTORE_" + response.status, response.status);
-  const rows = (Array.isArray(data) ? data : [])
-    .map(item => item.document)
-    .filter(Boolean)
-    .map(doc => decodeFields(doc.fields || {}));
-  rows.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
-  return rows.map(({ ownerUid, ...row }) => row);
+  const documents = (Array.isArray(data) ? data : []).map(item => item.document).filter(Boolean);
+  const hasMore = documents.length > pageSize;
+  const page = documents.slice(0, pageSize);
+  const last = page[page.length - 1];
+  const nextCursor = hasMore && last
+    ? b64url(JSON.stringify({ createdAt: decodeFields(last.fields || {}).createdAt, name: last.name }))
+    : null;
+  const transactions = page.map(doc => {
+    const { ownerUid, ...row } = decodeFields(doc.fields || {});
+    return row;
+  });
+  return { transactions, hasMore, nextCursor };
 }
 async function serveDocument(request, env, user, token, uid, docType) {
   const role = await callerRole(env, token, user);
@@ -459,7 +494,8 @@ async function handle(request, env) {
       const appResult = await firestore(env, token, "qrApplications/" + encodeURIComponent(user.uid), { allow404: true });
       const app = appResult.status === 404 ? null : decodeFields(appResult.data.fields || {});
       if (!app || app.status !== "APPROVED") throw fail("QR_ACCOUNT_NOT_ACTIVE", 403);
-      return json({ success: true, mode: "DEMO", transactions: await merchantTransactions(env, token, user.uid) }, 200, origin);
+      const history = await merchantTransactions(env, token, user.uid, url.searchParams);
+      return json({ success: true, mode: "DEMO", ...history }, 200, origin);
     }
     if (url.pathname === "/admin/applications" && request.method === "GET") {
       if (!["main", "full"].includes(await callerRole(env, token, user))) throw fail("ADMIN_REQUIRED", 403);
