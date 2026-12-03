@@ -596,3 +596,7 @@ body.e24-qr-liveness-active .e24-qr-wizard{overflow:visible!important}
 .e24-qr-receipt-share{margin-top:8px;background:#fff}
 @media(max-width:360px){.e24-qr-history-row{gap:7px}.e24-qr-history-info>b{font-size:10px}.e24-qr-history-side>b{font-size:11px}.e24-qr-receipt-open{padding:6px 7px;font-size:9px}}
 @media(prefers-color-scheme:dark){.e24-qr-history-info>b,.e24-qr-history-side>b{color:#e8f4eb}.e24-qr-history-row{border-color:#385a40}.e24-qr-receipt-share{background:#202833;color:#e8f4eb;border-color:#465365}}
+
+/* Keep Payment IDs visibly flush-left in merchant Payment History */
+#e24-qr-transactions-list .e24-qr-history-row .e24-qr-history-info{display:flex;flex:1 1 auto;min-width:0;flex-direction:column;align-items:flex-start;text-align:left!important;margin-right:auto}
+#e24-qr-transactions-list .e24-qr-history-row .e24-qr-history-info>b,#e24-qr-transactions-list .e24-qr-history-row .e24-qr-history-info>small{display:block;width:100%;text-align:left!important;margin-left:0}
