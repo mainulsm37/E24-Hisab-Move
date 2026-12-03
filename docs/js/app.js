@@ -3586,6 +3586,12 @@ window.e24BackFromTransaction = () => {
     get store() {
       return e24Store;
     },
+    get adminApi() {
+      return e24AdminApi;
+    },
+    get isMainAdmin() {
+      return isMainAdmin;
+    },
   };
   // Payment module dependencies are exposed explicitly across classic script scopes.
   window.E24PaymentContext = {
@@ -4472,6 +4478,8 @@ window.e24BackFromTransaction = () => {
         document.getElementById("e24-admin-settings").hidden = true;
         document.getElementById("sms-admin-recharge-panel").hidden = true;
         document.getElementById("e24-admin-role-manager").hidden = true;
+        const pushPanel = document.getElementById("e24-admin-push-panel");
+        if (pushPanel) pushPanel.hidden = true;
         db = {
           customers: [],
           transactions: [],
@@ -4534,6 +4542,8 @@ window.e24BackFromTransaction = () => {
         }
       }
       document.getElementById("e24-admin-role-manager").hidden = !isMainAdmin;
+      const pushPanel = document.getElementById("e24-admin-push-panel");
+      if (pushPanel) pushPanel.hidden = !isMainAdmin;
       document.getElementById("e24-admin-panel").hidden = !(
         isMainAdmin || e24AdminRole === "full"
       );
@@ -4618,6 +4628,12 @@ window.e24BackFromTransaction = () => {
           }
         }
         await e24LoadData(user.uid);
+        if (window.AndroidPush && typeof window.AndroidPush.requestPermission === "function") {
+          window.AndroidPush.requestPermission();
+        }
+        if (window.e24PendingPushToken && typeof window.e24HandlePushToken === "function") {
+          window.e24HandlePushToken(window.e24PendingPushToken);
+        }
         e24RenderPaymentSettings();
         e24RestoreLastPage(user.uid);
         await e24LoadReferralPanel();
