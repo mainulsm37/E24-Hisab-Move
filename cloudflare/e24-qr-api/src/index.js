@@ -602,6 +602,7 @@ async function handle(request, env) {
     }
     const user = await verifyUser(request, env);
     const token = await googleToken(env);
+    if (url.pathname === "/customer-links" && request.method === "POST") return json(await createCustomerPublicLink(request, env, user, token), 201, origin);
     if (url.pathname === "/applications" && request.method === "POST") return json(await saveApplication(request, env, user, token), 201, origin);
     if (url.pathname === "/applications/me" && request.method === "GET") {
       const result = await firestore(env, token, "qrApplications/" + encodeURIComponent(user.uid), { allow404: true });
