@@ -135,3 +135,36 @@
     min-height: 590px !important;
   }
 }
+
+
+/* Page 16: keep the package button inside the scrollable area above the fixed footer. */
+.screen-body:has(#page-16.active-page) {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  padding: 94px 12px calc(88px + env(safe-area-inset-bottom)) !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior-y: contain !important;
+  touch-action: pan-y !important;
+  align-items: stretch !important;
+}
+.screen-body:has(#page-16.active-page) #page-16.e24-customer-reminder-page {
+  display: flex !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+}
+#page-16 .e24-reminder-spacer {
+  flex: 0 0 14px !important;
+  min-height: 14px !important;
+}
+#page-16 .e24-reminder-bottom {
+  flex: 0 0 auto !important;
+  margin-top: 0 !important;
+  padding-bottom: 12px !important;
+}
