@@ -511,7 +511,10 @@ export function summarizeLiveLedgerEntries(entries, uid) {
     }
   }
   summary.netReceivablePaisa = summary.grossPaisa - summary.feePaisa - summary.refundPaisa - summary.chargebackPaisa;
-  summary.availablePaisa = Math.max(0, summary.settledPaisa - summary.paidOutPaisa - summary.reservedPaisa);
+  const availablePaisa = summary.settledPaisa - summary.paidOutPaisa - summary.reservedPaisa;
+  if (!Number.isSafeInteger(summary.netReceivablePaisa) || !Number.isSafeInteger(availablePaisa) ||
+      summary.paidOutPaisa < 0) throw fail("MERCHANT_LEDGER_TOTAL_OVERFLOW", 500);
+  summary.availablePaisa = Math.max(0, availablePaisa);
   summary.withdrawablePaisa = 0;
   summary.withdrawableAmount = 0;
   summary.notice = "LIVE_LEDGER_FOUNDATION_ONLY_PAYOUT_DISABLED";

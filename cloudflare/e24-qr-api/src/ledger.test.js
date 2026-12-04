@@ -55,4 +55,11 @@ test("summary rejects unknown entry types and unsafe totals", () => {
     row("PAYMENT_CREDIT", Number.MAX_SAFE_INTEGER),
     row("PAYMENT_CREDIT", 1)
   ], "merchant-1"), /MERCHANT_LEDGER_TOTAL_OVERFLOW/);
+  assert.throws(() => summarizeLiveLedgerEntries([
+    row("PAYOUT_REVERSAL", 100)
+  ], "merchant-1"), /MERCHANT_LEDGER_TOTAL_OVERFLOW/);
+  assert.throws(() => summarizeLiveLedgerEntries([
+    row("PAYMENT_CREDIT", Number.MAX_SAFE_INTEGER),
+    row("PROCESSING_FEE", -Number.MAX_SAFE_INTEGER)
+  ], "merchant-1"), /MERCHANT_LEDGER_TOTAL_OVERFLOW/);
 });
