@@ -70,7 +70,11 @@ public class MainActivity extends Activity {
         Window window = getWindow();
         // Draw the app background behind transparent system bars, but explicitly
         // inset the WebView so page content starts below the status bar.
-        window.setStatusBarColor(Color.rgb(0, 92, 46));
+        window.setStatusBarColor(Color.rgb(8, 122, 53));
+        // Keep Android status-bar symbols white on the E24 green background.
+        window.getDecorView().setSystemUiVisibility(
+            window.getDecorView().getSystemUiVisibility() & ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+        );
         window.setNavigationBarColor(Color.rgb(237, 243, 239));
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             window.setNavigationBarContrastEnforced(false);
@@ -87,7 +91,7 @@ public class MainActivity extends Activity {
         }
 
         rootLayout = new FrameLayout(this);
-        rootLayout.setBackgroundColor(Color.rgb(0, 92, 46));
+        rootLayout.setBackgroundColor(Color.rgb(8, 122, 53));
 
         webView = new WebView(this);
         // Disable Android system Autofill services (including Google Autofill)
