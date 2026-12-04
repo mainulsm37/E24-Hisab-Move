@@ -646,3 +646,12 @@ body.e24-qr-liveness-active .e24-qr-wizard{overflow:visible!important}
   .e24-qr-history-dates label{display:flex;flex-direction:column;align-items:stretch;gap:5px}
   .e24-qr-history-dates input{width:100%;min-height:44px;margin-top:0}
 }
+
+
+/* QR Payment page: align its content to the app's standard 12px side gutter. */
+.e24-qr-page {
+  width: calc(100% + 26px) !important;
+  margin-left: -13px !important;
+  margin-right: -13px !important;
+  box-sizing: border-box;
+}
