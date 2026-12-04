@@ -601,3 +601,48 @@ body.e24-qr-liveness-active .e24-qr-wizard{overflow:visible!important}
 #e24-qr-transactions-list .e24-qr-history-row .e24-qr-history-info{display:flex;flex:1 1 auto;min-width:0;flex-direction:column;align-items:flex-start;text-align:left!important;margin-right:auto}
 #e24-qr-transactions-list .e24-qr-history-row .e24-qr-history-info>b,#e24-qr-transactions-list .e24-qr-history-row .e24-qr-history-info>small{display:block;width:100%;text-align:left!important;margin-left:0}
 \n/* Payment History search, filters and export controls */\n.e24-qr-history-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,.55fr);gap:9px;margin:12px 0 14px}\n.e24-qr-history-tools input,.e24-qr-history-tools select{box-sizing:border-box;width:100%;min-width:0;min-height:40px;padding:9px 10px;border:1px solid #dce7df;border-radius:10px;background:#fff;color:#263b30;font:inherit;font-size:11px}\n.e24-qr-history-dates{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:9px}\n.e24-qr-history-dates label{display:flex;align-items:center;gap:7px;color:#66786b;font-size:10px}\n.e24-qr-history-dates input{flex:1}\n.e24-qr-history-export{grid-column:1/-1;display:flex;gap:8px}\n.e24-qr-history-export button{flex:1;min-height:38px;border:1px solid #cfe5d5;border-radius:9px;background:#f2faf4;color:#087a35;font-size:11px;font-weight:800}\n@media(max-width:360px){.e24-qr-history-tools{grid-template-columns:1fr}.e24-qr-history-dates,.e24-qr-history-export{grid-column:1}.e24-qr-history-dates{gap:6px}.e24-qr-history-dates label{display:block}.e24-qr-history-dates input{margin-top:4px}}\n@media(prefers-color-scheme:dark){.e24-qr-history-tools input,.e24-qr-history-tools select{background:#202833;border-color:#465365;color:#e8f4eb}.e24-qr-history-dates label{color:#b8cabe}.e24-qr-history-export button{background:#203729;border-color:#385a40;color:#8cdaa2}}\n
+
+/* Comfortable spacing for Payment History search, filters and date fields */
+.e24-qr-history-tools{
+  gap:12px;
+  margin:14px 0 16px;
+}
+.e24-qr-history-tools input,
+.e24-qr-history-tools select{
+  min-height:46px;
+  padding:12px 14px;
+  border-radius:11px;
+  font-size:12px;
+  line-height:1.4;
+}
+.e24-qr-history-tools input[type="search"]{
+  padding-left:14px;
+  padding-right:14px;
+}
+.e24-qr-history-dates{
+  gap:12px;
+}
+.e24-qr-history-dates label{
+  gap:6px;
+  font-size:11px;
+  font-weight:700;
+}
+.e24-qr-history-dates input{
+  min-height:44px;
+  padding:10px 11px;
+}
+.e24-qr-history-export{
+  gap:10px;
+  margin-top:2px;
+}
+.e24-qr-history-export button{
+  min-height:42px;
+  padding:10px 14px;
+  border-radius:10px;
+}
+@media(max-width:360px){
+  .e24-qr-history-tools{gap:10px}
+  .e24-qr-history-dates{gap:9px}
+  .e24-qr-history-dates label{display:flex;flex-direction:column;align-items:stretch;gap:5px}
+  .e24-qr-history-dates input{width:100%;min-height:44px;margin-top:0}
+}
