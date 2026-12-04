@@ -1,6 +1,6 @@
 const MAIN_UID = "exITNpwyRNaWpoMWpW6BgMcMGbf2";
 const MAIN_EMAIL = "mainul.ru.ac.bd@gmail.com";
-const DEFAULT_ORIGINS = ["https://mainulsm37.github.io", "https://mainulru.github.io"];
+const DEFAULT_ORIGINS = ["https://mainulsm37.github.io", "https://mainulru.github.io", "https://appassets.androidplatform.net"];
 
 const json = (data, status, origin) => new Response(JSON.stringify(data), {
   status, headers: {
