@@ -68,8 +68,14 @@ function fieldsToObject(fields = {}) {
 }
 function allowedOrigin(request, env) {
   const origin = request.headers.get("Origin") || "";
-  const allowed = (env.ALLOWED_ORIGINS || "https://mainulsm37.github.io,https://mainulru.github.io")
+  const configured = (env.ALLOWED_ORIGINS || "https://mainulsm37.github.io,https://mainulru.github.io")
     .split(",").map(x => x.trim()).filter(Boolean);
+  // Android WebView uses this fixed local-app origin; allow it even if the
+  // Cloudflare dashboard variable has not yet been updated.
+  const allowed = Array.from(new Set([
+    ...configured,
+    "https://appassets.androidplatform.net"
+  ]));
   return allowed.includes(origin) || origin === "null" ? origin : allowed[0];
 }
 function corsHeaders(request, env) {
