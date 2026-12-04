@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.Manifest;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
+import android.util.Log;
 import android.graphics.Color;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -16,6 +17,8 @@ import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.webkit.WebChromeClient;
+import android.webkit.ConsoleMessage;
+import android.webkit.WebResourceError;
 import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebSettings;
@@ -117,6 +120,16 @@ public class MainActivity extends Activity {
         }
 
         webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onConsoleMessage(ConsoleMessage message) {
+                if (message != null && message.messageLevel() == ConsoleMessage.MessageLevel.ERROR) {
+                    Log.e("E24WebView", "JS_ERROR " + safeDiagnosticText(message.message())
+                        + " source=" + safeDiagnosticUrl(message.sourceId())
+                        + " line=" + message.lineNumber());
+                }
+                return true;
+            }
+
             @Override
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> filePathCallback,
                     FileChooserParams fileChooserParams) {
@@ -346,10 +359,52 @@ public class MainActivity extends Activity {
         }
 
         @Override
+        public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+            if (request != null && error != null) {
+                Log.e("E24WebView", "LOAD_ERROR code=" + error.getErrorCode()
+                    + " description=" + safeDiagnosticText(String.valueOf(error.getDescription()))
+                    + " url=" + safeDiagnosticUrl(request.getUrl().toString())
+                    + " mainFrame=" + request.isForMainFrame());
+            }
+        }
+
+        @Override
+        public void onReceivedHttpError(WebView view, WebResourceRequest request, WebResourceResponse response) {
+            if (request != null && response != null) {
+                Log.e("E24WebView", "HTTP_ERROR status=" + response.getStatusCode()
+                    + " reason=" + safeDiagnosticText(String.valueOf(response.getReasonPhrase()))
+                    + " url=" + safeDiagnosticUrl(request.getUrl().toString())
+                    + " mainFrame=" + request.isForMainFrame());
+            }
+        }
+
+        @Override
         public void onReceivedSslError(WebView view, SslErrorHandler handler, SslError error) {
             // Never bypass TLS certificate errors.
+            Log.e("E24WebView", "SSL_ERROR primary=" + (error == null ? "UNKNOWN" : error.getPrimaryError())
+                + " url=" + safeDiagnosticUrl(error == null ? "" : error.getUrl()));
             handler.cancel();
         }
+    }
+
+    // Diagnostic logs intentionally omit query strings, fragments, and credential-like values.
+    private String safeDiagnosticUrl(String value) {
+        try {
+            Uri uri = Uri.parse(value);
+            String path = uri.getPath() == null ? "/" : uri.getPath();
+            return String.valueOf(uri.getScheme()) + "://" + String.valueOf(uri.getHost()) + path;
+        } catch (Exception ignored) {
+            return "UNPARSEABLE_URL";
+        }
+    }
+
+    private String safeDiagnosticText(String value) {
+        if (value == null) return "";
+        return value.replaceAll("(?i)(bearer\\s+)[^\\s]+", "$1[REDACTED]")
+            .replaceAll("(?i)(token|authorization|password|secret)(\\s*[:=]\\s*)[^\\s,;]+", "$1$2[REDACTED]")
+            .replaceAll("\\b[A-Za-z0-9_-]{80,}\\b", "[REDACTED]")
+            .replaceAll("\\s+", " ").substring(0, Math.min(240,
+                value.replaceAll("\\s+", " ").length()));
     }
 
     private boolean compressTransactionCameraImage(Uri imageUri) {
