@@ -280,7 +280,12 @@ async function referralSetup(env, user, requestedCode) {
     bonusTotal: Number(profile.referralBonusTotal || 0)
   };
   const token = await serviceAccessToken(env);
-  const response = await fetch(documentsBase(env) + profilePath + "?currentDocument.updateTime=" + encodeURIComponent(profileDoc.updateTime), {
+  const updateMask = Object.keys(patch)
+    .map(key => "updateMask.fieldPaths=" + encodeURIComponent(key))
+    .join("&");
+  const response = await fetch(documentsBase(env) + profilePath +
+    "?currentDocument.updateTime=" + encodeURIComponent(profileDoc.updateTime) +
+    (updateMask ? "&" + updateMask : ""), {
     method: "PATCH",
     headers: { authorization: "Bearer " + token, "content-type": "application/json" },
     body: JSON.stringify({ fields: Object.fromEntries(Object.entries(patch).map(([k,v]) => [k, firestoreValue(v)])) })
