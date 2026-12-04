@@ -7230,3 +7230,19 @@ body.e24-long-page #page-10 .purchase-page-content {
   padding-top: 58px !important;
   box-sizing: border-box !important;
 }
+
+
+/* E24 mobile footer alignment: consistent solid icons and slightly lower placement. */
+.bottom-nav .nav-item {
+  justify-content: center;
+  transform: translateY(3px);
+}
+.bottom-nav .nav-item i {
+  font-size: 20px !important;
+  line-height: 1;
+  font-weight: 900;
+  margin-bottom: 2px;
+}
+.bottom-nav .nav-item span {
+  line-height: 1.2;
+}
