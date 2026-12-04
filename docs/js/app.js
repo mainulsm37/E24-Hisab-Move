@@ -5027,6 +5027,13 @@ window.e24BackFromTransaction = () => {
       const text = e24SmsDefaultMessage(customer);
       message.value = text;
       message.placeholder = text;
+      if (typeof window.e24EnsurePublicCustomerLink === "function") {
+        window.e24EnsurePublicCustomerLink(customer).then(url => {
+          const selected = e24SmsSelectedCustomer();
+          if (!selected || String(selected.id) !== String(customer.id)) return;
+          if (message.value === text) message.value = text + "\nপে করুন " + url;
+        }).catch(() => {});
+      }
     }
   }
   function e24SetupSmsWalletUI() {

@@ -48,6 +48,7 @@
     }
     return result.url;
   }
+  window.e24EnsurePublicCustomerLink = ensurePublicCustomerLink;
 
   window.e24CustomerReminderText = function () {
     const customer = getSelectedCustomer();
