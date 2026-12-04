@@ -8,7 +8,15 @@ function showToast(message, type = "info") {
   if (type === "success") toast.classList.add("toast-success");
   else if (type === "error") toast.classList.add("toast-error");
   toast.classList.add("show");
-  e24ToastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
+  e24ToastTimer = setTimeout(() => toast.classList.remove("show"), /API:/.test(String(message)) ? 8000 : 2800);
+}
+function e24FormatApiDiagnostic(error) {
+  const detail = error && error.e24ApiDiagnostic;
+  if (!detail) return "";
+  const route = String(detail.path || "/").split("?")[0].slice(0, 100);
+  const status = Number(detail.status) || 0;
+  const code = String(detail.code || "UNKNOWN").replace(/[^A-Z0-9_-]/gi, "").slice(0, 60) || "UNKNOWN";
+  return "API: " + route + " · HTTP " + (status || "NETWORK") + " · " + code;
 }
 
 function showAppConfirm(message, title = "নিশ্চিত করুন") {
@@ -3541,22 +3549,39 @@ window.e24BackFromTransaction = () => {
     get: () => e24AdminRole,
   });
   async function e24AdminApi(path, options = {}) {
-    if (!e24Auth.currentUser) throw new Error("AUTH_REQUIRED");
+    const route = String(path || "/");
+    if (!e24Auth.currentUser) {
+      const error = new Error("AUTH_REQUIRED");
+      error.e24ApiDiagnostic = { service: "Admin", path: route, status: 0, code: "AUTH_REQUIRED" };
+      throw error;
+    }
     const token = await e24Auth.currentUser.getIdToken();
-    const response = await fetch(E24_ADMIN_API + path, {
-      method: options.method || "GET",
-      headers: {
-        Authorization: "Bearer " + token,
-        "Content-Type": "application/json",
-      },
-      body: options.body ? JSON.stringify(options.body) : undefined,
-    });
+    let response;
+    try {
+      response = await fetch(E24_ADMIN_API + route, {
+        method: options.method || "GET",
+        headers: {
+          Authorization: "Bearer " + token,
+          "Content-Type": "application/json",
+        },
+        body: options.body ? JSON.stringify(options.body) : undefined,
+      });
+    } catch (_) {
+      const error = new Error("ADMIN_API_NETWORK_ERROR");
+      error.e24ApiDiagnostic = { service: "Admin", path: route, status: 0, code: "NETWORK_ERROR" };
+      throw error;
+    }
     let result = {};
     try {
       result = await response.json();
     } catch (_) {}
-    if (!response.ok || result.success !== true)
-      throw new Error(result.error || "ADMIN_API_NOT_READY");
+    if (!response.ok || result.success !== true) {
+      const rawCode = result && (result.error || result.code);
+      const code = /^[A-Z0-9_-]{1,60}$/i.test(String(rawCode || "")) ? String(rawCode) : "ADMIN_API_NOT_READY";
+      const error = new Error(code);
+      error.e24ApiDiagnostic = { service: "Admin", path: route, status: response.status, code };
+      throw error;
+    }
     return result;
   }
   function e24AdminRoleName(role) {
@@ -4646,7 +4671,8 @@ window.e24BackFromTransaction = () => {
             if (isMainAdmin) await e24RenderAdminRoleManager();
           } catch (adminErr) {
             console.error("Admin initialization failed:", adminErr);
-            showToast("Admin তথ্য লোড হয়নি। Worker API পরীক্ষা করুন।");
+            const diagnostic = e24FormatApiDiagnostic(adminErr);
+            showToast("Admin তথ্য লোড হয়নি। " + (diagnostic || "Worker API পরীক্ষা করুন।"));
           }
         } else {
           document.getElementById("e24-admin-panel").hidden = true;
