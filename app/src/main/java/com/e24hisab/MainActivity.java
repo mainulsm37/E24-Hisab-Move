@@ -87,7 +87,7 @@ public class MainActivity extends Activity {
         Window window = getWindow();
         // Draw the app background behind transparent system bars, but explicitly
         // inset the WebView so page content starts below the status bar.
-        window.setStatusBarColor(Color.rgb(8, 122, 53));
+        window.setStatusBarColor(Color.rgb(0, 96, 42));
         window.setNavigationBarColor(Color.rgb(237, 243, 239));
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             window.setNavigationBarContrastEnforced(false);
