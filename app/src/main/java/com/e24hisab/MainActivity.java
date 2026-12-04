@@ -62,6 +62,7 @@ public class MainActivity extends Activity {
     private WebViewAssetLoader assetLoader;
     private FrameLayout rootLayout;
     private View navigationBarBackground;
+    private View statusBarBackground;
     private static final int REQUEST_PICK_PHONE = 2401;
     private static final int REQUEST_SAVE_BACKUP = 2402;
     private static final int REQUEST_TRANSACTION_IMAGE = 2403;
@@ -87,10 +88,20 @@ public class MainActivity extends Activity {
         // Draw the app background behind transparent system bars, but explicitly
         // inset the WebView so page content starts below the status bar.
         window.setStatusBarColor(Color.rgb(8, 122, 53));
-        // Keep Android status-bar symbols white on the E24 green background.
-        window.getDecorView().setSystemUiVisibility(
-            window.getDecorView().getSystemUiVisibility() & ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
-        );
+        // Android 15 enforces edge-to-edge; keep status-bar icons white explicitly.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            android.view.WindowInsetsController controller = window.getInsetsController();
+            if (controller != null) {
+                controller.setSystemBarsAppearance(
+                    0,
+                    android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                );
+            }
+        } else {
+            window.getDecorView().setSystemUiVisibility(
+                window.getDecorView().getSystemUiVisibility() & ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+            );
+        }
         window.setNavigationBarColor(Color.rgb(237, 243, 239));
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             window.setNavigationBarContrastEnforced(false);
@@ -208,6 +219,15 @@ public class MainActivity extends Activity {
         );
         rootLayout.addView(webView, webParams);
 
+        // A dedicated green strip remains behind the transparent Android 15 status bar.
+        // Do not reuse rootLayout's background: the WebView updates the navigation area color.
+        statusBarBackground = new View(this);
+        statusBarBackground.setBackgroundColor(Color.rgb(8, 122, 53));
+        FrameLayout.LayoutParams statusParams = new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, 0, Gravity.TOP
+        );
+        rootLayout.addView(statusBarBackground, statusParams);
+
         navigationBarBackground = new View(this);
         // Match the Android system navigation area to the app's light-mode body background.
         navigationBarBackground.setBackgroundColor(Color.rgb(237, 243, 239));
@@ -237,6 +257,11 @@ public class MainActivity extends Activity {
             contentParams.topMargin = topInset;
             contentParams.bottomMargin = bottomInset;
             webView.setLayoutParams(contentParams);
+
+            FrameLayout.LayoutParams statusParams =
+                (FrameLayout.LayoutParams) statusBarBackground.getLayoutParams();
+            statusParams.height = topInset;
+            statusBarBackground.setLayoutParams(statusParams);
 
             FrameLayout.LayoutParams bottomParams =
                 (FrameLayout.LayoutParams) navigationBarBackground.getLayoutParams();
@@ -847,7 +872,6 @@ public class MainActivity extends Activity {
                     if (activity.navigationBarBackground != null) {
                         activity.navigationBarBackground.setBackgroundColor(parsedColor);
                     }
-                    activity.rootLayout.setBackgroundColor(parsedColor);
                     Window window = activity.getWindow();
                     window.setNavigationBarColor(parsedColor);
                     boolean lightIcons = (Color.red(parsedColor) * 299
