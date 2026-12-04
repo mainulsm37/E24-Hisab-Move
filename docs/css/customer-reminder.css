@@ -178,9 +178,10 @@
 
 /* Page 16: make .screen-body the single reliable vertical scroll container. */
 .screen-body:has(#page-16.active-page) {
-  height: 0 !important;
+  height: auto !important;
   min-height: 0 !important;
   flex: 1 1 0 !important;
+  padding: 12px 12px calc(88px + env(safe-area-inset-bottom)) !important;
   overflow-x: hidden !important;
   overflow-y: auto !important;
   -webkit-overflow-scrolling: touch !important;
