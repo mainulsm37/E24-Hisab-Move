@@ -8,6 +8,7 @@ on:
   push:
     branches:
       - main
+      - feature/qr-live-ledger-tests-withdrawal-design-20261204
     paths:
       - "cloudflare/e24-qr-api/**"
       - ".github/workflows/qr-ledger-tests.yml"
