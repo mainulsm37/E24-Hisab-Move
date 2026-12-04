@@ -445,7 +445,7 @@ const LEDGER_ENTRY_TYPES = new Set([
   "PAYMENT_CREDIT", "PROCESSING_FEE", "REFUND_DEBIT", "CHARGEBACK_DEBIT",
   "SETTLEMENT_RELEASE", "PAYOUT_DEBIT", "PAYOUT_REVERSAL", "ADJUSTMENT"
 ]);
-function assertLedgerAmount(value) {
+export function assertLedgerAmount(value) {
   if (!Number.isSafeInteger(value) || value === 0) throw fail("LEDGER_AMOUNT_INVALID");
   return value;
 }
@@ -487,14 +487,43 @@ async function appendVerifiedLiveLedgerEntry(env, token, input) {
     throw error;
   }
 }
-async function merchantLiveLedgerSummary(env, token, uid) {
-  const endpoint = "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(env.FIREBASE_PROJECT_ID) +
-    "/databases/(default)/documents:runQuery";
+export function summarizeLiveLedgerEntries(entries, uid) {
   const summary = {
     grossPaisa: 0, feePaisa: 0, refundPaisa: 0, chargebackPaisa: 0,
     netReceivablePaisa: 0, settledPaisa: 0, paidOutPaisa: 0,
     reservedPaisa: 0, availablePaisa: 0, entryCount: 0, currency: "BDT", mode: "LIVE"
   };
+  for (const entry of entries || []) {
+    if (!entry || entry.ownerUid !== uid || entry.mode !== "LIVE") continue;
+    if (!LEDGER_ENTRY_TYPES.has(entry.type)) throw fail("MERCHANT_LEDGER_ENTRY_INVALID", 500);
+    const amount = assertLedgerAmount(entry.amountPaisa);
+    summary.entryCount++;
+    if (entry.type === "PAYMENT_CREDIT") summary.grossPaisa += Math.abs(amount);
+    else if (entry.type === "PROCESSING_FEE") summary.feePaisa += Math.abs(amount);
+    else if (entry.type === "REFUND_DEBIT") summary.refundPaisa += Math.abs(amount);
+    else if (entry.type === "CHARGEBACK_DEBIT") summary.chargebackPaisa += Math.abs(amount);
+    else if (entry.type === "SETTLEMENT_RELEASE") summary.settledPaisa += amount;
+    else if (entry.type === "PAYOUT_DEBIT") summary.paidOutPaisa += Math.abs(amount);
+    else if (entry.type === "PAYOUT_REVERSAL") summary.paidOutPaisa -= Math.abs(amount);
+    else if (entry.type === "ADJUSTMENT") summary.settledPaisa += amount;
+    for (const key of ["grossPaisa", "feePaisa", "refundPaisa", "chargebackPaisa", "settledPaisa", "paidOutPaisa"]) {
+      if (!Number.isSafeInteger(summary[key])) throw fail("MERCHANT_LEDGER_TOTAL_OVERFLOW", 500);
+    }
+  }
+  summary.netReceivablePaisa = summary.grossPaisa - summary.feePaisa - summary.refundPaisa - summary.chargebackPaisa;
+  const availablePaisa = summary.settledPaisa - summary.paidOutPaisa - summary.reservedPaisa;
+  if (!Number.isSafeInteger(summary.netReceivablePaisa) || !Number.isSafeInteger(availablePaisa) ||
+      summary.paidOutPaisa < 0) throw fail("MERCHANT_LEDGER_TOTAL_OVERFLOW", 500);
+  summary.availablePaisa = Math.max(0, availablePaisa);
+  summary.withdrawablePaisa = 0;
+  summary.withdrawableAmount = 0;
+  summary.notice = "LIVE_LEDGER_FOUNDATION_ONLY_PAYOUT_DISABLED";
+  return summary;
+}
+async function merchantLiveLedgerSummary(env, token, uid) {
+  const endpoint = "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(env.FIREBASE_PROJECT_ID) +
+    "/databases/(default)/documents:runQuery";
+  const entries = [];
   let cursorName = null;
   let pages = 0;
   do {
@@ -518,32 +547,13 @@ async function merchantLiveLedgerSummary(env, token, uid) {
     const page = documents.slice(0, 500);
     for (const document of page) {
       const entry = decodeFields(document.fields || {});
-      if (entry.ownerUid !== uid || entry.mode !== "LIVE") continue;
-      if (!LEDGER_ENTRY_TYPES.has(entry.type)) throw fail("MERCHANT_LEDGER_ENTRY_INVALID", 500);
-      const amount = assertLedgerAmount(entry.amountPaisa);
-      summary.entryCount++;
-      if (entry.type === "PAYMENT_CREDIT") summary.grossPaisa += Math.abs(amount);
-      else if (entry.type === "PROCESSING_FEE") summary.feePaisa += Math.abs(amount);
-      else if (entry.type === "REFUND_DEBIT") summary.refundPaisa += Math.abs(amount);
-      else if (entry.type === "CHARGEBACK_DEBIT") summary.chargebackPaisa += Math.abs(amount);
-      else if (entry.type === "SETTLEMENT_RELEASE") summary.settledPaisa += amount;
-      else if (entry.type === "PAYOUT_DEBIT") summary.paidOutPaisa += Math.abs(amount);
-      else if (entry.type === "PAYOUT_REVERSAL") summary.paidOutPaisa -= Math.abs(amount);
-      else if (entry.type === "ADJUSTMENT") summary.settledPaisa += amount;
-      for (const key of ["grossPaisa", "feePaisa", "refundPaisa", "chargebackPaisa", "settledPaisa", "paidOutPaisa"]) {
-        if (!Number.isSafeInteger(summary[key])) throw fail("MERCHANT_LEDGER_TOTAL_OVERFLOW", 500);
-      }
+      if (entry.ownerUid === uid && entry.mode === "LIVE") entries.push(entry);
     }
     cursorName = hasMore && page.length ? page[page.length - 1].name : null;
     pages++;
     if (hasMore && pages >= 100) throw fail("MERCHANT_LEDGER_SCAN_LIMIT", 503);
   } while (cursorName);
-  summary.netReceivablePaisa = summary.grossPaisa - summary.feePaisa - summary.refundPaisa - summary.chargebackPaisa;
-  summary.availablePaisa = Math.max(0, summary.settledPaisa - summary.paidOutPaisa - summary.reservedPaisa);
-  summary.withdrawablePaisa = 0;
-  summary.withdrawableAmount = 0;
-  summary.notice = "LIVE_LEDGER_FOUNDATION_ONLY_PAYOUT_DISABLED";
-  return summary;
+  return summarizeLiveLedgerEntries(entries, uid);
 }
 async function merchantDemoBalance(env, token, uid) {
   // Use the exact owner-scoped query already used by Payment History.
