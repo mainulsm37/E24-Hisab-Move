@@ -1,6 +1,11 @@
 name: Build and Publish E24 Hisab Release
 
 on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - '.github/workflows/android-release.yml'
   workflow_dispatch:
 
 permissions:
@@ -17,12 +22,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Read app release version
+      - name: Generate unique app version for this release
         id: app_version
         run: |
-          VERSION_NAME=$(sed -n "s/^[[:space:]]*versionName[[:space:]]*'\\([^']*\\)'.*/\\1/p" app/build.gradle | head -n 1)
-          test -n "$VERSION_NAME"
+          BASE_VERSION=$(sed -n "s/.*getOrElse('\\([^']*\\)').*/\\1/p" app/build.gradle | sed -n '2p')
+          BASE_VERSION_CODE=$(sed -n "s/.*getOrElse('\\([0-9]*\\)').*/\\1/p" app/build.gradle | sed -n '1p')
+          test -n "$BASE_VERSION"
+          test -n "$BASE_VERSION_CODE"
+          VERSION_NAME="${BASE_VERSION}.${GITHUB_RUN_NUMBER}"
+          VERSION_CODE=$((BASE_VERSION_CODE * 100000 + GITHUB_RUN_NUMBER))
           echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+          echo "Publishing E24 Hisab $VERSION_NAME (versionCode $VERSION_CODE)"
 
       - name: Check release signing secrets
         env:
@@ -74,11 +85,12 @@ jobs:
           E24_RELEASE_STORE_PASSWORD: ${{ secrets.E24_RELEASE_STORE_PASSWORD }}
           E24_RELEASE_KEY_ALIAS: ${{ secrets.E24_RELEASE_KEY_ALIAS }}
           E24_RELEASE_KEY_PASSWORD: ${{ secrets.E24_RELEASE_KEY_PASSWORD }}
-        run: gradle assembleRelease --no-daemon
+        run: gradle assembleRelease --no-daemon -Pe24VersionName=${{ steps.app_version.outputs.version_name }} -Pe24VersionCode=${{ steps.app_version.outputs.version_code }}
 
       - name: Publish APK to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.app_version.outputs.version_name }}
+          name: E24 Hisab v${{ steps.app_version.outputs.version_name }}
           generate_release_notes: true
           files: app/build/outputs/apk/release/app-release.apk
