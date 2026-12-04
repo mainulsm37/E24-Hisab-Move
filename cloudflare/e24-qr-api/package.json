@@ -1,0 +1,8 @@
+{
+  "name": "e24-qr-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test src/*.test.js"
+  }
+}

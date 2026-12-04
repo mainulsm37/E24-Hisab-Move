@@ -445,7 +445,7 @@ const LEDGER_ENTRY_TYPES = new Set([
   "PAYMENT_CREDIT", "PROCESSING_FEE", "REFUND_DEBIT", "CHARGEBACK_DEBIT",
   "SETTLEMENT_RELEASE", "PAYOUT_DEBIT", "PAYOUT_REVERSAL", "ADJUSTMENT"
 ]);
-function assertLedgerAmount(value) {
+export function assertLedgerAmount(value) {
   if (!Number.isSafeInteger(value) || value === 0) throw fail("LEDGER_AMOUNT_INVALID");
   return value;
 }
