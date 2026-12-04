@@ -432,16 +432,37 @@ window.e24HandlePushToken = async function (token) {
     window.e24PendingPushToken = value;
     return false;
   }
-  try {
-    await context.adminApi("/push/register", {
-      method: "POST",
-      body: { token: value, platform: "android" },
-    });
-    window.e24PendingPushToken = "";
-    return true;
-  } catch (error) {
-    console.error("E24 push token registration failed:", error);
+  if (window.e24PushRegistrationPromise) return window.e24PushRegistrationPromise;
+
+  const registration = (async () => {
+    let lastError = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        await context.adminApi("/push/register", {
+          method: "POST",
+          body: { token: value, platform: "android" },
+        });
+        window.e24PendingPushToken = "";
+        return true;
+      } catch (error) {
+        lastError = error;
+        if (attempt < 2) {
+          await new Promise(resolve => setTimeout(resolve, 1500 * (attempt + 1)));
+        }
+      }
+    }
+    window.e24PendingPushToken = value;
+    console.error("E24 push token registration failed after retries:", lastError);
     return false;
+  })();
+
+  window.e24PushRegistrationPromise = registration;
+  try {
+    return await registration;
+  } finally {
+    if (window.e24PushRegistrationPromise === registration) {
+      window.e24PushRegistrationPromise = null;
+    }
   }
 };
 
