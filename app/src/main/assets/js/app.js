@@ -145,7 +145,7 @@ window.e24SelectMessagePack = function (price, count) {
   if (!amount) { showToast("Recharge ফর্ম পাওয়া যায়নি", "error"); return; }
   amount.value = String(price);
   amount.scrollIntoView({ behavior: "smooth", block: "center" });
-  showToast(count.toLocaleString("bn-BD") + " টালি-মেসেজ প্যাক নির্বাচন করা হয়েছে");
+  showToast(count.toLocaleString("bn-BD") + " মেসেজ প্যাক নির্বাচন করা হয়েছে");
 };
 window.e24OpenMessagePackReport = function () {
   switchPage("8");
@@ -293,14 +293,14 @@ function switchPage(pageKey) {
     12: "গ্রাহকের রিপোর্ট",
     13: "লেনদেন",
     15: "QR পেমেন্ট",
-    16: "তাগাদা পাঠাই",
-    17: "টালি-মেসেজ কিনি",
+    16: "মেসেজ পাঠান",
+    17: "মেসেজ কিনুন",
     18: "লেনদেনের বিবরণী",
   };
 
   if (pageKey === "17") {
     dynamicBar.classList.add("e24-pack-app-bar");
-    dynamicBar.innerHTML = '<button type="button" class="e24-pack-back" onclick="window.e24HandleHeaderBack()" aria-label="ফিরে যান"><i class="fa-solid fa-arrow-left"></i></button><span class="e24-pack-header-title">টালি-মেসেজ কিনি</span><button type="button" class="e24-pack-report" onclick="window.e24OpenMessagePackReport()"><i class="fa-regular fa-file-lines"></i> রিপোর্ট</button>';
+    dynamicBar.innerHTML = '<button type="button" class="e24-pack-back" onclick="window.e24HandleHeaderBack()" aria-label="ফিরে যান"><i class="fa-solid fa-arrow-left"></i></button><span class="e24-pack-header-title">মেসেজ কিনুন</span><button type="button" class="e24-pack-report" onclick="window.e24OpenMessagePackReport()"><i class="fa-regular fa-file-lines"></i> রিপোর্ট</button>';
     const balance = document.getElementById("e24-pack-balance-value");
     if (balance) balance.textContent = money(Number(window.db?.smsWalletBalance) || 0);
   } else if (pageKey === "14") {
@@ -723,7 +723,7 @@ function printLedger() {
     };
     const iconSvg = (paths) => '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
     actions.append(
-      makeShare("টালি-মেসেজ", "#536579", "#edf1f5", iconSvg('<rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>'), () => copy("টালি-মেসেজ কপি হয়েছে")),
+      makeShare("মেসেজ", "#536579", "#edf1f5", iconSvg('<rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>'), () => copy("মেসেজ কপি হয়েছে")),
       makeShare("SMS", "#1877f2", "#eaf2ff", iconSvg('<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/>'), () => { window.location.href = "sms:?body=" + encoded; }),
       makeShare("WhatsApp", "#20a464", "#e8f8ef", iconSvg('<path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.7A8.5 8.5 0 1 1 20.5 11.5z"/><path d="M8.5 8.5c.5 3 2 4.5 5 5.5l1.5-1.5 2 1c-.3 2-1.5 2.5-3 2.5-3.5-.5-6.5-3.5-7-7 0-1.5.5-2.7 2.5-3l1 2z"/>'), () => window.open("https://wa.me/?text=" + encoded, "_blank")),
       makeShare("Messenger", "#0866ff", "#eaf1ff", iconSvg('<path d="M12 3C6.9 3 3 6.7 3 11.3c0 2.6 1.3 4.9 3.4 6.4V21l3.1-1.7c.8.2 1.6.3 2.5.3 5.1 0 9-3.7 9-8.3S17.1 3 12 3z"/><path d="m7.5 13.5 3-3 2.3 1.8 3.7-3-3 3-2.3-1.8z"/>'), () => {
