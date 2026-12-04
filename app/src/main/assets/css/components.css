@@ -7246,3 +7246,26 @@ body.e24-long-page #page-10 .purchase-page-content {
 .bottom-nav .nav-item span {
   line-height: 1.2;
 }
+
+/* Footer navigation: no item background, hover highlight, or press animation. */
+.bottom-nav .nav-item,
+.bottom-nav .nav-item:hover,
+.bottom-nav .nav-item:focus,
+.bottom-nav .nav-item:focus-visible,
+.bottom-nav .nav-item:active,
+.bottom-nav .nav-item.active {
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  transform: none !important;
+  filter: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+.bottom-nav .nav-item.active {
+  color: var(--primary-green, #07864f);
+}
+.bottom-nav .nav-item.active i,
+.bottom-nav .nav-item:hover i,
+.bottom-nav .nav-item:active i {
+  transform: none !important;
+}
