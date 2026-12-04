@@ -11,8 +11,31 @@
  let step=0,stream=null,facing="environment",photos={},submitted=false,livenessClient=null,livenessRunning=false,livenessCaptured=null,livenessFrameCandidate=null,blinkClosed=false,blinkDetected=false,livenessAttempt=0;
  let nidOcrPromise=null,nidOcrResult=null,nidOcrError="";
  const toast=msg=>{if(typeof window.showToast==="function")window.showToast(msg);else alert(msg)};
- async function apiRequest(path,options={}){const base=API();if(!base)throw new Error("QR_API_NOT_CONFIGURED");const user=window.E24PaymentContext?.currentUser||((window.firebase&&firebase.auth)?firebase.auth().currentUser:null);if(!user)throw new Error("AUTH_REQUIRED");const token=await user.getIdToken();const response=await fetch(base+path,{method:options.method||"GET",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:options.body?JSON.stringify(options.body):undefined});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"QR_API_REQUEST_FAILED");return data;}
- function apiErrorMessage(error){const code=String(error&&error.message||error);return ({QR_API_NOT_CONFIGURED:"QR সার্ভারের ঠিকানা এখনো সেট করা হয়নি।",AUTH_REQUIRED:"আবেদন করতে আগে লগইন করুন।",EMAIL_NOT_VERIFIED:"আবেদন করতে ইমেইল ভেরিফাই করুন।",APPLICATION_ALREADY_EXISTS:"আপনার আবেদন আগে থেকেই জমা আছে।",WORKER_CONFIG_MISSING:"QR সার্ভারের কনফিগারেশন অসম্পূর্ণ।",INVALID_NID_NUMBER:"সঠিক NID নম্বর লিখুন।",REQUEST_TOO_LARGE:"ছবিগুলোর মোট আকার বেশি। আবার ছবি তুলুন।",IMAGE_TOO_LARGE:"একটি ছবির আকার বেশি। আবার ছবি তুলুন।"}[code]||"সার্ভারে আবেদন জমা হয়নি ("+code+")");}
+ async function apiRequest(path,options={}) {
+  const base=API(),route=String(path||"/");
+  const makeError=(code,status=0)=>{const error=new Error(code);error.e24ApiDiagnostic={service:"QR",path:route,status,code};return error;};
+  if(!base)throw makeError("QR_API_NOT_CONFIGURED");
+  const user=window.E24PaymentContext?.currentUser||((window.firebase&&firebase.auth)?firebase.auth().currentUser:null);
+  if(!user)throw makeError("AUTH_REQUIRED");
+  const token=await user.getIdToken();
+  let response;
+  try {
+   response=await fetch(base+route,{method:options.method||"GET",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:options.body?JSON.stringify(options.body):undefined});
+  } catch (_) { throw makeError("NETWORK_ERROR"); }
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok) {
+   const rawCode=data&&(data.error||data.code);
+   const code=/^[A-Z0-9_-]{1,60}$/i.test(String(rawCode||""))?String(rawCode):"QR_API_REQUEST_FAILED";
+   throw makeError(code,response.status);
+  }
+  return data;
+ }
+ function apiErrorMessage(error){
+  const code=String(error&&error.message||error);
+  const message=({QR_API_NOT_CONFIGURED:"QR সার্ভারের ঠিকানা এখনো সেট করা হয়নি।",AUTH_REQUIRED:"আবেদন করতে আগে লগইন করুন।",EMAIL_NOT_VERIFIED:"আবেদন করতে ইমেইল ভেরিফাই করুন।",APPLICATION_ALREADY_EXISTS:"আপনার আবেদন আগে থেকেই জমা আছে।",WORKER_CONFIG_MISSING:"QR সার্ভারের কনফিগারেশন অসম্পূর্ণ।",INVALID_NID_NUMBER:"সঠিক NID নম্বর লিখুন।",REQUEST_TOO_LARGE:"ছবিগুলোর মোট আকার বেশি। আবার ছবি তুলুন।",IMAGE_TOO_LARGE:"একটি ছবির আকার বেশি। আবার ছবি তুলুন।"}[code]||"সার্ভারে আবেদন জমা হয়নি ("+code+")");
+  const diagnostic=typeof window.e24FormatApiDiagnostic==="function"?window.e24FormatApiDiagnostic(error):"";
+  return diagnostic?message+" · "+diagnostic:message;
+ }
  function asciiDigits(value){return String(value||"").replace(/[০-৯]/g,d=>String("০১২৩৪৫৬৭৮৯".indexOf(d))).replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));}
  function normalizeNid(value){return asciiDigits(value).replace(/[^0-9]/g,"");}
  function normalizeOcrDate(text){const value=asciiDigits(text).replace(/[|]/g," ");let m=value.match(/(?:^|\D)(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})(?:\D|$)/)||value.match(/(?:^|\D)(\d{4})[\/.\-](\d{1,2})[\/.\-](\d{1,2})(?:\D|$)/);let y,mo,d;if(m){if(m[1].length===4){y=+m[1];mo=+m[2];d=+m[3];}else{d=+m[1];mo=+m[2];y=+m[3];}}else{const monthNames={jan:1,january:1,feb:2,february:2,mar:3,march:3,apr:4,april:4,may:5,jun:6,june:6,jul:7,july:7,aug:8,august:8,sep:9,sept:9,september:9,oct:10,october:10,nov:11,november:11,dec:12,december:12};m=value.match(/(?:birth|born|date)?[^\n]{0,30}?(\d{1,2})\s+([a-z]{3,9})[,. ]+((?:19|20)\d{2})/i)||value.match(/(\d{1,2})\s+([a-z]{3,9})[,. ]+((?:19|20)\d{2})/i);if(!m)return null;d=+m[1];mo=monthNames[m[2].toLowerCase()];y=+m[3];}const date=new Date(Date.UTC(y,mo-1,d));if(!mo||date.getUTCFullYear()!==y||date.getUTCMonth()!==mo-1||date.getUTCDate()!==d)return null;return String(y).padStart(4,"0")+"-"+String(mo).padStart(2,"0")+"-"+String(d).padStart(2,"0");}
@@ -46,7 +69,7 @@
   try{const result=await apiRequest("/merchant/balance");renderMerchantBalance(result.balance||null);renderMerchantLiveBalance(result.balance&&result.balance.liveLedger||null);}
   catch(error){renderMerchantBalance(null);renderMerchantLiveBalance(null,apiErrorMessage(error));if(status)status.textContent=apiErrorMessage(error);}
  }
- async function refreshApplication(){try{const result=await apiRequest("/applications/me");serverApplication=result.application||null;render();if(serverApplication&&serverApplication.status==="APPROVED")loadMerchantBalance();else renderMerchantBalance(null);}catch(error){if(error.message!=="QR_API_NOT_CONFIGURED")console.warn("QR application status unavailable",error);}if(window.e24IsMainAdmin||window.e24AdminRole==="full")loadAdminApplications();}
+ async function refreshApplication(){try{const result=await apiRequest("/applications/me");serverApplication=result.application||null;render();if(serverApplication&&serverApplication.status==="APPROVED")loadMerchantBalance();else renderMerchantBalance(null);}catch(error){if(error.message!=="QR_API_NOT_CONFIGURED"){console.warn("QR application status unavailable",error);const message=$("e24-qr-account-message");if(message)message.textContent=apiErrorMessage(error);const label=$("e24-qr-status-label");if(label)label.textContent="তথ্য লোড হয়নি";}}if(window.e24IsMainAdmin||window.e24AdminRole==="full")loadAdminApplications();}
  async function loadAdminApplications(){try{const result=await apiRequest("/admin/applications");adminApplications=result.applications||[];renderAdminApplications();}catch(error){const list=$("e24-qr-admin-list");if(list)list.textContent=apiErrorMessage(error);}}
  function renderAdminApplications(){const list=$("e24-qr-admin-list");if(!list)return;if(!adminApplications.length){list.textContent="কোনো আবেদন নেই।";return;}list.innerHTML=adminApplications.map(a=>'<article class="e24-qr-row"><span><b>'+escape(a.fields?.businessName||"নাম নেই")+'</b><small>'+escape(a.fields?.mobile||"")+' · '+escape(a.fields?.businessType||"")+' · '+escape(a.status)+'</small><small>NID শেষ ৪: '+escape(a.fields?.nidLast4||"")+' · '+escape(a.fields?.businessAddress||"")+'</small><small>'+["nidFront","nidBack","selfie","businessPhoto"].map(t=>'<button type="button" data-qr-doc="'+escape(a.uid)+'" data-qr-doc-type="'+t+'">'+({nidFront:"NID সামনে",nidBack:"NID পেছনে",selfie:"সেলফি",businessPhoto:"ব্যবসার ছবি"}[t])+'</button>').join(" ")+'</small></span>'+(a.status==="PENDING"?'<span><button type="button" class="e24-qr-approve" data-qr-admin="APPROVED" data-qr-uid="'+escape(a.uid)+'">অনুমোদন</button><button type="button" class="e24-qr-reject" data-qr-admin="REJECTED" data-qr-uid="'+escape(a.uid)+'">বাতিল</button></span>':'')+'</article>').join("");}
  function stopCamera(){if(livenessRunning){livenessAttempt++;if(livenessClient)livenessClient.cancel();}if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}const video=$("e24-qr-camera");if(video)video.srcObject=null}
