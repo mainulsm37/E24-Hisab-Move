@@ -5075,8 +5075,7 @@ if(autoRecharge)autoRecharge.addEventListener('click',async()=>{
       );
     if (defaultButton)
       defaultButton.addEventListener("click", () => {
-        const m = document.getElementById("sms-test-message");
-        if (m) m.value = e24SmsDefaultMessage(e24SmsSelectedCustomer());
+        e24ApplySmsCustomer(e24SmsSelectedCustomer());
       });
     if (phonebook)
       phonebook.addEventListener("click", () => {
