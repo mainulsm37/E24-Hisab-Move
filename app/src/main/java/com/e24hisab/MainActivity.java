@@ -1,6 +1,18 @@
 package com.e24hisab;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.pm.PackageInfo;
+import androidx.core.content.FileProvider;
+import java.io.BufferedInputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.security.MessageDigest;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import org.json.JSONArray;
 import android.Manifest;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
@@ -54,6 +66,10 @@ public class MainActivity extends Activity {
     private static final int REQUEST_SAVE_BACKUP = 2402;
     private static final int REQUEST_TRANSACTION_IMAGE = 2403;
     private static final int REQUEST_CAMERA_PERMISSION = 2404;
+    private static final int REQUEST_INSTALL_PERMISSION = 2406;
+    private final ExecutorService updateExecutor = Executors.newSingleThreadExecutor();
+    private volatile boolean updateCheckStarted = false;
+    private File pendingUpdateApk;
     private PermissionRequest pendingCameraPermissionRequest;
     private ValueCallback<Uri[]> transactionImageCallback;
     private Uri transactionCameraUri;
@@ -270,6 +286,7 @@ public class MainActivity extends Activity {
         webView.addJavascriptInterface(new AndroidBackupBridge(this), "AndroidBackup");
         webView.addJavascriptInterface(new AndroidNavBarBridge(this), "AndroidNavBar");
         webView.addJavascriptInterface(new AndroidPushBridge(this), "AndroidPush");
+        webView.addJavascriptInterface(new AndroidAppUpdateBridge(this), "AndroidAppUpdate");
     }
 
     private void removeAppJavascriptInterfaces() {
@@ -279,6 +296,7 @@ public class MainActivity extends Activity {
         webView.removeJavascriptInterface("AndroidBackup");
         webView.removeJavascriptInterface("AndroidNavBar");
         webView.removeJavascriptInterface("AndroidPush");
+        webView.removeJavascriptInterface("AndroidAppUpdate");
     }
 
     private boolean openExternalOrBlock(Uri uri) {
@@ -334,6 +352,10 @@ public class MainActivity extends Activity {
             if (isTrustedAppAsset(Uri.parse(url))) {
                 installAppJavascriptInterfaces();
                 dispatchPendingPhoneBookContact();
+                if (!updateCheckStarted) {
+                    updateCheckStarted = true;
+                    checkForAppUpdate(false);
+                }
                 FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
                     if (task.isSuccessful() && task.getResult() != null && webView != null) {
                         String token = JSONObject.quote(task.getResult());
@@ -409,6 +431,157 @@ public class MainActivity extends Activity {
             .replaceAll("\\b[A-Za-z0-9_-]{80,}\\b", "[REDACTED]")
             .replaceAll("\\s+", " ").substring(0, Math.min(240,
                 value.replaceAll("\\s+", " ").length()));
+    }
+
+
+    private void checkForAppUpdate(boolean showUpToDate) {
+        updateExecutor.execute(() -> {
+            HttpURLConnection connection = null;
+            try {
+                URL url = new URL("https://api.github.com/repos/mainulsm37/E24-Hisab-Move/releases/latest");
+                connection = (HttpURLConnection) url.openConnection();
+                connection.setRequestMethod("GET");
+                connection.setConnectTimeout(12000);
+                connection.setReadTimeout(15000);
+                connection.setRequestProperty("Accept", "application/vnd.github+json");
+                connection.setRequestProperty("User-Agent", "E24-Hisab-Android-Updater");
+                if (connection.getResponseCode() != 200) throw new IllegalStateException("Release check failed");
+                StringBuilder body = new StringBuilder();
+                try (InputStream input = new BufferedInputStream(connection.getInputStream())) {
+                    byte[] buffer = new byte[4096];
+                    int count;
+                    while ((count = input.read(buffer)) != -1) body.append(new String(buffer, 0, count, StandardCharsets.UTF_8));
+                }
+                JSONObject release = new JSONObject(body.toString());
+                String tag = release.optString("tag_name", "");
+                String latestVersion = tag.startsWith("v") ? tag.substring(1) : tag;
+                PackageInfo installed = getPackageManager().getPackageInfo(getPackageName(), 0);
+                if (compareVersions(latestVersion, installed.versionName == null ? "0" : installed.versionName) <= 0) {
+                    if (showUpToDate) runOnUiThread(() -> showUpdateMessage("আপনার E24 Hisab সর্বশেষ সংস্করণে আছে।"));
+                    return;
+                }
+                JSONArray assets = release.optJSONArray("assets");
+                JSONObject apkAsset = null;
+                if (assets != null) {
+                    for (int i = 0; i < assets.length(); i++) {
+                        JSONObject asset = assets.optJSONObject(i);
+                        if (asset != null && "app-release.apk".equals(asset.optString("name"))) {
+                            apkAsset = asset;
+                            break;
+                        }
+                    }
+                }
+                if (apkAsset == null) throw new IllegalStateException("Release APK not found");
+                String downloadUrl = apkAsset.optString("browser_download_url", "");
+                String digest = apkAsset.optString("digest", "");
+                if (!downloadUrl.startsWith("https://github.com/")) throw new IllegalStateException("Untrusted APK URL");
+                if (!digest.matches("sha256:[a-fA-F0-9]{64}")) throw new IllegalStateException("APK checksum unavailable");
+                String expectedHash = digest.substring(7).toLowerCase(java.util.Locale.US);
+                runOnUiThread(() -> new AlertDialog.Builder(this)
+                    .setTitle("E24 Hisab আপডেট")
+                    .setMessage("নতুন সংস্করণ " + latestVersion + " পাওয়া গেছে। এখন ডাউনলোড করে ইনস্টল করবেন?")
+                    .setNegativeButton("পরে", (dialog, which) -> dialog.dismiss())
+                    .setPositiveButton("আপডেট", (dialog, which) -> downloadAndInstallUpdate(downloadUrl, expectedHash))
+                    .show());
+            } catch (Exception e) {
+                Log.w("E24Updater", "Update check failed", e);
+                if (showUpToDate) runOnUiThread(() -> showUpdateMessage("এখন আপডেট চেক করা যাচ্ছে না। পরে আবার চেষ্টা করুন।"));
+            } finally {
+                if (connection != null) connection.disconnect();
+            }
+        });
+    }
+
+    private int compareVersions(String left, String right) {
+        String[] a = left.split("\\.");
+        String[] b = right.split("\\.");
+        int length = Math.max(a.length, b.length);
+        for (int i = 0; i < length; i++) {
+            int av = i < a.length ? parseVersionPart(a[i]) : 0;
+            int bv = i < b.length ? parseVersionPart(b[i]) : 0;
+            if (av != bv) return Integer.compare(av, bv);
+        }
+        return 0;
+    }
+
+    private int parseVersionPart(String value) {
+        String digits = value.replaceAll("[^0-9].*$", "");
+        try { return digits.isEmpty() ? 0 : Integer.parseInt(digits); }
+        catch (NumberFormatException ignored) { return 0; }
+    }
+
+    private void downloadAndInstallUpdate(String downloadUrl, String expectedHash) {
+        updateExecutor.execute(() -> {
+            HttpURLConnection connection = null;
+            try {
+                connection = (HttpURLConnection) new URL(downloadUrl).openConnection();
+                connection.setConnectTimeout(15000);
+                connection.setReadTimeout(30000);
+                connection.setInstanceFollowRedirects(true);
+                File updateDir = new File(getCacheDir(), "updates");
+                if (!updateDir.exists() && !updateDir.mkdirs()) throw new IllegalStateException("Cannot create update folder");
+                File apk = new File(updateDir, "e24-update.apk");
+                MessageDigest digest = MessageDigest.getInstance("SHA-256");
+                try (InputStream input = new BufferedInputStream(connection.getInputStream());
+                     FileOutputStream output = new FileOutputStream(apk)) {
+                    byte[] buffer = new byte[8192];
+                    int count;
+                    while ((count = input.read(buffer)) != -1) {
+                        digest.update(buffer, 0, count);
+                        output.write(buffer, 0, count);
+                    }
+                    output.flush();
+                }
+                StringBuilder actual = new StringBuilder();
+                for (byte value : digest.digest()) actual.append(String.format(java.util.Locale.US, "%02x", value & 0xff));
+                if (!expectedHash.equals(actual.toString())) {
+                    apk.delete();
+                    throw new SecurityException("Downloaded APK checksum mismatch");
+                }
+                if (!apk.isFile() || apk.length() == 0) throw new IllegalStateException("Empty APK");
+                pendingUpdateApk = apk;
+                runOnUiThread(this::installPendingUpdate);
+            } catch (Exception e) {
+                Log.e("E24Updater", "APK download failed", e);
+                runOnUiThread(() -> showUpdateMessage("আপডেট ডাউনলোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।"));
+            } finally {
+                if (connection != null) connection.disconnect();
+            }
+        });
+    }
+
+    private void installPendingUpdate() {
+        if (pendingUpdateApk == null || !pendingUpdateApk.isFile()) return;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !getPackageManager().canRequestPackageInstalls()) {
+            Intent settings = new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                Uri.parse("package:" + getPackageName()));
+            startActivityForResult(settings, REQUEST_INSTALL_PERMISSION);
+            return;
+        }
+        try {
+            Uri apkUri = FileProvider.getUriForFile(this, getPackageName() + ".provider", pendingUpdateApk);
+            Intent install = new Intent(Intent.ACTION_VIEW);
+            install.setDataAndType(apkUri, "application/vnd.android.package-archive");
+            install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            install.setClipData(android.content.ClipData.newUri(getContentResolver(), "E24 update", apkUri));
+            startActivity(install);
+        } catch (Exception e) {
+            Log.e("E24Updater", "Cannot launch package installer", e);
+            showUpdateMessage("ইনস্টলার খোলা যায়নি। আবার চেষ্টা করুন।");
+        }
+    }
+
+    private void showUpdateMessage(String message) {
+        if (!isFinishing()) new AlertDialog.Builder(this).setMessage(message).setPositiveButton("ঠিক আছে", null).show();
+    }
+
+    public static class AndroidAppUpdateBridge {
+        private final MainActivity activity;
+        AndroidAppUpdateBridge(MainActivity activity) { this.activity = activity; }
+        @JavascriptInterface
+        public void checkForUpdate() {
+            activity.runOnUiThread(() -> activity.checkForAppUpdate(true));
+        }
     }
 
     private boolean compressTransactionCameraImage(Uri imageUri) {
@@ -552,6 +725,11 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_INSTALL_PERMISSION) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || getPackageManager().canRequestPackageInstalls()) installPendingUpdate();
+            else showUpdateMessage("আপডেট ইনস্টল করতে এই অ্যাপের জন্য Install unknown apps অনুমতি চালু করতে হবে।");
+            return;
+        }
         if (requestCode == REQUEST_TRANSACTION_IMAGE) {
             Uri selected = resultCode == RESULT_OK && data != null ? data.getData() : null;
             if (selected == null && resultCode == RESULT_OK) selected = transactionCameraUri;
