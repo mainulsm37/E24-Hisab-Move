@@ -258,10 +258,10 @@ public class MainActivity extends Activity {
             contentParams.bottomMargin = bottomInset;
             webView.setLayoutParams(contentParams);
 
-            FrameLayout.LayoutParams statusParams =
+            FrameLayout.LayoutParams statusBarInsetParams =
                 (FrameLayout.LayoutParams) statusBarBackground.getLayoutParams();
-            statusParams.height = topInset;
-            statusBarBackground.setLayoutParams(statusParams);
+            statusBarInsetParams.height = topInset;
+            statusBarBackground.setLayoutParams(statusBarInsetParams);
 
             FrameLayout.LayoutParams bottomParams =
                 (FrameLayout.LayoutParams) navigationBarBackground.getLayoutParams();
