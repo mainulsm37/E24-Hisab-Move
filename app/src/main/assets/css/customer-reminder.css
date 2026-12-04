@@ -159,9 +159,16 @@
   min-height: 0 !important;
   overflow: visible !important;
 }
+/* Match screenshot/design-1: flexible blank area keeps actions near the footer. */
+.screen-body:has(#page-16.active-page) #page-16.e24-customer-reminder-page {
+  flex: 1 0 auto !important;
+  min-height: 100% !important;
+  box-sizing: border-box !important;
+}
 #page-16 .e24-reminder-spacer {
-  flex: 0 0 14px !important;
-  min-height: 14px !important;
+  display: block !important;
+  flex: 1 1 auto !important;
+  min-height: 170px !important;
 }
 #page-16 .e24-reminder-bottom {
   flex: 0 0 auto !important;
