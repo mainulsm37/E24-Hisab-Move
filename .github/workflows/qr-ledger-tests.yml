@@ -1,0 +1,26 @@
+name: QR API Ledger Tests
+
+on:
+  pull_request:
+    paths:
+      - "cloudflare/e24-qr-api/**"
+      - ".github/workflows/qr-ledger-tests.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "cloudflare/e24-qr-api/**"
+      - ".github/workflows/qr-ledger-tests.yml"
+
+jobs:
+  ledger-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cloudflare/e24-qr-api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
