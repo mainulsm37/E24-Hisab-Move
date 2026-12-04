@@ -3712,20 +3712,38 @@ window.e24BackFromTransaction = () => {
   async function e24ReferralRequest(path, options = {}) {
     if (!e24Auth.currentUser) throw new Error("AUTH_REQUIRED");
     const token = await e24Auth.currentUser.getIdToken();
-    const response = await fetch(E24_PAYMENT_API + path, {
-      method: options.method || "GET",
-      headers: {
-        Authorization: "Bearer " + token,
-        "Content-Type": "application/json",
-      },
-      body: options.body ? JSON.stringify(options.body) : undefined,
-    });
+    let response;
+    try {
+      response = await fetch(E24_PAYMENT_API + path, {
+        method: options.method || "GET",
+        headers: {
+          Authorization: "Bearer " + token,
+          "Content-Type": "application/json",
+        },
+        body: options.body ? JSON.stringify(options.body) : undefined,
+      });
+    } catch (err) {
+      const networkError = new Error("REFERRAL_NETWORK_ERROR");
+      networkError.e24ApiDiagnostic = {
+        path,
+        status: 0,
+        code: (err && err.name) || "NETWORK_ERROR",
+      };
+      throw networkError;
+    }
     let result = {};
     try {
       result = await response.json();
     } catch (_) {}
-    if (!response.ok || result.success !== true)
-      throw new Error(result.error || "REFERRAL_API_NOT_READY");
+    if (!response.ok || result.success !== true) {
+      const apiError = new Error(result.error || "REFERRAL_API_NOT_READY");
+      apiError.e24ApiDiagnostic = {
+        path,
+        status: response.status,
+        code: result.error || "REFERRAL_API_NOT_READY",
+      };
+      throw apiError;
+    }
     return result;
   }
   document.addEventListener("click", async (e) => {
@@ -3787,9 +3805,11 @@ window.e24BackFromTransaction = () => {
       codeBox.textContent = "—";
       countBox.textContent = "০";
       bonusBox.textContent = "৳ ০";
-      status.textContent =
-        "Referral সুবিধা চালু করতে সার্ভার আপডেট করতে হবে।";
-      console.warn("Referral panel load failed:", err.message);
+      const apiDiagnostic = e24FormatApiDiagnostic(err);
+      status.textContent = apiDiagnostic
+        ? "Referral লোড হয়নি · " + apiDiagnostic
+        : "Referral সুবিধা চালু করতে সার্ভার আপডেট করতে হবে।";
+      console.warn("Referral panel load failed:", err.message, err.e24ApiDiagnostic || "");
     }
   }
   function e24AuthMessage(err) {
