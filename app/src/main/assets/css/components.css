@@ -7269,3 +7269,9 @@ body.e24-long-page #page-10 .purchase-page-content {
 .bottom-nav .nav-item:active i {
   transform: none !important;
 }
+
+
+/* QR Payment footer alignment: move the complete menu content slightly lower. */
+.bottom-nav .nav-item {
+  transform: translateY(3px) !important;
+}
