@@ -1,34 +1,48 @@
-<div class="app-page e24-customer-reminder-page" id="page-16">
-  <section class="e24-reminder-customer-card">
-    <div class="e24-reminder-customer-main">
-      <div class="e24-reminder-avatar" id="e24-reminder-avatar"><i class="fa-solid fa-user"></i></div>
-      <div class="e24-reminder-customer-meta">
-        <strong id="e24-reminder-customer-name">গ্রাহক নির্বাচন করুন</strong>
-        <span class="e24-reminder-due-label">পাবো <strong id="e24-reminder-due">৳ ০</strong></span>
+<!-- PAGE 12 / STEP 1: Customer report screen wrapper. -->
+<div class="app-page e24-customer-report-page" id="page-12">
+  <div class="e24-report-content">
+    <!-- STEP 2: Keep reminder, share controls, and column headings fixed at the top. -->
+    <div class="e24-report-sticky-top">
+      <div class="e24-report-actions-row">
+        <div class="e24-report-reminder-wrap">
+          <button type="button" class="e24-report-reminder" id="e24-report-reminder">
+            <i class="fa-regular fa-bell" aria-hidden="true"></i>
+            <span>মেসেজ পাঠান</span>
+          </button>
+        </div>
+        <div class="e24-report-share-wrap">
+          <div class="e24-report-share-row">
+        <span class="e24-report-share-label">রিপোর্ট শেয়ার</span>
+        <label class="e24-report-switch" aria-label="রিপোর্ট শেয়ার চালু বা বন্ধ করুন">
+          <input type="checkbox" id="e24-report-share-toggle" checked>
+          <span class="e24-report-switch-slider"></span>
+        </label>
+        <button type="button" class="e24-report-share-button" id="e24-report-share-button">
+          <i class="fa-solid fa-share-nodes" aria-hidden="true"></i> শেয়ার করুন
+        </button>
+          </div>
+        </div>
       </div>
-      <div class="e24-reminder-last-wrap"><span>সর্বশেষ লেনদেন</span><strong id="e24-reminder-last-tx">—</strong></div>
+      <!-- STEP 3: Fixed table headings; transaction rows scroll below. -->
+      <table class="e24-report-header-table" aria-hidden="true">
+        <thead><tr><th>লেনদেনের বিবরণ</th><th>বিক্রি করলাম</th><th>জমা নিলাম</th></tr></thead>
+      </table>
     </div>
-  </section>
-  <section class="e24-reminder-payment-card">
-    <div class="e24-reminder-payment-main" id="e24-reminder-message-preview">
-      <strong>বাকি <span id="e24-reminder-payment-due">৳ ০</span></strong>
-      <span id="e24-reminder-business-name">E24 Hisab</span>
-      <a id="e24-reminder-pay-link" href="#" hidden></a>
+    <!-- STEP 4: Only this middle transaction list is vertically scrollable. -->
+    <div class="e24-report-table-wrap" aria-label="লেনদেনের তালিকা">
+      <table class="e24-report-ledger" aria-label="গ্রাহকের লেনদেন রিপোর্ট">
+        <tbody id="customer-report-rows">
+          <tr><td class="e24-report-empty" colspan="3">কোনো লেনদেন নেই</td></tr>
+        </tbody>
+      </table>
     </div>
-    <div class="e24-reminder-payment-footer">
-      <span id="e24-reminder-business-phone"></span>
-      <button type="button" id="e24-reminder-copy" class="e24-reminder-copy" onclick="window.e24CopyCustomerReminder()"><i class="fa-regular fa-copy"></i><span>কপি লিংক</span></button>
+    <!-- STEP 5: Keep the totals row fixed above the app bottom navigation. -->
+    <div class="e24-report-sticky-total">
+      <table class="e24-report-total-table" aria-label="মোট লেনদেন">
+        <tfoot id="customer-report-total">
+          <tr class="e24-report-total"><td class="e24-report-total-label">মোট</td><td class="e24-report-gave">০</td><td class="e24-report-got">০</td></tr>
+        </tfoot>
+      </table>
     </div>
-  </section>
-  <div class="e24-reminder-spacer" aria-hidden="true"></div>
-  <section class="e24-reminder-bottom">
-    <p class="e24-reminder-prompt">মেসেজ পাঠাতে ট্যাপ করুন।</p>
-    <div class="e24-reminder-actions">
-      <button type="button" class="e24-reminder-send" onclick="window.e24OpenSmsCenterFromReminder()">
-        <i class="fa-regular fa-envelope"></i><span>মেসেজ পাঠান<small>অবশিষ্ট: <b id="e24-reminder-sms-balance">০</b></small></span>
-      </button>
-      <button type="button" class="e24-reminder-share" onclick="window.e24ShareCustomerReminder()"><i class="fa-solid fa-share"></i><span>শেয়ার করি</span></button>
-    </div>
-    <div class="e24-reminder-buy-wrap"><button type="button" class="e24-reminder-buy" onclick="switchPage('17')"><span>মেসেজ কিনুন</span><i class="fa-solid fa-arrow-right"></i></button></div>
-  </section>
+  </div>
 </div>
