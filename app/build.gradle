@@ -11,8 +11,8 @@ android {
         applicationId 'com.e24hisab'
         minSdk 23
         targetSdk 35
-        versionCode 3
-        versionName '1.1.1'
+        versionCode providers.gradleProperty('e24VersionCode').getOrElse('3').toInteger()
+        versionName providers.gradleProperty('e24VersionName').getOrElse('1.1.1')
     }
 
     signingConfigs {
