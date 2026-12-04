@@ -655,3 +655,20 @@ body.e24-qr-liveness-active .e24-qr-wizard{overflow:visible!important}
   margin-right: -13px !important;
   box-sizing: border-box;
 }
+
+
+/* QR Payment: keep the scroll gesture, but hide the scrollbar beside the fixed footer. */
+.screen-body:has(#page-15.active-page) {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+.screen-body:has(#page-15.active-page)::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* Add a little breathing room below the app header on the QR page. */
+.e24-qr-page {
+  padding-top: 10px !important;
+}
