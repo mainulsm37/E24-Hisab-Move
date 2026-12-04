@@ -1,0 +1,334 @@
+function e24ReadSettings() {
+  try {
+    return JSON.parse(localStorage.getItem("e24-app-settings") || "{}");
+  } catch (_) {
+    return {};
+  }
+}
+let e24PendingProfilePhoto = null;
+window.e24OrgName = "";
+function e24SetProfilePhotoPreview(dataUrl) {
+  const preview = document.getElementById("e24-profile-photo-preview");
+  if (!preview) return;
+  preview.innerHTML = "";
+  if (dataUrl) {
+    const img = document.createElement("img");
+    img.src = dataUrl;
+    img.alt = "প্রোফাইল ছবি";
+    img.style.cssText = "width:100%;height:100%;object-fit:cover";
+    preview.appendChild(img);
+  } else preview.innerHTML = '<i class="fa-solid fa-user"></i>';
+}
+function e24PrepareProfilePhoto(file) {
+  return new Promise((resolve, reject) => {
+    if (!file || !file.type || !file.type.startsWith("image/"))
+      return reject(new Error("INVALID_IMAGE"));
+    if (file.size > 5 * 1024 * 1024) return reject(new Error("FILE_TOO_LARGE"));
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("READ_FAILED"));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("IMAGE_FAILED"));
+      img.onload = () => {
+        const scale = Math.min(1, 256 / Math.max(img.width, img.height)),
+          canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        let quality = 0.78,
+          data = canvas.toDataURL("image/jpeg", quality);
+        while (data.length > 320000 && quality > 0.35) {
+          quality -= 0.08;
+          data = canvas.toDataURL("image/jpeg", quality);
+        }
+        if (data.length > 320000) return reject(new Error("IMAGE_TOO_LARGE"));
+        resolve(data);
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+function e24SetupSettings() {
+  e24RenderPaymentSettings();
+  const s = e24ReadSettings(),
+    dark = document.getElementById("e24-settings-dark"),
+    notice = document.getElementById("e24-settings-notifications"),
+    language = document.getElementById("e24-settings-language"),
+    restore = document.getElementById("e24-restore-file"),
+    photoInput = document.getElementById("e24-profile-photo-file");
+  if (dark) {
+    dark.checked = !!s.dark;
+    dark.onchange = () => {
+      const v = e24ReadSettings();
+      v.dark = dark.checked;
+      localStorage.setItem("e24-app-settings", JSON.stringify(v));
+      document
+        .querySelector(".phone-screen")
+        ?.classList.toggle("e24-dark", dark.checked);
+    };
+  }
+  if (notice) {
+    notice.checked = s.notifications !== false;
+    notice.onchange = () => {
+      const v = e24ReadSettings();
+      v.notifications = notice.checked;
+      localStorage.setItem("e24-app-settings", JSON.stringify(v));
+      showToast("নোটিফিকেশন পছন্দ সংরক্ষিত হয়েছে");
+    };
+  }
+  if (language) {
+    language.value = "bn";
+    language.onchange = () => showToast("বর্তমানে বাংলা ভাষা চালু আছে");
+  }
+  if (photoInput)
+    photoInput.addEventListener("change", async () => {
+      const file = photoInput.files && photoInput.files[0];
+      if (!file) return;
+      try {
+        e24PendingProfilePhoto = await e24PrepareProfilePhoto(file);
+        e24SetProfilePhotoPreview(e24PendingProfilePhoto);
+        showToast("ছবি প্রস্তুত হয়েছে। প্রোফাইল সংরক্ষণ করুন।");
+      } catch (err) {
+        photoInput.value = "";
+        showToast(
+          err.message === "FILE_TOO_LARGE"
+            ? "ছবির ফাইল ৫ MB-এর কম হতে হবে।"
+            : "ছবিটি ব্যবহার করা যাচ্ছে না। অন্য ছবি দিন।",
+        );
+      }
+    });
+  document
+    .querySelector(".phone-screen")
+    ?.classList.toggle("e24-dark", !!s.dark);
+  if (restore) restore.addEventListener("change", e24RestoreBackup);
+}
+
+// Delegate the profile-save click so it also works if the settings fragment
+// is inserted or rebuilt after the initial settings setup.
+document.addEventListener("click", (event) => {
+  const target = event.target;
+  const button = target && target.closest
+    ? target.closest("#e24-save-profile")
+    : null;
+  if (!button) return;
+  event.preventDefault();
+  e24SaveProfile().catch((error) => {
+    console.error('E24 profile save handler failed:', error);
+    showToast('প্রোফাইল সংরক্ষণ হয়নি: ' + (error.code || error.message || 'অজানা সমস্যা'));
+  });
+});
+
+async function e24SaveProfile() {
+  let saveButton = null;
+  try {
+    const user = firebase.auth().currentUser;
+    if (!user) {
+      showToast("আগে লগইন করুন");
+      return;
+    }
+    const store = firebase.firestore();
+    const name = (document.getElementById("e24-settings-name")?.value || "").trim();
+    const mobile = (document.getElementById("e24-settings-mobile")?.value || "").trim();
+    const organizationName = (document.getElementById("e24-settings-organization")?.value || "").trim();
+    saveButton = document.getElementById("e24-save-profile");
+    if (saveButton) {
+      saveButton.disabled = true;
+      saveButton.textContent = "সংরক্ষণ হচ্ছে...";
+    }
+    const profileRef = store.collection("users").doc(user.uid);
+    await user.getIdToken(true);
+    const profileData = {
+      email: user.email || "",
+      emailVerified: !!user.emailVerified,
+      name,
+      mobile,
+      organizationName,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+    };
+    if (e24PendingProfilePhoto) profileData.profilePhotoData = e24PendingProfilePhoto;
+    await profileRef.set(profileData, { merge: true });
+    const saved = await profileRef.get({ source: "server" });
+    if (!saved.exists) throw new Error("PROFILE_NOT_FOUND_AFTER_SAVE");
+    const verified = saved.data() || {};
+    if ((verified.name || "") !== name || (verified.mobile || "") !== mobile ||
+        (verified.organizationName || "") !== organizationName) {
+      throw new Error("PROFILE_SAVE_NOT_VERIFIED");
+    }
+    document.getElementById("e24-settings-name").value = verified.name || "";
+    document.getElementById("e24-settings-mobile").value = verified.mobile || "";
+    document.getElementById("e24-settings-organization").value = verified.organizationName || "";
+    if (verified.profilePhotoData) e24SetProfilePhotoPreview(verified.profilePhotoData);
+    window.e24OrgName = (verified.organizationName || "").trim();
+    e24PendingProfilePhoto = null;
+    switchPage("1");
+    showToast("প্রোফাইল সংরক্ষিত হয়েছে");
+  } catch (e) {
+    console.error("E24 profile save failed:", e);
+    showToast("প্রোফাইল সংরক্ষণ হয়নি: " + (e.code || e.message || "অজানা সমস্যা"));
+  } finally {
+    if (saveButton) {
+      saveButton.disabled = false;
+      saveButton.textContent = "প্রোফাইল সংরক্ষণ";
+    }
+  }
+}
+async function e24GetReauthenticatedUser() {
+  const user = firebase.auth().currentUser;
+  const currentPassword = document.getElementById("e24-account-current-password")?.value || "";
+  if (!user || !user.email) throw new Error("AUTH_REQUIRED");
+  if (!currentPassword) throw new Error("CURRENT_PASSWORD_REQUIRED");
+  const credential = firebase.auth.EmailAuthProvider.credential(user.email, currentPassword);
+  await user.reauthenticateWithCredential(credential);
+  return user;
+}
+async function e24ChangeEmail() {
+  const emailField = document.getElementById("e24-account-new-email");
+  const email = (emailField?.value || "").trim().toLowerCase();
+  if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return showToast("সঠিক নতুন Email লিখুন");
+  const button = document.getElementById("e24-account-change-email");
+  if (button) button.disabled = true;
+  try {
+    const user = await e24GetReauthenticatedUser();
+    if (email === String(user.email || "").toLowerCase()) throw new Error("EMAIL_UNCHANGED");
+    await user.updateEmail(email);
+    await firebase.firestore().collection("users").doc(user.uid).set({ email, emailVerified: !!user.emailVerified }, { merge: true });
+    const display = document.getElementById("e24-account-email");
+    if (display) display.textContent = user.email || email;
+    if (emailField) emailField.value = "";
+    const current = document.getElementById("e24-account-current-password");
+    if (current) current.value = "";
+    showToast("Email পরিবর্তন হয়েছে। নতুন Email যাচাই করুন।");
+  } catch (e) {
+    console.error("E24 admin email update failed:", e);
+    const messages = {
+      "auth/requires-recent-login": "পুনরায় লগইন করে আবার চেষ্টা করুন।",
+      "auth/email-already-in-use": "এই Email দিয়ে আগে থেকেই অ্যাকাউন্ট আছে।",
+      "auth/invalid-email": "Email address সঠিক নয়।",
+      EMAIL_UNCHANGED: "এটি আপনার বর্তমান Email।",
+      CURRENT_PASSWORD_REQUIRED: "বর্তমান Password লিখুন।",
+      AUTH_REQUIRED: "আগে লগইন করুন।"
+    };
+    showToast(messages[e.code || e.message] || "Email পরিবর্তন করা যায়নি।");
+  } finally { if (button) button.disabled = false; }
+}
+async function e24ChangePassword() {
+  const next = document.getElementById("e24-account-new-password")?.value || "";
+  const confirmNext = document.getElementById("e24-account-confirm-password")?.value || "";
+  if (next.length < 6) return showToast("নতুন Password কমপক্ষে ৬ অক্ষরের হতে হবে");
+  if (next !== confirmNext) return showToast("নতুন Password ও Confirm Password মিলছে না");
+  const button = document.getElementById("e24-account-change-password");
+  if (button) button.disabled = true;
+  try {
+    const user = await e24GetReauthenticatedUser();
+    await user.updatePassword(next);
+    ["e24-account-current-password", "e24-account-new-password", "e24-account-confirm-password"].forEach(id => {
+      const field = document.getElementById(id); if (field) field.value = "";
+    });
+    showToast("Password সফলভাবে পরিবর্তন হয়েছে");
+  } catch (e) {
+    console.error("E24 admin password update failed:", e);
+    const messages = {
+      "auth/wrong-password": "বর্তমান Password সঠিক নয়।",
+      "auth/invalid-credential": "বর্তমান Password সঠিক নয়।",
+      "auth/requires-recent-login": "পুনরায় লগইন করে আবার চেষ্টা করুন।",
+      CURRENT_PASSWORD_REQUIRED: "বর্তমান Password লিখুন。",
+      AUTH_REQUIRED: "আগে লগইন করুন。"
+    };
+    showToast(messages[e.code || e.message] || "Password পরিবর্তন করা যায়নি।");
+  } finally { if (button) button.disabled = false; }
+}
+function e24ExportBackup() {
+  const backupContext = window.E24BackupContext;
+  const currentUser = backupContext?.currentUser || window.E24NotificationContext?.currentUser || firebase.auth().currentUser;
+  const backupData = backupContext?.data || window.db;
+  if (!currentUser || !backupData) return showToast("আগে লগইন করুন");
+  try {
+    const payload = {
+      app: "E24 Hisab",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      data: backupData,
+    };
+    const json = JSON.stringify(payload, null, 2);
+    const filename =
+      "e24-hisab-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+    // Android WebView downloads Blob URLs unreliably; use the native save-file picker.
+    if (
+      window.AndroidBackup &&
+      typeof window.AndroidBackup.saveBackup === "function"
+    ) {
+      window.AndroidBackup.saveBackup(json, filename);
+      return;
+    }
+    const blob = new Blob([json], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob),
+      a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.style.display = "none";
+    a.rel = "noopener";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    // Do not revoke the Blob URL immediately; mobile browsers need time to start the download.
+    window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+    showToast("Backup ফাইল ডাউনলোড শুরু হয়েছে");
+  } catch (err) {
+    console.error("E24 backup export failed:", err);
+    showToast("Backup তৈরি করা যায়নি। আবার চেষ্টা করুন।");
+  }
+}
+// Expose this IIFE-scoped handler for the Data Settings inline button.
+window.e24ExportBackup = e24ExportBackup;
+
+// Delegate the backup button because Settings markup is injected dynamically.
+document.addEventListener("click", (event) => {
+  const button = event.target && event.target.closest
+    ? event.target.closest("#e24-export-backup")
+    : null;
+  if (!button) return;
+  event.preventDefault();
+  e24ExportBackup();
+});
+
+async function e24RestoreBackup(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  try {
+    const parsed = JSON.parse(await file.text());
+    if (parsed?.app && parsed.app !== "E24 Hisab")
+      throw new Error("INVALID_BACKUP_APP");
+    if (parsed?.version && Number(parsed.version) !== 1)
+      throw new Error("UNSUPPORTED_BACKUP_VERSION");
+    const data = parsed?.data || parsed;
+    if (!data || !Array.isArray(data.customers) || !Array.isArray(data.transactions))
+      throw new Error("INVALID_BACKUP_DATA");
+    const backupContext = window.E24BackupContext;
+    if (!backupContext || typeof backupContext.restore !== "function")
+      throw new Error("RESTORE_SERVICE_UNAVAILABLE");
+    if (!backupContext.currentUser)
+      throw new Error("AUTH_REQUIRED");
+    if (!confirm("বর্তমান হিসাবের ডাটা Backup-এর ডাটা দিয়ে প্রতিস্থাপন করবেন? আগে Backup রাখা ভালো।")) {
+      e.target.value = "";
+      return;
+    }
+    await backupContext.restore(data);
+    showToast("Backup Restore সম্পন্ন হয়েছে");
+  } catch (err) {
+    console.error("E24 backup restore failed:", err);
+    showToast("Backup ফাইলটি সঠিক নয় অথবা Restore করা যায়নি");
+  } finally {
+    e.target.value = "";
+  }
+}
+
+window.e24SetupSettings = e24SetupSettings;
+window.e24SaveProfile = e24SaveProfile;
+window.e24ChangeEmail = e24ChangeEmail;
+window.e24ChangePassword = e24ChangePassword;
+window.e24ExportBackup = e24ExportBackup;
+window.e24RestoreBackup = e24RestoreBackup;

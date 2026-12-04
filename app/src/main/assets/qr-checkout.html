@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#087a4b">
+<title>E24 Hisab · Demo QR Payment</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;color:#183329;background:#f2f7f4}*{box-sizing:border-box}body{margin:0;padding:24px 14px}.wrap{max-width:460px;margin:24px auto;background:#fff;border:1px solid #e1ece5;border-radius:22px;padding:24px;box-shadow:0 12px 38px #143c2410}.brand{font-weight:800;color:#087a4b;font-size:14px;letter-spacing:.04em}.pill{display:inline-block;background:#fff2d8;color:#865500;border-radius:30px;padding:5px 10px;font-size:12px;font-weight:700;margin-top:12px}h1{font-size:23px;margin:14px 0 6px}.muted{color:#65766c;font-size:14px;line-height:1.55}.business{background:#f4faf6;border:1px solid #e1eee5;padding:14px;border-radius:14px;margin:18px 0}.business b{display:block;font-size:18px}.business small{color:#64776c}.field{display:block;font-weight:650;font-size:14px;margin:15px 0}.field input,.field select{display:block;width:100%;margin-top:7px;padding:13px;border:1px solid #cddbd1;border-radius:11px;font:inherit;background:#fff}.btn{width:100%;border:0;border-radius:12px;padding:14px;background:#087a4b;color:white;font:inherit;font-weight:750;cursor:pointer;margin-top:12px}.btn:disabled{opacity:.55;cursor:wait}.notice{font-size:12px;color:#865500;background:#fff8e8;border-radius:10px;padding:11px;line-height:1.5;margin-top:16px}.result{margin-top:18px;border:1px solid #dce9df;border-radius:14px;padding:16px}.result h2{margin:0 0 8px;font-size:20px}.result strong{font-size:25px}.hidden{display:none!important}.error{color:#a12b2b;font-size:13px;margin-top:12px}.foot{text-align:center;color:#7b8980;font-size:12px;margin:18px 0 0}
+</style>
+</head>
+<body>
+<main class="wrap">
+<div class="brand">E24 HISAB · TALLYPAY QR</div>
+<div class="pill">TEST MODE · REAL MONEY IS NOT TRANSFERRED</div>
+<h1>QR পেমেন্ট</h1>
+<p class="muted">এখানে API ছাড়াই bKash, Nagad ও Bank-এর পেমেন্ট ফ্লো পরীক্ষা করুন। সফল, ব্যর্থ ও অপেক্ষমাণ—তিনটি ফলাফলই বেছে নেওয়া যাবে। বাস্তব টাকা লেনদেন হয় না।</p>
+<section id="business" class="business"><span class="muted">ব্যবসার তথ্য লোড হচ্ছে…</span></section>
+<form id="pay-form" class="hidden">
+<label class="field">পেমেন্টের পরিমাণ (৳)<input id="amount" type="number" min="1" max="1000000" step="0.01" placeholder="যেমন ৫০০" required></label>
+<label class="field">টেস্ট পেমেন্ট মাধ্যম<select id="method" required><option value="BKASH_DEMO">বিকাশ · Test</option><option value="NAGAD_DEMO">নগদ · Test</option><option value="BANK_DEMO">ব্যাংক · Test</option></select></label>
+<label class="field">টেস্ট ফলাফল নির্বাচন করুন<select id="test-outcome" required><option value="SUCCESS">সফল পেমেন্ট (SUCCESS)</option><option value="FAILED">ব্যর্থ পেমেন্ট (FAILED)</option><option value="PENDING">অপেক্ষমাণ পেমেন্ট (PENDING)</option></select></label>
+<button id="pay" class="btn" type="submit">টেস্ট পেমেন্ট চালান</button>
+</form>
+<div id="error" class="error" role="alert"></div>
+<section id="receipt" class="result hidden" aria-live="polite"></section>
+<div class="notice">সতর্কতা: এই পেজে কোনো আসল টাকা কাটা, গ্রহণ, SMS Wallet ক্রেডিট বা ব্যবসার ব্যালেন্স পরিবর্তন হয় না। Demo ফলাফল শুধু পরীক্ষার জন্য সংরক্ষিত হয়।</div>
+<p class="foot">নিরাপদ Demo Checkout · E24 Hisab</p>
+</main>
+<script>
+(function(){
+const API="https://e24-qr-api.ah0788767.workers.dev";
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+const ref=params.get("ref")||"";
+let account=null;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>"৳"+Number(n||0).toLocaleString("bn-BD",{minimumFractionDigits:2,maximumFractionDigits:2});
+async function request(path,body){const response=await fetch(API+path,{method:body?"POST":"GET",headers:{"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"REQUEST_FAILED");return data;}
+function showError(message){$("error").textContent=message;}
+function showReceipt(payment){const success=payment.status==="SUCCESS";$("receipt").classList.remove("hidden");$("receipt").innerHTML='<h2>'+(success?"Demo পেমেন্ট সফল":"Demo পেমেন্ট "+(payment.status==="FAILED"?"ব্যর্থ":"অপেক্ষমাণ"))+'</h2><strong>'+money(payment.amount)+'</strong><p class="muted">ব্যবসা: '+esc(payment.businessName||account?.businessName||"")+'</p><p class="muted">Payment ID: '+esc(payment.paymentId)+'</p><p class="muted">মাধ্যম: '+esc(payment.method||"Demo")+'</p><p><b>স্ট্যাটাস: '+esc(payment.status)+'</b></p><p class="muted">এটি Demo রসিদ; কোনো বাস্তব অর্থ লেনদেন হয়নি।</p>'+(payment.status==="FAILED"?'<button class="btn" id="retry">আবার চেষ্টা করুন</button>':'');
+const retry=$("retry");if(retry)retry.addEventListener("click",()=>{$("receipt").classList.add("hidden");$("pay-form").classList.remove("hidden");const pay=$("pay");pay.disabled=false;pay.textContent="Demo Pay করুন";});}
+async function init(){if(!/^E24APP-[A-Z0-9]{12}$/.test(ref)){showError("QR রেফারেন্স সঠিক নয়। ব্যবসার QR আবার স্ক্যান করুন।");$("business").innerHTML="<b>QR পাওয়া যায়নি</b>";return;}
+try{const result=await request("/public/qr/"+encodeURIComponent(ref));account=result.account;$("business").innerHTML='<b>'+esc(account.businessName)+'</b><small>'+esc(account.businessType||"ব্যবসা")+' · '+esc(account.accountId)+'</small><div class="muted">অনুমোদিত ব্যবসা অ্যাকাউন্ট</div>';$("pay-form").classList.remove("hidden");}
+catch(error){$("business").innerHTML="<b>QR অ্যাকাউন্ট পাওয়া যায়নি</b>";showError("এই QR নিষ্ক্রিয় বা খুঁজে পাওয়া যায়নি। ("+error.message+")");}}
+$("pay-form").addEventListener("submit",async e=>{e.preventDefault();showError("");const amount=Number($("amount").value),method=$("method").value;if(!Number.isFinite(amount)||amount<1||amount>1000000){showError("১ থেকে ১০,০০,০০০ টাকার মধ্যে সঠিক পরিমাণ লিখুন।");return;}
+const button=$("pay");button.disabled=true;button.textContent="Demo Payment হচ্ছে…";
+try{const created=await request("/public/pay/"+encodeURIComponent(ref)+"/session",{amount,method});const result=await request("/public/pay/session/"+encodeURIComponent(created.payment.paymentId)+"/confirm",{testOutcome:$("test-outcome").value});showReceipt({...created.payment,...result.payment,method});$("pay-form").classList.add("hidden");}
+catch(error){showError("পেমেন্ট সম্পন্ন হয়নি: "+error.message);button.disabled=false;button.textContent="আবার Demo Pay করুন";}});
+init();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+/* 6. Message Center (মেসেজ সেন্টার) */
+.msg-type-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.msg-tab {
+  border: none;
+  padding: 5px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 11px;
+  background: #e0e0e0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.msg-tab.active {
+  background: var(--primary-green);
+  color: #fff;
+}
+.msg-tab.green-tab {
+  background: #25d366;
+  color: #fff;
+}
+.message-preview-box {
+  background: #e8f0fe;
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 10px;
+  line-height: 1.3;
+  color: #1967d2;
+  border-left: 3px solid var(--accent-blue);
+}
+
+.sms-wallet-panel {
+  background: #fff;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 10px;
+  margin: 9px 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+.sms-test-badge {
+  display: inline-block;
+  background: #fff3cd;
+  color: #856404;
+  border: 1px solid #ffe08a;
+  border-radius: 20px;
+  padding: 3px 8px;
+  font-size: 10px;
+  font-weight: 700;
+}
+.sms-wallet-balance {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+.sms-wallet-balance strong {
+  font-size: 22px;
+  color: var(--primary-green);
+}
+.sms-wallet-note {
+  font-size: 10px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+.sms-wallet-panel select.form-input {
+  width: 100%;
+  background: #fff;
+}
+.sms-wallet-panel input.form-input,
+.sms-wallet-panel textarea.form-input {
+  width: 100%;
+  box-sizing: border-box;
+}
+#sms-customer-search {
+  width: 100%;
+  box-sizing: border-box;
+}
+#sms-customer-select {
+  width: 100%;
+  box-sizing: border-box;
+}
+.sms-wallet-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin-top: 8px;
+}
+.sms-wallet-actions .btn {
+  font-size: 11px;
+  padding: 8px 5px;
+}
+.sms-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+#sms-history-list {
+  max-height: 240px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 3px;
+  scrollbar-width: thin;
+}
+.sms-history-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 8px;
+  background: #f8f9fa;
+  border-radius: 7px;
+  font-size: 10px;
+}
+.sms-admin-request {
+  border: 1px dashed #d6a84b;
+  border-radius: 8px;
+  padding: 8px;
+  margin-top: 7px;
+  font-size: 11px;
+}
+.sms-admin-request button {
+  margin-top: 6px;
+}
+
+/* E24 Page 17 — Tally message packages */
+#dynamic-app-bar.e24-pack-app-bar{background:#fff!important;color:#17211b!important;box-shadow:0 1px 3px rgba(0,0,0,.08);min-height:62px}
+#dynamic-app-bar.e24-pack-app-bar .e24-pack-header-title{font-size:18px;font-weight:700;color:#17211b;white-space:nowrap}
+#dynamic-app-bar.e24-pack-app-bar .e24-pack-report{border:0;border-radius:22px;background:#e5f1e8;color:#087a35;padding:8px 13px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px}
+#dynamic-app-bar.e24-pack-app-bar .e24-pack-back{border:0;background:transparent;color:#17211b;padding:0 8px 0 0;font-size:20px}
+.e24-message-packs-page{display:flex;flex-direction:column;background:#fff;min-height:100%;padding:0 0 18px;box-sizing:border-box}
+.e24-pack-balance{height:52px;min-height:52px;background:#f4f5f7;display:flex;align-items:center;justify-content:space-between;padding:0 18px;color:#475569;font-size:14px;font-weight:500}
+.e24-pack-balance strong{font-size:16px;color:#475569;font-weight:700}
+.e24-pack-content{flex:1;overflow-y:auto;padding:16px 16px 24px}
+.e24-pack-heading{font-size:16px;line-height:1.45;font-weight:700;margin:0 0 14px;color:#334155}
+.e24-pack-list{display:flex;flex-direction:column;gap:14px;padding:0}
+.e24-pack-card{position:relative;width:100%;min-height:94px;border:0;border-radius:12px;background:#f6f7f9;padding:15px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;color:#1e293b;cursor:pointer;overflow:hidden;transition:transform .12s ease,background-color .2s ease,box-shadow .2s ease}
+.e24-pack-card:hover{background:#f1f3f6;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.e24-pack-card:active{transform:scale(.99)}
+.e24-pack-left{display:flex;align-items:center;gap:12px;min-width:0;padding-right:4px}
+.e24-pack-icon{position:relative;width:34px;height:30px;flex:0 0 34px;border:2px solid #087a35;border-radius:7px;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:0 6px;color:transparent}
+.e24-pack-icon:after{content:"";position:absolute;bottom:-6px;left:6px;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid #087a35}
+.e24-pack-icon i{font-size:0}
+.e24-pack-icon:before{content:"";height:2px;width:100%;background:#d69b28;border-radius:2px;box-shadow:0 6px 0 #d69b28}
+.e24-pack-info{display:flex;flex-direction:column;gap:4px;min-width:0}
+.e24-pack-info strong{font-size:15px;line-height:1.4;font-weight:700;white-space:nowrap}
+.e24-pack-info small{font-size:13px;color:#64748b;font-weight:500}
+.e24-pack-price{flex:0 0 auto;align-self:flex-end;margin-top:24px;background:#087a35;color:#fff;border-radius:22px;padding:7px 14px;font-size:15px;font-weight:700;white-space:nowrap}
+.e24-pack-tag{position:absolute;top:0;right:0;background:#facc15;color:#1e293b;border-bottom-left-radius:10px;padding:3px 9px 4px 11px;font-size:10px;font-weight:700;line-height:1.2}
+.e24-pack-tag-best{background:#facc15}
+@media(max-width:360px){.e24-pack-content{padding-left:13px;padding-right:13px}.e24-pack-card{padding:14px 11px;gap:5px}.e24-pack-left{gap:9px}.e24-pack-info strong{font-size:14px}.e24-pack-price{padding:7px 10px;font-size:14px}}
+
+
+/* Open the dedicated Tally message package screen */
+/* Open the dedicated Tally message package screen */
+.e24-open-message-packs{width:100%;min-height:48px;margin:8px 0 12px;padding:0 16px;border:0;border-radius:12px;background:#087a35;color:#fff;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+.e24-open-message-packs i{transform:rotate(180deg)}
