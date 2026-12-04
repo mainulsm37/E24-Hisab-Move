@@ -32,6 +32,7 @@ android {
     }
 }
 
+// Release workflows inject a unique versionName and versionCode for every published APK.
 // Assemble all real HTML page fragments into one WebView-compatible DOM.
 def generatedE24Assets = layout.buildDirectory.dir("generated/e24Assets")
 def e24Pages = [
