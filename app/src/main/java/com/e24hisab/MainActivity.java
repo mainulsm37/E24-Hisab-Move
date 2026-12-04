@@ -92,9 +92,7 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             window.setNavigationBarContrastEnforced(false);
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            window.setDecorFitsSystemWindows(false);
-        } else {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
             window.getDecorView().setSystemUiVisibility(
                 View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                     | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
@@ -258,6 +256,11 @@ public class MainActivity extends Activity {
         });
 
         setContentView(rootLayout);
+        // Apply edge-to-edge only after the DecorView exists. On Android 15,
+        // calling this earlier can trigger a null WindowInsetsController crash.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            window.setDecorFitsSystemWindows(false);
+        }
         // Apply system-bar icon appearance only after the Activity content/decor exists.
         // Calling Window.getInsetsController() before setContentView can crash on Android 15.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
