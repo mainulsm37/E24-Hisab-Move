@@ -54,7 +54,7 @@
     const customer = getSelectedCustomer();
     if (!customer) return "";
     const totals = getCustomerTotals(customer.id);
-    const shopName = String(window.e24OrgName || "E24 Hisab").trim() || "E24 Hisab";
+    const shopName = String(window.e24OrgName || "").trim() || "E24 Hisab";
     const payUrl = generatedForCustomer === String(customer.id) ? generatedPublicLink : "";
     return "বাকি " + money(totals.due) + "\n" + shopName + (payUrl ? "\nপে করুন " + payUrl : "");
   };
@@ -72,7 +72,7 @@
       setText("e24-reminder-due", money(0));
       setText("e24-reminder-payment-due", money(0));
       setText("e24-reminder-last-tx", "—");
-      setText("e24-reminder-business-name", String(window.e24OrgName || "E24 Hisab").trim() || "E24 Hisab");
+      setText("e24-reminder-business-name", String(window.e24OrgName || "").trim() || "E24 Hisab");
       setText("e24-reminder-business-phone", "");
       setText("e24-reminder-sms-balance", Number(db.smsWalletBalance || 0).toLocaleString("bn-BD"));
       if (avatarElement) avatarElement.innerHTML = '<i class="fa-solid fa-user"></i>';
@@ -100,7 +100,7 @@
     setText("e24-reminder-due", money(totals.due));
     setText("e24-reminder-payment-due", money(totals.due));
     setText("e24-reminder-last-tx", recent ? (recent.date || "আজ") : "—");
-    setText("e24-reminder-business-name", String(window.e24OrgName || "E24 Hisab").trim() || "E24 Hisab");
+    setText("e24-reminder-business-name", String(window.e24OrgName || "").trim() || "E24 Hisab");
     setText("e24-reminder-business-phone", String(window.e24OrgPhone || db.businessPhone || db.shopPhone || db.phone || "").trim());
     setText("e24-reminder-sms-balance", Number(db.smsWalletBalance || 0).toLocaleString("bn-BD"));
     const payUrl = generatedForCustomer === String(customer.id) ? generatedPublicLink : "";
@@ -138,7 +138,7 @@
     try {
       const url = await ensurePublicCustomerLink(customer);
       const text = "বাকি " + money(getCustomerTotals(customer.id).due) + "\n" +
-        (String(window.e24OrgName || "E24 Hisab").trim() || "E24 Hisab") + "\n" + url;
+        (String(window.e24OrgName || "").trim() || "E24 Hisab") + "\n" + url;
       if (navigator.share) await navigator.share({ title: "তাগাদা মেসেজ", text });
       else { await navigator.clipboard.writeText(text); toast("তাগাদার তথ্য কপি হয়েছে", "success"); }
     } catch (error) {
