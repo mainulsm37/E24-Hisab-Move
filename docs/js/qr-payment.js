@@ -65,7 +65,7 @@
   if(serviceBalance)serviceBalance.textContent=balance?"৳"+merchantDemoBalanceAmount.toLocaleString("bn-BD"):"ব্যালেন্স লোড হয়নি";
   renderMerchantWithdrawalHistory();
   status.textContent=balance
-    ?"সফল Demo Payment: "+Number(balance.successfulPayments||0).toLocaleString("bn-BD")+"টি · বাস্তব টাকা নয়"
+    ?"সার্ভারভিত্তিক QR Payment, Add Money ও সার্ভিসের আয়-ব্যয়ের হিসাব · বাস্তব টাকা নয়"
     :"QR অনুমোদনের পর Demo Balance দেখা যাবে";
  }
  // The API is authoritative: never derive merchant balance from browser storage.
