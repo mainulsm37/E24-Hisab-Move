@@ -195,48 +195,7 @@
     const filterText=[from?"শুরুর তারিখ: "+from:"",to?"শেষ তারিখ: "+to:"",statusFilter?"স্ট্যাটাস: "+statusLabel(statusFilter):""].filter(Boolean).join(" · ")||"কোনো অতিরিক্ত ফিল্টার নেই";
     const generatedAt=new Date().toLocaleString("bn-BD",{dateStyle:"medium",timeStyle:"short"});
     printWindow.document.open();
-    printWindow.document.write('<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>E24 HISAB · Payment History</title><style>
-      @page{size:A4 landscape;margin:14mm 12mm 17mm}
-      *{box-sizing:border-box}html{print-color-adjust:exact;-webkit-print-color-adjust:exact}
-      body{margin:0;color:#20352a;background:#fff;font-family:Arial,"Noto Sans Bengali","Noto Sans",sans-serif;font-size:10px}
-      .report-head{display:flex;justify-content:space-between;align-items:flex-start;padding:0 0 13px;border-bottom:2px solid #16763d}
-      .brand{font-size:20px;font-weight:900;letter-spacing:1.2px;color:#126b37}.brand-sub{margin-top:4px;color:#738176;font-size:10px}
-      .report-title{text-align:right}.report-title h1{margin:0;font-size:18px;color:#20352a}.report-title p{margin:5px 0 0;color:#718076;font-size:9px}
-      .meta{display:flex;justify-content:space-between;gap:12px;margin:11px 0 12px;color:#66756b;font-size:9px}.meta strong{color:#33483a}
-      .summary{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:0 0 13px}
-      .metric{padding:10px 12px;border:1px solid #dfe9e1;border-radius:7px;background:#f7faf7}
-      .metric span{display:block;color:#718076;font-size:9px}.metric strong{display:block;margin-top:5px;color:#203c2b;font-size:16px}
-      .metric.total{background:#edf7ef;border-color:#d3e9d8}.metric.total strong{color:#087a35}
-      .table-wrap{width:100%}table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9px}
-      thead{display:table-header-group}tfoot{display:table-footer-group}
-      th{padding:9px 7px;background:#eaf3ec;color:#284b34;text-align:left;font-weight:800;border-top:1px solid #d5e3d8;border-bottom:1px solid #c9d9cd}
-      td{padding:8px 7px;border-bottom:1px solid #e7eee8;vertical-align:middle;overflow-wrap:anywhere}
-      tbody tr:nth-child(even){background:#fafcfb}tr{break-inside:avoid;page-break-inside:avoid}
-      th:first-child,td:first-child{width:4%;text-align:center;color:#718076}
-      th:nth-child(2),td:nth-child(2){width:25%}th:nth-child(3),td:nth-child(3){width:22%}
-      th:nth-child(4),td:nth-child(4){width:14%}th:nth-child(5),td:nth-child(5){width:15%}
-      th:nth-child(6),td:nth-child(6){width:12%}
-      .payment-id{font-weight:700;color:#263f30;text-align:left;direction:ltr}
-      .amount{text-align:right;font-weight:800;white-space:nowrap}
-      .status{display:inline-block;padding:4px 9px;border-radius:20px;font-size:8px;font-weight:800;white-space:nowrap}
-      .success{background:#e8f6ec;color:#087a35}.pending{background:#fff4d9;color:#946b16}.failed{background:#ffeded;color:#b83232}
-      .disclaimer{margin-top:12px;padding:8px 10px;border:1px solid #e6ece7;border-radius:5px;background:#fafcfb;color:#647469;font-size:8px}
-      .footer{position:fixed;bottom:-11mm;left:0;right:0;display:flex;justify-content:space-between;padding-top:5px;border-top:1px solid #dce6de;color:#7a887e;font-size:8px}
-      @media screen{body{padding:18px}.footer{position:static;margin-top:18px}}
-      @media print{.report-head,.summary,.meta{break-inside:avoid;page-break-inside:avoid}}
-    </style></head><body>
-      <header class="report-head"><div><div class="brand">E24 HISAB</div><div class="brand-sub">Merchant Payment Management</div></div><div class="report-title"><h1>পেমেন্ট হিস্টরি রিপোর্ট</h1><p>Payment History Statement</p></div></header>
-      <div class="meta"><span><strong>রিপোর্ট:</strong> ${filterText}</span><span><strong>তৈরির সময়:</strong> ${generatedAt}</span></div>
-      <section class="summary">
-        <div class="metric"><span>মোট পেমেন্ট</span><strong>${rows.length.toLocaleString("bn-BD")}টি</strong></div>
-        <div class="metric total"><span>সফল পেমেন্টের পরিমাণ</span><strong>${money(successAmount)}</strong></div>
-        <div class="metric"><span>অপেক্ষমাণ</span><strong>${pendingRows.length.toLocaleString("bn-BD")}টি</strong></div>
-        <div class="metric"><span>ব্যর্থ</span><strong>${failedRows.length.toLocaleString("bn-BD")}টি</strong></div>
-      </section>
-      <div class="table-wrap"><table><thead><tr><th>ক্রম</th><th>Payment ID</th><th>তারিখ ও সময়</th><th>মাধ্যম</th><th style="text-align:right">পরিমাণ</th><th>স্ট্যাটাস</th></tr></thead><tbody>${body}</tbody></table></div>
-      <div class="disclaimer">নোট: এটি E24 HISAB-এর পেমেন্ট হিস্টরি রিপোর্ট। Demo পেমেন্টের ক্ষেত্রে কোনো বাস্তব অর্থ লেনদেন হয়নি।</div>
-      <div class="footer"><span>E24 HISAB · Payment History</span><span>Generated: ${generatedAt}</span></div>
-    </body></html>');
+    printWindow.document.write('<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>E24 HISAB · Payment History</title><style> @page{size:A4 landscape;margin:14mm 12mm 17mm} *{box-sizing:border-box}html{print-color-adjust:exact;-webkit-print-color-adjust:exact} body{margin:0;color:#20352a;background:#fff;font-family:Arial,"Noto Sans Bengali","Noto Sans",sans-serif;font-size:10px} .report-head{display:flex;justify-content:space-between;align-items:flex-start;padding:0 0 13px;border-bottom:2px solid #16763d} .brand{font-size:20px;font-weight:900;letter-spacing:1.2px;color:#126b37}.brand-sub{margin-top:4px;color:#738176;font-size:10px} .report-title{text-align:right}.report-title h1{margin:0;font-size:18px;color:#20352a}.report-title p{margin:5px 0 0;color:#718076;font-size:9px} .meta{display:flex;justify-content:space-between;gap:12px;margin:11px 0 12px;color:#66756b;font-size:9px}.meta strong{color:#33483a} .summary{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:0 0 13px} .metric{padding:10px 12px;border:1px solid #dfe9e1;border-radius:7px;background:#f7faf7} .metric span{display:block;color:#718076;font-size:9px}.metric strong{display:block;margin-top:5px;color:#203c2b;font-size:16px} .metric.total{background:#edf7ef;border-color:#d3e9d8}.metric.total strong{color:#087a35} .table-wrap{width:100%}table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9px} thead{display:table-header-group}tfoot{display:table-footer-group} th{padding:9px 7px;background:#eaf3ec;color:#284b34;text-align:left;font-weight:800;border-top:1px solid #d5e3d8;border-bottom:1px solid #c9d9cd} td{padding:8px 7px;border-bottom:1px solid #e7eee8;vertical-align:middle;overflow-wrap:anywhere} tbody tr:nth-child(even){background:#fafcfb}tr{break-inside:avoid;page-break-inside:avoid} th:first-child,td:first-child{width:4%;text-align:center;color:#718076} th:nth-child(2),td:nth-child(2){width:25%}th:nth-child(3),td:nth-child(3){width:22%} th:nth-child(4),td:nth-child(4){width:14%}th:nth-child(5),td:nth-child(5){width:15%} th:nth-child(6),td:nth-child(6){width:12%} .payment-id{font-weight:700;color:#263f30;text-align:left;direction:ltr} .amount{text-align:right;font-weight:800;white-space:nowrap} .status{display:inline-block;padding:4px 9px;border-radius:20px;font-size:8px;font-weight:800;white-space:nowrap} .success{background:#e8f6ec;color:#087a35}.pending{background:#fff4d9;color:#946b16}.failed{background:#ffeded;color:#b83232} .disclaimer{margin-top:12px;padding:8px 10px;border:1px solid #e6ece7;border-radius:5px;background:#fafcfb;color:#647469;font-size:8px} .footer{position:fixed;bottom:-11mm;left:0;right:0;display:flex;justify-content:space-between;padding-top:5px;border-top:1px solid #dce6de;color:#7a887e;font-size:8px} @media screen{body{padding:18px}.footer{position:static;margin-top:18px}} @media print{.report-head,.summary,.meta{break-inside:avoid;page-break-inside:avoid}} </style></head><body> <header class="report-head"><div><div class="brand">E24 HISAB</div><div class="brand-sub">Merchant Payment Management</div></div><div class="report-title"><h1>পেমেন্ট হিস্টরি রিপোর্ট</h1><p>Payment History Statement</p></div></header> <div class="meta"><span><strong>রিপোর্ট:</strong> ${filterText}</span><span><strong>তৈরির সময়:</strong> ${generatedAt}</span></div> <section class="summary"> <div class="metric"><span>মোট পেমেন্ট</span><strong>${rows.length.toLocaleString("bn-BD")}টি</strong></div> <div class="metric total"><span>সফল পেমেন্টের পরিমাণ</span><strong>${money(successAmount)}</strong></div> <div class="metric"><span>অপেক্ষমাণ</span><strong>${pendingRows.length.toLocaleString("bn-BD")}টি</strong></div> <div class="metric"><span>ব্যর্থ</span><strong>${failedRows.length.toLocaleString("bn-BD")}টি</strong></div> </section> <div class="table-wrap"><table><thead><tr><th>ক্রম</th><th>Payment ID</th><th>তারিখ ও সময়</th><th>মাধ্যম</th><th style="text-align:right">পরিমাণ</th><th>স্ট্যাটাস</th></tr></thead><tbody>${body}</tbody></table></div> <div class="disclaimer">নোট: এটি E24 HISAB-এর পেমেন্ট হিস্টরি রিপোর্ট। Demo পেমেন্টের ক্ষেত্রে কোনো বাস্তব অর্থ লেনদেন হয়নি।</div> <div class="footer"><span>E24 HISAB · Payment History</span><span>Generated: ${generatedAt}</span></div> </body></html>');
     printWindow.document.close();printWindow.focus();setTimeout(()=>printWindow.print(),250);
   }catch(error){
     if(printWindow&&!printWindow.closed)printWindow.close();
