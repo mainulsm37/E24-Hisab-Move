@@ -9,7 +9,7 @@
   window.e24RenderCustomerStatement = function(){
     const db=window.db||{}, customer=selectedCustomer();
     const rows=document.getElementById("e24-statement-rows");
-    if(!customer){text("e24-statement-shop-name",String(window.e24OrgName||"E24 Hisab"));text("e24-statement-shop-phone","");text("e24-statement-customer-line","গ্রাহক নির্বাচন করা হয়নি");text("e24-statement-balance","০.০০");if(rows)rows.innerHTML='<tr><td colspan="3" class="e24-statement-empty">গ্রাহক নির্বাচন করা হয়নি</td></tr>';return;}
+    if(!customer){text("e24-statement-brand-name",String(window.e24OrgName||"").trim()||"E24 Hisab");text("e24-statement-shop-name",(String(window.e24OrgName||"").trim()||"E24 Hisab"));text("e24-statement-shop-phone","");text("e24-statement-customer-line","গ্রাহক নির্বাচন করা হয়নি");text("e24-statement-balance","০.০০");if(rows)rows.innerHTML='<tr><td colspan="3" class="e24-statement-empty">গ্রাহক নির্বাচন করা হয়নি</td></tr>';return;}
     const transactions=(typeof window.validTransactions==="function"?window.validTransactions():db.transactions||[])
       .filter(t=>String(t.customerId)===String(customer.id));
     let runningDue=0;
@@ -21,7 +21,8 @@
     });
     transactions.reverse();
     const totals=typeof window.customerTotals==="function"?window.customerTotals(customer.id):{due:0};
-    text("e24-statement-shop-name",String(window.e24OrgName||"E24 Hisab").trim()||"E24 Hisab");
+    text("e24-statement-brand-name",String(window.e24OrgName||"").trim()||"E24 Hisab");
+    text("e24-statement-shop-name",(String(window.e24OrgName||"").trim()||"E24 Hisab").trim()||"E24 Hisab");
     text("e24-statement-shop-phone",String(window.e24OrgPhone||db.businessPhone||db.shopPhone||db.phone||"").trim());
     text("e24-statement-customer-line","গ্রাহক: "+String(customer.name||"গ্রাহক")+" · "+String(customer.phone||"মোবাইল নম্বর নেই"));
     text("e24-statement-balance",money(totals.due));
