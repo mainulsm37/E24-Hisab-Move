@@ -425,6 +425,48 @@ async function route(request, env) {
     if (!env.FIREBASE_API_KEY || !env.FIREBASE_PROJECT_ID || !env.FIREBASE_SERVICE_ACCOUNT) {
       return reply({ success: false, error: "WORKER_CONFIG_MISSING" }, 500, allowedOrigin);
     }
+    // Public, read-only image delivery for Firebase push notification banners.
+    // The upload and broadcast endpoints remain Main Admin-only below.
+    const publicImageMatch = url.pathname.match(/^\\/push\\/image\\/([0-9a-f-]{36})$/i);
+    if (request.method === "GET" && publicImageMatch) {
+      const imageToken = await googleToken(env);
+      const imageDoc = await fs(env, imageToken, "pushImages/" + publicImageMatch[1]);
+      const imageData = decodeFields(imageDoc.data.fields || {});
+      const mimeType = String(imageData.mimeType || "");
+      const imageBase64 = String(imageData.imageBase64 || "");
+      if (!["image/jpeg", "image/png", "image/webp"].includes(mimeType) ||
+          !imageBase64 || imageBase64.length > 560000 ||
+          !/^[A-Za-z0-9+/]+={0,2}$/.test(imageBase64)) {
+        return new Response("Not Found", { status: 404, headers: {
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        }});
+      }
+      let imageBytes;
+      try {
+        const binary = atob(imageBase64);
+        imageBytes = Uint8Array.from(binary, character => character.charCodeAt(0));
+      } catch (_) {
+        return new Response("Not Found", { status: 404, headers: {
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        }});
+      }
+      if (!imageBytes.length || imageBytes.length > 400 * 1024) {
+        return new Response("Not Found", { status: 404, headers: {
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        }});
+      }
+      return new Response(imageBytes, { status: 200, headers: {
+        "Content-Type": mimeType,
+        "Content-Length": String(imageBytes.length),
+        "Cache-Control": "public, max-age=86400, immutable",
+        "X-Content-Type-Options": "nosniff",
+        "Access-Control-Allow-Origin": "*"
+      }});
+    }
+
     const caller = await verifyCaller(request, env);
     const token = await googleToken(env);
 
