@@ -61,6 +61,7 @@
   merchantDemoBalanceAmount=Number(balance&&balance.amount||0);
   merchantBalanceLoaded=!!balance;
   amount.textContent="৳"+merchantDemoBalanceAmount.toLocaleString("bn-BD");
+  renderMerchantWithdrawalHistory();
   status.textContent=balance
     ?"সফল Demo Payment: "+Number(balance.successfulPayments||0).toLocaleString("bn-BD")+"টি · বাস্তব টাকা নয়"
     :"QR অনুমোদনের পর Demo Balance দেখা যাবে";
