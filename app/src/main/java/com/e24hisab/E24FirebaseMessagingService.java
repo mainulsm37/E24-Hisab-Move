@@ -49,6 +49,8 @@ public class E24FirebaseMessagingService extends FirebaseMessagingService {
         ensureNotificationChannel(this);
         Intent openApp = new Intent(this, MainActivity.class);
         String targetPage = message.getData().get("targetPage");
+        openApp.putExtra("e24_push_title", title);
+        openApp.putExtra("e24_push_body", body);
         if (targetPage != null && targetPage.matches("[0-9]{1,2}")) {
             try {
                 int pageNumber = Integer.parseInt(targetPage);
