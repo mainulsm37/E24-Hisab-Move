@@ -574,6 +574,14 @@ async function route(request, env) {
       if (!title || title.length > 80 || !message || message.length > 500) {
         throw new Error("INVALID_PUSH_CONTENT");
       }
+      const imageUrl = String(body.imageUrl || "").trim();
+      if (imageUrl) {
+        let parsedImageUrl;
+        try { parsedImageUrl = new URL(imageUrl); } catch (_) { throw new Error("INVALID_PUSH_IMAGE_URL"); }
+        if (parsedImageUrl.origin !== url.origin || !/^\/push\/image\/[0-9a-f-]{36}$/i.test(parsedImageUrl.pathname)) {
+          throw new Error("INVALID_PUSH_IMAGE_URL");
+        }
+      }
       const devices = await listDocs(env, token, "pushDevices");
       if (devices.length > 5000) throw new Error("PUSH_DEVICE_LIMIT");
       let sent = 0, failed = 0, removed = 0;
@@ -584,7 +592,7 @@ async function route(request, env) {
           const deviceToken = String(data.token || "");
           const devicePath = device.name.split("/documents/")[1];
           if (!deviceToken) return { ok: false, remove: true };
-          const result = await sendFirebasePush(env, token, deviceToken, title, message);
+          const result = await sendFirebasePush(env, token, deviceToken, title, message, imageUrl);
           const stale = ["UNREGISTERED", "NOT_FOUND", "REGISTRATION_TOKEN_NOT_REGISTERED"].includes(result.error);
           if (stale) {
             await fs(env, token, devicePath, { method: "DELETE", allow404: true });
