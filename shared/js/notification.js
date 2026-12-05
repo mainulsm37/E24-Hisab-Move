@@ -453,6 +453,12 @@ window.e24HandlePushToken = async function (token) {
     }
     window.e24PendingPushToken = value;
     console.error("E24 push token registration failed after retries:", lastError);
+    const diagnostic = typeof window.e24FormatApiDiagnostic === "function"
+      ? window.e24FormatApiDiagnostic(lastError)
+      : "";
+    if (typeof window.showToast === "function") {
+      window.showToast("Push Token নিবন্ধন হয়নি। " + (diagnostic || "Admin API পরীক্ষা করুন।"), "error");
+    }
     return false;
   })();
 
