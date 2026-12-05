@@ -631,7 +631,7 @@ async function findApprovedMerchantByMobile(env, token, mobile) {
     where: { fieldFilter: {
       field: { fieldPath: "fields.mobile" }, op: "EQUAL", value: { stringValue: mobile }
     }},
-    limit: 2
+    limit: 100
   };
   const response = await fetch(endpoint, {
     method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
