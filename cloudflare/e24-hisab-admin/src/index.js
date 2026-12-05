@@ -374,7 +374,7 @@ async function route(request, env) {
   }});
   const url = new URL(request.url);
   // Public, unguessable image URLs are used by Firebase/Android to render Big Picture notifications.
-  const publicImageMatch = url.pathname.match(/^\/push\/image\/([0-9a-f-]{36})$/i);
+    const publicImageMatch = url.pathname.match(/^\/push\/image\/([0-9a-f-]{36})$/i);
   if (publicImageMatch && request.method === "GET") {
     try {
       if (!env.FIREBASE_PROJECT_ID || !env.FIREBASE_SERVICE_ACCOUNT) {
