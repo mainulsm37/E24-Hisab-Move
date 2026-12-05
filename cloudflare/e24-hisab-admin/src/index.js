@@ -76,7 +76,15 @@ async function googleToken(env) {
   return data.access_token;
 }
 
-async function sendFirebasePush(env, accessToken, deviceToken, title, body) {
+async function sendFirebasePush(env, accessToken, deviceToken, title, body, imageUrl = "") {
+  const notification = { title, body };
+  const androidNotification = { channel_id: "e24_general" };
+  const data = { type: "announcement", title, body };
+  if (imageUrl) {
+    notification.image = imageUrl;
+    androidNotification.image = imageUrl;
+    data.imageUrl = imageUrl;
+  }
   const response = await fetch(
     "https://fcm.googleapis.com/v1/projects/" + encodeURIComponent(env.FIREBASE_PROJECT_ID) + "/messages:send",
     {
@@ -85,11 +93,11 @@ async function sendFirebasePush(env, accessToken, deviceToken, title, body) {
       body: JSON.stringify({
         message: {
           token: deviceToken,
-          notification: { title, body },
-          data: { type: "announcement" },
+          notification,
+          data,
           android: {
             priority: "HIGH",
-            notification: { channel_id: "e24_general" }
+            notification: androidNotification
           }
         }
       })
@@ -365,6 +373,39 @@ async function route(request, env) {
     "Vary": "Origin"
   }});
   const url = new URL(request.url);
+  // Public, unguessable image URLs are used by Firebase/Android to render Big Picture notifications.
+  const publicImageMatch = url.pathname.match(/^\/push\/image\/([0-9a-f-]{36})$/i);
+  if (publicImageMatch && request.method === "GET") {
+    try {
+      if (!env.FIREBASE_PROJECT_ID || !env.FIREBASE_SERVICE_ACCOUNT) {
+        return new Response("Image unavailable", { status: 503 });
+      }
+      const imageId = publicImageMatch[1];
+      const serviceToken = await googleToken(env);
+      const imageDoc = await fs(env, serviceToken, "pushImages/" + encodeURIComponent(imageId), { allow404: true });
+      if (imageDoc.status === 404) return new Response("Not found", { status: 404 });
+      const image = decodeFields(imageDoc.data.fields || {});
+      const encoded = String(image.imageBase64 || "");
+      const mimeType = String(image.mimeType || "");
+      if (!encoded || !["image/jpeg", "image/png", "image/webp"].includes(mimeType)) {
+        return new Response("Not found", { status: 404 });
+      }
+      const binary = atob(encoded);
+      const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
+      return new Response(bytes, {
+        headers: {
+          "Content-Type": mimeType,
+          "Content-Length": String(bytes.length),
+          "Cache-Control": "public, max-age=86400, immutable",
+          "X-Content-Type-Options": "nosniff"
+        }
+      });
+    } catch (error) {
+      console.error("Push image fetch failed:", error);
+      return new Response("Image unavailable", { status: 404 });
+    }
+  }
+
   if (url.pathname === "/health" && request.method === "GET") {
     let serviceAccountConfigured = false;
     try {
@@ -491,6 +532,39 @@ async function route(request, env) {
 
     const admin = await getAdmin(env, token, caller);
     const main = admin.role === "main";
+
+    if (url.pathname === "/admin/push/image" && request.method === "POST") {
+      if (!main) throw new Error("MAIN_ADMIN_REQUIRED");
+      const body = await request.json();
+      const mimeType = String(body.mimeType || "");
+      const imageBase64 = String(body.imageBase64 || "");
+      if (!["image/jpeg", "image/png", "image/webp"].includes(mimeType) ||
+          !imageBase64 || imageBase64.length > 560000 ||
+          !/^[A-Za-z0-9+/]+={0,2}$/.test(imageBase64)) {
+        throw new Error("INVALID_PUSH_IMAGE");
+      }
+      let bytes;
+      try {
+        const binary = atob(imageBase64);
+        bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
+      } catch (_) { throw new Error("INVALID_PUSH_IMAGE"); }
+      if (!bytes.length || bytes.length > 400 * 1024) throw new Error("INVALID_PUSH_IMAGE");
+      const isJpeg = mimeType === "image/jpeg" && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+      const isPng = mimeType === "image/png" && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
+      const isWebp = mimeType === "image/webp" && String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" && String.fromCharCode(...bytes.slice(8, 12)) === "WEBP";
+      if (!isJpeg && !isPng && !isWebp) throw new Error("INVALID_PUSH_IMAGE");
+      const imageId = crypto.randomUUID();
+      await fs(env, token, "pushImages/" + imageId, {
+        method: "PATCH",
+        body: { fields: encodeFields({
+          imageBase64, mimeType, createdAt: new Date().toISOString(), createdBy: caller.uid
+        }) }
+      });
+      return reply({
+        success: true,
+        imageUrl: new URL("/push/image/" + imageId, request.url).toString()
+      }, 200, allowedOrigin);
+    }
 
     if (url.pathname === "/admin/push/broadcast" && request.method === "POST") {
       if (!main) throw new Error("MAIN_ADMIN_REQUIRED");
@@ -768,7 +842,7 @@ async function route(request, env) {
     const allowed = [
       "AUTH_REQUIRED", "INVALID_TOKEN", "EMAIL_NOT_VERIFIED", "ADMIN_REQUIRED",
       "MAIN_ADMIN_REQUIRED", "INVALID_ROLE_INPUT", "USER_NOT_ASSIGNED",
-      "USER_MANAGEMENT_REQUIRED", "INVALID_REQUEST", "REQUEST_NOT_PENDING",
+      "USER_MANAGEMENT_REQUIRED", "INVALID_REQUEST", "INVALID_PUSH_IMAGE", "INVALID_PUSH_IMAGE_URL", "REQUEST_NOT_PENDING",
       "INVALID_RECHARGE_AMOUNT", "INVALID_PAYMENT_METHOD", "INVALID_TRANSACTION_ID",
       "DUPLICATE_TRX", "RECHARGE_REQUEST_RETRY", "RECHARGE_ACCESS_REQUIRED",
       "RECHARGE_COMMIT_CONFLICT", "RECHARGE_COMMIT_INVALID_ARGUMENT", "RECHARGE_COMMIT_FAILED",
