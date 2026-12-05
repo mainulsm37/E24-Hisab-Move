@@ -577,7 +577,7 @@ public class MainActivity extends Activity {
                 String tag = manifest.optString("tag", "");
                 String downloadUrl = manifest.optString("download_url", "");
                 String sha256 = manifest.optString("sha256", "");
-                if (!version.matches("[0-9]+(?:\\\\.[0-9]+)+")
+                if (!version.matches("[0-9]+(?:\\.[0-9]+)+")
                         || !tag.equals("v" + version)
                         || !sha256.matches("[a-fA-F0-9]{64}")) {
                     throw new SecurityException("Invalid update manifest");
