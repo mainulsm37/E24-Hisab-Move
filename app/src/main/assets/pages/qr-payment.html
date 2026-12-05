@@ -1,36 +1,35 @@
 <div class="app-page e24-qr-page" id="page-15">
   <div id="e24-qr-home-view">
-    <section class="e24-qr-welcome"><div class="e24-qr-welcome-icon"><i class="fa-solid fa-qrcode"></i></div><div><span>আপনার ব্যবসার পেমেন্ট</span><h2>QR পেমেন্ট ব্যবস্থাপনা</h2><p>পেমেন্ট, QR ও টাকা তোলার আবেদন—সবকিছু এক জায়গায় দেখুন।</p></div></section>
     <div class="e24-qr-shortcuts">
       <button type="button" data-qr-view="account"><i class="fa-solid fa-qrcode"></i><span>আমার QR</span></button>
-      <button type="button" data-qr-view="transactions"><i class="fa-solid fa-clock-rotate-left"></i><span>পেমেন্টের হিসাব</span></button>
-      <button type="button" data-qr-view="withdraw"><i class="fa-solid fa-money-bill-transfer"></i><span>টাকা তুলুন</span></button>
-      <button type="button" data-qr-view="help"><i class="fa-solid fa-headset"></i><span>সাহায্য</span></button>
+      <button type="button" data-qr-view="transactions"><i class="fa-solid fa-clock-rotate-left"></i><span>লেনদেন</span></button>
+      <button type="button" data-qr-view="withdraw"><i class="fa-solid fa-money-bill-transfer"></i><span>উত্তোলন</span></button>
+      <button type="button" data-qr-view="help"><i class="fa-solid fa-headset"></i><span>সহায়তা</span></button>
     </div>
     <section class="e24-qr-balance-card" aria-live="polite" aria-label="মার্চেন্ট ডেমো ব্যালেন্স">
-      <div class="e24-qr-balance-main"><span><i class="fa-solid fa-flask"></i> পরীক্ষামূলক ব্যালেন্স</span><strong id="e24-qr-demo-balance">৳০</strong><small id="e24-qr-demo-balance-status">QR অনুমোদনের পর Demo Balance দেখা যাবে</small></div>
-      <div class="e24-qr-balance-tag"><b><i class="fa-solid fa-vial"></i> DEMO</b><small><i class="fa-solid fa-lock"></i> টাকা তোলার জন্য প্রস্তুত নয়</small></div>
+      <div class="e24-qr-balance-main"><span><i class="fa-solid fa-flask"></i> ডেমো মার্চেন্ট ব্যালেন্স</span><strong id="e24-qr-demo-balance">৳০</strong><small id="e24-qr-demo-balance-status">QR অনুমোদনের পর Demo Balance দেখা যাবে</small></div>
+      <div class="e24-qr-balance-tag"><b><i class="fa-solid fa-vial"></i> DEMO</b><small><i class="fa-solid fa-lock"></i> উত্তোলনযোগ্য নয়</small></div>
     </section>
-    <section class="e24-qr-live-balance-card" id="e24-qr-live-balance-card" aria-live="polite" aria-label="বাস্তব পেমেন্টের হিসাব ব্যালেন্স">
-      <div class="e24-qr-live-balance-heading"><div><span><i class="fa-solid fa-chart-line"></i> বাস্তব পেমেন্টের হিসাব</span><h3>বাস্তব পেমেন্টের হিসাব</h3><small>আপনার যাচাইকৃত পেমেন্টের সারসংক্ষেপ</small></div><b><i class="fa-solid fa-circle"></i> LIVE</b></div>
+    <section class="e24-qr-live-balance-card" id="e24-qr-live-balance-card" aria-live="polite" aria-label="লাইভ সেটেলমেন্ট ব্যালেন্স">
+      <div class="e24-qr-live-balance-heading"><div><span><i class="fa-solid fa-chart-line"></i> LIVE MERCHANT SETTLEMENT</span><h3>লাইভ সেটেলমেন্ট</h3><small>আপনার যাচাইকৃত বাস্তব পেমেন্টের হিসাব</small></div><b><i class="fa-solid fa-circle"></i> LIVE</b></div>
       <div class="e24-qr-live-hero">
-        <div class="e24-qr-live-net-block"><small><i class="fa-solid fa-wallet"></i> ফি বাদে মোট পাওনা</small><strong id="e24-qr-live-net">৳০</strong><span>পেমেন্ট থেকে ফি ও সমন্বয় বাদ দেওয়ার পর</span></div>
-        <div class="e24-qr-live-available-block"><small>বর্তমানে পাওয়া যাবে</small><strong id="e24-qr-live-available">৳০</strong><span><i class="fa-solid fa-circle-check"></i> বর্তমান প্রাপ্য</span></div>
+        <div class="e24-qr-live-net-block"><small><i class="fa-solid fa-wallet"></i> মোট নেট পাওনা</small><strong id="e24-qr-live-net">৳০</strong><span>Gross payment থেকে ফি ও সমন্বয় বাদে</span></div>
+        <div class="e24-qr-live-available-block"><small>Available Balance</small><strong id="e24-qr-live-available">৳০</strong><span><i class="fa-solid fa-circle-check"></i> বর্তমান প্রাপ্য</span></div>
       </div>
-      <div class="e24-qr-live-section-label">আপনার পেমেন্টের হিসাব</div>
+      <div class="e24-qr-live-section-label">লেনদেনের সারসংক্ষেপ</div>
       <div class="e24-qr-live-balance-grid">
         <div class="e24-qr-live-metric-gross"><small>মোট পেমেন্ট</small><strong id="e24-qr-live-gross">৳০</strong></div>
-        <div class="e24-qr-live-metric-fees"><small>পেমেন্ট ফি</small><strong id="e24-qr-live-fees">৳০</strong></div>
+        <div class="e24-qr-live-metric-fees"><small>প্রসেসিং ফি</small><strong id="e24-qr-live-fees">৳০</strong></div>
         <div class="e24-qr-live-metric-refunds"><small>রিফান্ড</small><strong id="e24-qr-live-refunds">৳০</strong></div>
-        <div class="e24-qr-live-metric-chargebacks"><small>বিতর্কিত পেমেন্ট</small><strong id="e24-qr-live-chargebacks">৳০</strong></div>
-        <div class="e24-qr-live-metric-settled"><small>ইতিমধ্যে পরিশোধ</small><strong id="e24-qr-live-settled">৳০</strong></div>
+        <div class="e24-qr-live-metric-chargebacks"><small>চার্জব্যাক</small><strong id="e24-qr-live-chargebacks">৳০</strong></div>
+        <div class="e24-qr-live-metric-settled"><small>সেটেল হয়েছে</small><strong id="e24-qr-live-settled">৳০</strong></div>
         <div class="e24-qr-live-metric-withdrawable"><small>উত্তোলনযোগ্য</small><strong id="e24-qr-live-withdrawable">৳০</strong><em><i class="fa-solid fa-lock"></i> আপাতত বন্ধ</em></div>
       </div>
-      <p id="e24-qr-live-balance-status">এখনো বাস্তব পেমেন্ট চালু হয়নি। পরীক্ষামূলক পেমেন্ট বাস্তব ব্যালেন্সে যোগ হয় না।</p>
-      <small class="e24-qr-live-balance-note"><i class="fa-solid fa-shield-halved"></i> বাস্তব পেমেন্ট চালু হলে এখানে আপনার পেমেন্ট ও পাওনার হিসাব দেখা যাবে।</small>
+      <p id="e24-qr-live-balance-status">এখনো কোনো যাচাইকৃত LIVE Ledger Entry নেই। DEMO টাকা এখানে যোগ হয় না।</p>
+      <small class="e24-qr-live-balance-note"><i class="fa-solid fa-shield-halved"></i> বাস্তব পেমেন্ট ও উত্তোলন চালু হওয়ার আগে এই অংশটি শুধু হিসাব প্রদর্শন করবে।</small>
     </section>
     <section class="e24-qr-services">
-      <div class="e24-qr-services-heading"><div><h3>আরও সেবা</h3><p>কিছু অতিরিক্ত সুবিধা শিগগির আসছে</p></div><i class="fa-solid fa-grid-2"></i></div>
+      <div class="e24-qr-services-heading"><div><h3>অন্যান্য সেবা</h3><p>প্রয়োজনীয় পেমেন্ট ও মানি সার্ভিস</p></div><i class="fa-solid fa-grid-2"></i></div>
       <div class="e24-qr-service-grid">
         <button type="button" class="e24-qr-service" data-qr-service="electricity"><span class="e24-qr-service-icon e24-service-electricity"><i class="fa-solid fa-lightbulb"></i></span><b>বিদ্যুৎ বিল</b></button>
         <button type="button" class="e24-qr-service" data-qr-service="addmoney"><span class="e24-qr-service-icon e24-service-addmoney"><i class="fa-solid fa-wallet"></i></span><b>অ্যাড মানি</b></button>
@@ -46,27 +45,27 @@
       <div class="e24-qr-service-notice"><i class="fa-solid fa-circle-info"></i><span>এই সেবাটি এখনো চালু হয়নি। সংশ্লিষ্ট প্রতিষ্ঠানের অনুমোদন ও নিরাপদ API সংযোগ সম্পন্ন হলে চালু করা হবে।</span></div>
     </section>
     <section class="e24-qr-wallet-card">
-      <div class="e24-qr-wallet-heading"><div><h3>পেমেন্ট মাধ্যম</h3><p>এক QR-এ বিভিন্ন মাধ্যমে পেমেন্ট গ্রহণ</p></div><i class="fa-solid fa-shield-halved"></i></div>
+      <div class="e24-qr-wallet-heading"><div><h3>পেমেন্ট মাধ্যম</h3><p>এক QR-এ বিভিন্ন মাধ্যমে পেমেন্ট</p></div><i class="fa-solid fa-shield-halved"></i></div>
       <div class="e24-qr-wallet-list">
         <div class="e24-qr-wallet"><img class="e24-qr-wallet-logo e24-bkash" src="https://raw.githubusercontent.com/mdmubarokhosin/Bd-MFS-Logo/refs/heads/main/logos/png/bkash.png" alt="bKash logo" loading="lazy"><b>বিকাশ</b></div>
         <div class="e24-qr-wallet"><img class="e24-qr-wallet-logo e24-nagad" src="https://raw.githubusercontent.com/mdmubarokhosin/Bd-MFS-Logo/refs/heads/main/logos/png/nagad.png" alt="Nagad logo" loading="lazy"><b>নগদ</b></div>
         <div class="e24-qr-wallet"><span class="e24-qr-wallet-logo e24-bank"><i class="fa-solid fa-building-columns"></i></span><b>ব্যাংক</b></div>
       </div>
-      <p class="e24-qr-wallet-note">বিকাশ, নগদ ও ব্যাংকের মাধ্যমে পেমেন্ট গ্রহণের সুবিধা অনুমোদন ও সংযোগ সম্পন্ন হলে চালু হবে।</p>
+      <p class="e24-qr-wallet-note">সংশ্লিষ্ট পেমেন্ট প্রতিষ্ঠানের অনুমোদন ও সংযোগ সাপেক্ষে সুবিধাগুলো চালু হবে।</p>
     </section>
     <section class="e24-qr-hero">
       <div class="e24-qr-promo-art"><div class="e24-qr-promo-code"><i class="fa-solid fa-qrcode"></i></div><span class="e24-qr-promo-spark">৳</span></div>
-      <div class="e24-qr-promo-copy"><span class="e24-qr-eyebrow">ব্যবসার QR</span><h2>আপনার ব্যবসার QR অ্যাকাউন্ট তৈরি করুন</h2><p>একটি QR কোড দিয়ে সমর্থিত মাধ্যমে পেমেন্ট গ্রহণের জন্য আবেদন করুন।</p></div>
+      <div class="e24-qr-promo-copy"><span class="e24-qr-eyebrow">টালিপে QR</span><h2>আপনার ব্যবসার জন্য QR অ্যাকাউন্ট খুলুন</h2><p>একটি QR কোডে বিকাশ, নগদ ও ব্যাংকসহ সমর্থিত মাধ্যমে পেমেন্ট গ্রহণের আবেদন করুন।</p></div>
       <button type="button" class="e24-qr-primary" id="e24-qr-open-application">QR অ্যাকাউন্ট খুলুন <i class="fa-solid fa-arrow-right"></i></button>
-      <small>আবেদন যাচাই ও অনুমোদনের পর আপনার QR প্রস্তুত হবে।</small>
+      <small>আবেদন যাচাই ও অনুমোদনের পর QR সুবিধা চালু হবে।</small>
     </section>
-    <div class="e24-qr-status" id="e24-qr-status-card"><div><strong>QR অ্যাকাউন্টের অবস্থা</strong><span id="e24-qr-status-label">এখনো আবেদন করা হয়নি</span></div><i class="fa-solid fa-circle-info"></i></div>
+    <div class="e24-qr-status" id="e24-qr-status-card"><div><strong>আপনার QR অ্যাকাউন্ট</strong><span id="e24-qr-status-label">এখনো আবেদন করা হয়নি</span></div><i class="fa-solid fa-circle-info"></i></div>
     <section class="e24-qr-section" id="e24-qr-account-panel" hidden><div class="e24-qr-section-head"><h3>QR অ্যাকাউন্ট</h3><button type="button" data-qr-close>প্যানেল বন্ধ</button></div><p id="e24-qr-account-message">আপনার QR অ্যাকাউন্টের আবেদন ও বর্তমান অবস্থা এখানে দেখা যাবে।</p><section id="e24-qr-issued-account" class="e24-qr-issued-account" hidden><h4>আপনার Demo পেমেন্ট QR কোড</h4><canvas id="e24-qr-account-code" width="240" height="240" aria-label="Demo পেমেন্ট QR কোড"></canvas><p>QR রেফারেন্স: <b id="e24-qr-account-reference"></b></p><button type="button" class="e24-qr-primary" id="e24-qr-download-code">QR ডাউনলোড</button><small id="e24-qr-code-error" aria-live="polite"></small><p class="e24-qr-privacy">এটি Demo পেমেন্ট QR। গ্রাহক পরীক্ষা করে পেমেন্ট রসিদ দেখতে পারবেন; বাস্তব টাকা লেনদেন হবে না।</p></section><button type="button" class="e24-qr-primary" id="e24-qr-start-from-status">QR একাউন্ট আবেদন</button></section>
-    <section class="e24-qr-section" id="e24-qr-transactions-panel" hidden><div class="e24-qr-section-head"><h3>পেমেন্টের ইতিহাস</h3><b id="e24-qr-total">মোট ৳০</b></div><div class="e24-qr-history-tools"><input id="e24-qr-history-search" type="search" placeholder="পেমেন্ট নম্বর দিয়ে খুঁজুন" aria-label="Payment ID দিয়ে খুঁজুন"><select id="e24-qr-history-status" aria-label="স্ট্যাটাস ফিল্টার"><option value="ALL">সব স্ট্যাটাস</option><option value="SUCCESS">সফল</option><option value="PENDING">অপেক্ষমাণ</option><option value="FAILED">ব্যর্থ</option></select><div class="e24-qr-history-dates"><label>শুরু <input id="e24-qr-history-from" type="date"></label><label>শেষ <input id="e24-qr-history-to" type="date"></label></div><div class="e24-qr-history-export"><button type="button" id="e24-qr-history-export-csv">Excel / CSV</button><button type="button" id="e24-qr-history-export-pdf">PDF</button></div></div><div id="e24-qr-transactions-list" class="e24-qr-empty">এখনো কোনো পেমেন্ট নেই।</div><section class="e24-qr-receipt-panel" id="e24-qr-receipt-panel" hidden><div class="e24-qr-section-head"><h3>পেমেন্ট রসিদ</h3><button type="button" id="e24-qr-receipt-close">বন্ধ করুন</button></div><div id="e24-qr-receipt-content"></div><button type="button" class="e24-qr-primary e24-qr-receipt-print" id="e24-qr-receipt-print"><i class="fa-solid fa-print"></i> প্রিন্ট / PDF ডাউনলোড</button><button type="button" class="e24-qr-secondary e24-qr-receipt-share" id="e24-qr-receipt-share"><i class="fa-solid fa-share-nodes"></i> রসিদ শেয়ার করুন</button><small class="e24-qr-receipt-help">PDF সংরক্ষণ করতে Print উইন্ডোতে “Save as PDF” নির্বাচন করুন।</small></section><button type="button" class="e24-qr-secondary" id="e24-qr-transactions-more" hidden>আরও লেনদেন দেখুন</button></section>
-    <section class="e24-qr-section" id="e24-qr-withdraw-panel" hidden><div class="e24-qr-section-head"><h3>টাকা তোলার আবেদন</h3></div><p class="e24-qr-section-intro">আপনি কত টাকা তুলতে চান এবং কোন নম্বরে নিতে চান তা লিখুন।</p><form id="e24-qr-withdraw-form"><label>কত টাকা তুলবেন? (৳)<input name="amount" type="number" min="1" step="0.01" required placeholder="যেমন: ৫০০"></label><label>কোন মাধ্যমে টাকা নেবেন?<select name="method" required><option value="">মাধ্যম নির্বাচন করুন</option><option>ব্যাংক</option><option>বিকাশ</option><option>নগদ</option></select></label><label>বিকাশ/নগদ নম্বর বা ব্যাংক অ্যাকাউন্ট<input name="account" required maxlength="80" placeholder="নম্বর বা অ্যাকাউন্টের তথ্য লিখুন"></label><button class="e24-qr-primary" type="submit">আবেদন জমা দিন</button><p class="e24-qr-privacy"><b>পরীক্ষামূলক আবেদন:</b> আবেদন জমা ও অবস্থা দেখা যাবে, কিন্তু বাস্তবে কোনো টাকা পাঠানো হবে না।</p></form><div class="e24-qr-section-subhead">আপনার আগের আবেদন</div><div id="e24-qr-withdraw-list"></div></section>
-    <section class="e24-qr-section" id="e24-qr-help-panel" hidden><h3>QR পেমেন্টে সাহায্য</h3><p>QR অ্যাকাউন্ট খুলতে NID ও ব্যবসার তথ্য জমা দিন। আবেদন যাচাই হলে QR অ্যাকাউন্টের অবস্থা এখানে দেখতে পারবেন। বাস্তব পেমেন্ট সুবিধা চালু হলে এখানেই জানানো হবে।</p></section>
+    <section class="e24-qr-section" id="e24-qr-transactions-panel" hidden><div class="e24-qr-section-head"><h3>পেমেন্ট ইতিহাস</h3><b id="e24-qr-total">মোট ৳০</b></div><div class="e24-qr-history-tools"><input id="e24-qr-history-search" type="search" placeholder="Payment ID দিয়ে খুঁজুন" aria-label="Payment ID দিয়ে খুঁজুন"><select id="e24-qr-history-status" aria-label="স্ট্যাটাস ফিল্টার"><option value="ALL">সব স্ট্যাটাস</option><option value="SUCCESS">সফল</option><option value="PENDING">অপেক্ষমাণ</option><option value="FAILED">ব্যর্থ</option></select><div class="e24-qr-history-dates"><label>শুরু <input id="e24-qr-history-from" type="date"></label><label>শেষ <input id="e24-qr-history-to" type="date"></label></div><div class="e24-qr-history-export"><button type="button" id="e24-qr-history-export-csv">Excel / CSV</button><button type="button" id="e24-qr-history-export-pdf">PDF</button></div></div><div id="e24-qr-transactions-list" class="e24-qr-empty">এখনো কোনো পেমেন্ট নেই।</div><section class="e24-qr-receipt-panel" id="e24-qr-receipt-panel" hidden><div class="e24-qr-section-head"><h3>পেমেন্ট রসিদ</h3><button type="button" id="e24-qr-receipt-close">বন্ধ করুন</button></div><div id="e24-qr-receipt-content"></div><button type="button" class="e24-qr-primary e24-qr-receipt-print" id="e24-qr-receipt-print"><i class="fa-solid fa-print"></i> প্রিন্ট / PDF ডাউনলোড</button><button type="button" class="e24-qr-secondary e24-qr-receipt-share" id="e24-qr-receipt-share"><i class="fa-solid fa-share-nodes"></i> রসিদ শেয়ার করুন</button><small class="e24-qr-receipt-help">PDF সংরক্ষণ করতে Print উইন্ডোতে “Save as PDF” নির্বাচন করুন।</small></section><button type="button" class="e24-qr-secondary" id="e24-qr-transactions-more" hidden>আরও লেনদেন দেখুন</button></section>
+    <section class="e24-qr-section" id="e24-qr-withdraw-panel" hidden><div class="e24-qr-section-head"><h3>টাকা উত্তোলন</h3></div><form id="e24-qr-withdraw-form"><label>উত্তোলনের পরিমাণ (৳)<input name="amount" type="number" min="1" step="0.01" required placeholder="পরিমাণ লিখুন"></label><label>উত্তোলন মাধ্যম<select name="method" required><option value="">নির্বাচন করুন</option><option>ব্যাংক</option><option>বিকাশ</option><option>নগদ</option></select></label><label>অ্যাকাউন্ট / ব্যাংক তথ্য<input name="account" required maxlength="80" placeholder="অ্যাকাউন্ট নম্বর"></label><button class="e24-qr-primary" type="submit">উত্তোলনের আবেদন</button><p class="e24-qr-privacy">ডেমো আবেদন; বাস্তব উত্তোলন বা Settlement হবে না।</p></form><div id="e24-qr-withdraw-list"></div></section>
+    <section class="e24-qr-section" id="e24-qr-help-panel" hidden><h3>QR পেমেন্ট সহায়তা</h3><p>বাস্তব পেমেন্ট গ্রহণ, NID যাচাই, QR ইস্যু ও Settlement চালুর জন্য অনুমোদিত Payment Acquirer-এর API ও চুক্তি প্রয়োজন।</p></section>
     <section class="e24-qr-section" id="e24-qr-admin-panel" hidden><div class="e24-qr-section-head"><h3>অ্যাডমিন আবেদন পর্যালোচনা</h3><span>ডেমো</span></div><div id="e24-qr-admin-list"></div></section>
-    <p class="e24-qr-disclaimer"><i class="fa-solid fa-shield-halved"></i> এটি এখন পরীক্ষামূলক ব্যবস্থা। এখানে Demo পেমেন্ট ও আবেদন পরীক্ষা করা যাবে; বাস্তবে টাকা গ্রহণ বা পাঠানো হবে না।</p>
+    <p class="e24-qr-disclaimer"><i class="fa-solid fa-shield-halved"></i> এটি পরীক্ষামূলক UI। এখানে কোনো বাস্তব পেমেন্ট গ্রহণ, NID যাচাই বা ব্যাংক Settlement চালু নেই।</p>
   </div>
   <section class="e24-qr-apply-page" id="e24-qr-apply-view" hidden>
     <header class="e24-qr-apply-header"><button type="button" id="e24-qr-apply-back" aria-label="ফিরে যান"><i class="fa-solid fa-arrow-left"></i></button><h2>QR একাউন্ট আবেদন</h2><span></span></header>
