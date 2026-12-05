@@ -588,7 +588,7 @@ async function createMerchantDemoTopUp(request, env, user, token) {
     amountPaisa,
     currency: "BDT",
     method,
-    reference: "E24-SVC-" + reference,
+    reference,
     mode: "DEMO",
     status: "COMPLETED · DEMO",
     demoNotice: "DEMO_ONLY_NO_REAL_MONEY",
@@ -602,8 +602,123 @@ async function createMerchantDemoTopUp(request, env, user, token) {
   if (saved.status !== 200 && saved.status !== 201) throw fail("DEMO_TOPUP_SAVE_FAILED", 500);
   return { success: true, topUp };
 }
+async function merchantDemoLedgerEntries(env, token, uid) {
+  const endpoint = "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(env.FIREBASE_PROJECT_ID) +
+    "/databases/(default)/documents:runQuery";
+  const structuredQuery = {
+    from: [{ collectionId: "qrDemoLedgerEntries" }],
+    where: { fieldFilter: {
+      field: { fieldPath: "ownerUid" }, op: "EQUAL", value: { stringValue: uid }
+    }},
+    limit: 501
+  };
+  const response = await fetch(endpoint, {
+    method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: JSON.stringify({ structuredQuery })
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw fail("DEMO_LEDGER_READ_FAILED", response.status);
+  const docs = (Array.isArray(data) ? data : []).map(item => item.document).filter(Boolean);
+  if (docs.length > 500) throw fail("DEMO_LEDGER_HISTORY_LIMIT", 503);
+  return docs.map(doc => decodeFields(doc.fields || {})).filter(row => row.ownerUid === uid)
+    .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+}
+async function findApprovedMerchantByMobile(env, token, mobile) {
+  const endpoint = "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(env.FIREBASE_PROJECT_ID) +
+    "/databases/(default)/documents:runQuery";
+  const structuredQuery = {
+    from: [{ collectionId: "qrApplications" }],
+    where: { compositeFilter: { op: "AND", filters: [
+      { fieldFilter: { field: { fieldPath: "fields.mobile" }, op: "EQUAL", value: { stringValue: mobile } } },
+      { fieldFilter: { field: { fieldPath: "status" }, op: "EQUAL", value: { stringValue: "APPROVED" } } }
+    ]}},
+    limit: 2
+  };
+  const response = await fetch(endpoint, {
+    method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: JSON.stringify({ structuredQuery })
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw fail("RECIPIENT_LOOKUP_FAILED", response.status);
+  const docs = (Array.isArray(data) ? data : []).map(item => item.document).filter(Boolean);
+  const matches = docs.map(doc => decodeFields(doc.fields || {})).filter(row => row.status === "APPROVED" && row.fields?.mobile === mobile);
+  if (matches.length !== 1 || !matches[0].uid) throw fail("RECIPIENT_MERCHANT_NOT_FOUND", 404);
+  return matches[0];
+}
+async function createMerchantDemoTransaction(request, env, user, token) {
+  if (String(env.PAYMENT_MODE || "DEMO").toUpperCase() !== "DEMO") throw fail("DEMO_SERVICES_DISABLED", 503);
+  const appResult = await firestore(env, token, "qrApplications/" + encodeURIComponent(user.uid), { allow404: true });
+  const app = appResult.status === 404 ? null : decodeFields(appResult.data.fields || {});
+  if (!app || app.status !== "APPROVED") throw fail("QR_ACCOUNT_NOT_ACTIVE", 403);
+  const body = await readBody(request);
+  const service = String(body.service || "").trim().toLowerCase();
+  const allowed = {
+    sendmoney: "সেন্ড মানি", banktransfer: "ব্যাংক ট্রান্সফার",
+    wallettransfer: "ওয়ালেট ট্রান্সফার", recharge: "মোবাইল রিচার্জ",
+    payment: "পেমেন্ট", electricity: "বিল পেমেন্ট"
+  };
+  if (!Object.prototype.hasOwnProperty.call(allowed, service)) throw fail("INVALID_DEMO_SERVICE");
+  const amount = Number(body.amount);
+  const amountPaisa = Math.round(amount * 100);
+  const target = String(body.target || "").trim().slice(0, 120);
+  if (!Number.isFinite(amount) || amountPaisa < 100 || amountPaisa > 100000000 ||
+      Math.abs(amount * 100 - amountPaisa) > 1e-8) throw fail("INVALID_DEMO_SERVICE_AMOUNT");
+  if (target.length < 2) throw fail("INVALID_DEMO_SERVICE_TARGET");
+  let recipient = null;
+  if (service === "sendmoney") {
+    const mobile = target.replace(/[^0-9]/g, "");
+    if (!/^01[3-9][0-9]{8}$/.test(mobile)) throw fail("INVALID_RECIPIENT_MOBILE");
+    recipient = await findApprovedMerchantByMobile(env, token, mobile);
+    if (recipient.uid === user.uid) throw fail("CANNOT_SEND_TO_SELF");
+  }
+  const [balance, withdrawals] = await Promise.all([
+    merchantDemoBalance(env, token, user.uid), merchantWithdrawalRequests(env, token, user.uid)
+  ]);
+  const availablePaisa = Math.round(Number(balance.amount || 0) * 100) -
+    withdrawalCompletedPaisa(withdrawals) - withdrawalReservedPaisa(withdrawals);
+  if (amountPaisa > availablePaisa) throw fail("INSUFFICIENT_DEMO_BALANCE", 409);
+  const id = "E24SVC-" + crypto.randomUUID().replace(/-/g, "").toUpperCase();
+  const now = new Date().toISOString();
+  const common = {
+    transactionId: id, service, title: allowed[service], amount: amountPaisa / 100,
+    amountPaisa, currency: "BDT", target, mode: "DEMO", status: "COMPLETED · DEMO",
+    createdAt: now, demoNotice: "DEMO_ONLY_NO_REAL_MONEY"
+  };
+  const senderEntry = { ...common, ownerUid: user.uid, direction: "OUT", reference: id };
+  const writes = [{
+    update: { name: "projects/" + env.FIREBASE_PROJECT_ID + "/databases/(default)/documents/qrDemoLedgerEntries/" + id + "_OUT",
+      fields: encodeFields(senderEntry) }, currentDocument: { exists: false }
+  }];
+  if (recipient) {
+    const recipientEntry = {
+      ...common, ownerUid: recipient.uid, direction: "IN",
+      title: "সেন্ড মানি গ্রহণ", senderUid: user.uid, senderBusinessName: String(app.fields?.businessName || ""),
+      reference: id
+    };
+    writes.push({
+      update: { name: "projects/" + env.FIREBASE_PROJECT_ID + "/databases/(default)/documents/qrDemoLedgerEntries/" + id + "_IN",
+        fields: encodeFields(recipientEntry) }, currentDocument: { exists: false }
+    });
+  }
+  const response = await fetch("https://firestore.googleapis.com/v1/projects/" + env.FIREBASE_PROJECT_ID + "/databases/(default)/documents:commit", {
+    method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: JSON.stringify({ writes })
+  });
+  if (!response.ok) throw fail("DEMO_SERVICE_SAVE_FAILED", 500);
+  return { success: true, transaction: senderEntry, recipient: recipient ? { businessName: recipient.fields?.businessName || "" } : null };
+}
+async function merchantDemoServiceHistory(env, token, uid) {
+  const [topUps, ledger] = await Promise.all([
+    merchantDemoTopUps(env, token, uid), merchantDemoLedgerEntries(env, token, uid)
+  ]);
+  const rows = [
+    ...topUps.map(row => ({ ...row, service: "addmoney", title: "অ্যাড মানি", direction: "IN", reference: row.reference || row.topUpId })),
+    ...ledger
+  ];
+  return rows.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || ""))).slice(0, 100);
+}
 async function merchantDemoBalance(env, token, uid) {
-  // Sum only server-verified SUCCESS payments and owner-scoped DEMO top-ups.
+  // Sum server-verified QR receipts, Add Money top-ups, and the signed service ledger.
   const params = new URLSearchParams({ limit: "100" });
   let cursor = null;
   let totalPaisa = 0;
@@ -623,7 +738,9 @@ async function merchantDemoBalance(env, token, uid) {
     pages++;
     if (page.hasMore && pages >= 100) throw fail("MERCHANT_BALANCE_SCAN_LIMIT", 503);
   } while (cursor);
-  const topUps = await merchantDemoTopUps(env, token, uid);
+  const [topUps, ledger] = await Promise.all([
+    merchantDemoTopUps(env, token, uid), merchantDemoLedgerEntries(env, token, uid)
+  ]);
   let topUpPaisa = 0;
   for (const topUp of topUps) {
     const paisa = Number(topUp.amountPaisa);
@@ -632,8 +749,17 @@ async function merchantDemoBalance(env, token, uid) {
     }
     topUpPaisa += paisa;
   }
+  let ledgerPaisa = 0;
+  for (const entry of ledger) {
+    const paisa = Number(entry.amountPaisa);
+    if (entry.status !== "COMPLETED · DEMO" || !Number.isSafeInteger(paisa) || paisa < 1 ||
+        !["IN", "OUT"].includes(entry.direction)) throw fail("MERCHANT_DEMO_LEDGER_RECORD_INVALID", 500);
+    ledgerPaisa += entry.direction === "IN" ? paisa : -paisa;
+  }
+  const grossPaisa = totalPaisa + topUpPaisa + ledgerPaisa;
+  if (grossPaisa < 0) throw fail("MERCHANT_DEMO_BALANCE_NEGATIVE", 500);
   return {
-    amount: (totalPaisa + topUpPaisa) / 100,
+    amount: grossPaisa / 100,
     successfulPayments,
     successfulTopUps: topUps.length,
     topUpAmount: topUpPaisa / 100,
@@ -928,6 +1054,15 @@ async function handle(request, env) {
         application = await ensureApprovedQrAccount(env, token, user.uid, result);
       }
       return json({ application: publicApplication(application) }, 200, origin);
+    }
+    if (url.pathname === "/merchant/demo-transactions" && request.method === "POST") {
+      return json(await createMerchantDemoTransaction(request, env, user, token), 201, origin);
+    }
+    if (url.pathname === "/merchant/demo-history" && request.method === "GET") {
+      const appResult = await firestore(env, token, "qrApplications/" + encodeURIComponent(user.uid), { allow404: true });
+      const app = appResult.status === 404 ? null : decodeFields(appResult.data.fields || {});
+      if (!app || app.status !== "APPROVED") throw fail("QR_ACCOUNT_NOT_ACTIVE", 403);
+      return json({ success: true, transactions: await merchantDemoServiceHistory(env, token, user.uid) }, 200, origin);
     }
     if (url.pathname === "/merchant/demo-topups" && request.method === "POST") {
       return json(await createMerchantDemoTopUp(request, env, user, token), 201, origin);
