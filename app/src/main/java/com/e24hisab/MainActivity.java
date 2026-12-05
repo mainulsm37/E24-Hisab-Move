@@ -70,6 +70,9 @@ public class MainActivity extends Activity {
     private static final int REQUEST_INSTALL_PERMISSION = 2406;
     private final ExecutorService updateExecutor = Executors.newSingleThreadExecutor();
     private volatile boolean updateCheckStarted = false;
+    private volatile boolean updateCheckInProgress = false;
+    private volatile long lastUpdateCheckAt = 0L;
+    private int updateRetryCount = 0;
     private File pendingUpdateApk;
     private PermissionRequest pendingCameraPermissionRequest;
     private ValueCallback<Uri[]> transactionImageCallback;
@@ -78,6 +81,14 @@ public class MainActivity extends Activity {
     private String pendingContactName;
     private String pendingContactPhone;
     private String pendingContactTarget;
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (updateCheckStarted && System.currentTimeMillis() - lastUpdateCheckAt > 60000L) {
+            checkForAppUpdate(false);
+        }
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -385,6 +396,20 @@ public class MainActivity extends Activity {
             if (isTrustedAppAsset(Uri.parse(url))) {
                 installAppJavascriptInterfaces();
                 dispatchPendingPhoneBookContact();
+                String installedVersion = JSONObject.quote(BuildConfig.VERSION_NAME);
+                view.evaluateJavascript(
+                    "(function(){var sub=document.querySelector('.settings-app-info .setting-sub');" +
+                    "if(sub)sub.textContent='Version '+ " + installedVersion + ";" +
+                    "var info=document.querySelector('.settings-app-info');" +
+                    "if(info&&!document.getElementById('e24-native-update-check')){" +
+                    "var b=document.createElement('button');b.id='e24-native-update-check';" +
+                    "b.type='button';b.textContent='আপডেট চেক করুন';" +
+                    "b.style.cssText='margin-left:auto;padding:7px 10px;border:0;border-radius:7px;background:#087a35;color:#fff;font:600 11px inherit;white-space:nowrap;';" +
+                    "b.addEventListener('click',function(){if(window.AndroidAppUpdate)window.AndroidAppUpdate.checkForUpdate();});" +
+                    "info.appendChild(b);}" +
+                    "return true;})()",
+                    null
+                );
                 if (!updateCheckStarted) {
                     updateCheckStarted = true;
                     checkForAppUpdate(false);
@@ -468,6 +493,9 @@ public class MainActivity extends Activity {
 
 
     private void checkForAppUpdate(boolean showUpToDate) {
+        if (updateCheckInProgress) return;
+        updateCheckInProgress = true;
+        lastUpdateCheckAt = System.currentTimeMillis();
         updateExecutor.execute(() -> {
             HttpURLConnection connection = null;
             try {
@@ -478,7 +506,8 @@ public class MainActivity extends Activity {
                 connection.setReadTimeout(15000);
                 connection.setRequestProperty("Accept", "application/vnd.github+json");
                 connection.setRequestProperty("User-Agent", "E24-Hisab-Android-Updater");
-                if (connection.getResponseCode() != 200) throw new IllegalStateException("Release check failed");
+                int responseCode = connection.getResponseCode();
+                if (responseCode != 200) throw new IllegalStateException("GitHub HTTP " + responseCode);
                 StringBuilder body = new StringBuilder();
                 try (InputStream input = new BufferedInputStream(connection.getInputStream())) {
                     byte[] buffer = new byte[4096];
@@ -486,6 +515,7 @@ public class MainActivity extends Activity {
                     while ((count = input.read(buffer)) != -1) body.append(new String(buffer, 0, count, StandardCharsets.UTF_8));
                 }
                 JSONObject release = new JSONObject(body.toString());
+                updateRetryCount = 0;
                 String tag = release.optString("tag_name", "");
                 String latestVersion = tag.startsWith("v") ? tag.substring(1) : tag;
                 PackageInfo installed = getPackageManager().getPackageInfo(getPackageName(), 0);
@@ -518,9 +548,19 @@ public class MainActivity extends Activity {
                     .show());
             } catch (Exception e) {
                 Log.w("E24Updater", "Update check failed", e);
-                if (showUpToDate) runOnUiThread(() -> showUpdateMessage("এখন আপডেট চেক করা যাচ্ছে না। পরে আবার চেষ্টা করুন।"));
+                String reason = safeDiagnosticText(String.valueOf(e.getMessage()));
+                if (showUpToDate) {
+                    runOnUiThread(() -> showUpdateMessage("আপডেট চেক করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।\nকারণ: " + reason));
+                } else if (updateRetryCount < 3) {
+                    updateRetryCount++;
+                    long retryDelay = 20000L * updateRetryCount;
+                    new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
+                        () -> checkForAppUpdate(false), retryDelay
+                    );
+                }
             } finally {
                 if (connection != null) connection.disconnect();
+                updateCheckInProgress = false;
             }
         });
     }
