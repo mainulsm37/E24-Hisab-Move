@@ -628,10 +628,9 @@ async function findApprovedMerchantByMobile(env, token, mobile) {
     "/databases/(default)/documents:runQuery";
   const structuredQuery = {
     from: [{ collectionId: "qrApplications" }],
-    where: { compositeFilter: { op: "AND", filters: [
-      { fieldFilter: { field: { fieldPath: "fields.mobile" }, op: "EQUAL", value: { stringValue: mobile } } },
-      { fieldFilter: { field: { fieldPath: "status" }, op: "EQUAL", value: { stringValue: "APPROVED" } } }
-    ]}},
+    where: { fieldFilter: {
+      field: { fieldPath: "fields.mobile" }, op: "EQUAL", value: { stringValue: mobile }
+    }},
     limit: 2
   };
   const response = await fetch(endpoint, {
