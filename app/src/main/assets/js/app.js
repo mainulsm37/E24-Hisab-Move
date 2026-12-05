@@ -4513,6 +4513,7 @@ window.e24BackFromTransaction = () => {
       window.e24ActivePageUid = user && user.uid ? user.uid : null;
       currentUser = user || null;
       if (!user) {
+        window.e24LoginUpdateCheckUid = null;
         if (e24NotificationPollTimer) {
           clearInterval(e24NotificationPollTimer);
           e24NotificationPollTimer = null;
@@ -4698,6 +4699,15 @@ window.e24BackFromTransaction = () => {
         } else {
           document.getElementById("e24-admin-panel").hidden = true;
           document.getElementById("sms-admin-recharge-panel").hidden = true;
+        }
+        // Check for Android updates once after the signed-in account finishes loading.
+        if (
+          window.e24LoginUpdateCheckUid !== user.uid &&
+          window.AndroidAppUpdate &&
+          typeof window.AndroidAppUpdate.checkForUpdateAfterLogin === "function"
+        ) {
+          window.e24LoginUpdateCheckUid = user.uid;
+          window.AndroidAppUpdate.checkForUpdateAfterLogin();
         }
       } catch (err) {
         e24Diagnostic("startup-failed", {
