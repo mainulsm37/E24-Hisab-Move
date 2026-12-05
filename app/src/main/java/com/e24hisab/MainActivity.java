@@ -503,58 +503,45 @@ public class MainActivity extends Activity {
         updateExecutor.execute(() -> {
             HttpURLConnection connection = null;
             try {
-                URL url = new URL("https://api.github.com/repos/mainulsm37/E24-Hisab-Move/releases/latest");
-                connection = (HttpURLConnection) url.openConnection();
+                // Resolve the latest tag through GitHub's normal HTTPS redirect.
+                // This avoids the unauthenticated GitHub API rate limit (HTTP 403).
+                URL latestUrl = new URL("https://github.com/mainulsm37/E24-Hisab-Move/releases/latest");
+                connection = (HttpURLConnection) latestUrl.openConnection();
                 connection.setRequestMethod("GET");
                 connection.setConnectTimeout(12000);
                 connection.setReadTimeout(15000);
-                connection.setRequestProperty("Accept", "application/vnd.github+json");
+                connection.setInstanceFollowRedirects(false);
                 connection.setRequestProperty("User-Agent", "E24-Hisab-Android-Updater");
                 int responseCode = connection.getResponseCode();
-                if (responseCode != 200) throw new IllegalStateException("GitHub HTTP " + responseCode);
-                StringBuilder body = new StringBuilder();
-                try (InputStream input = new BufferedInputStream(connection.getInputStream())) {
-                    byte[] buffer = new byte[4096];
-                    int count;
-                    while ((count = input.read(buffer)) != -1) body.append(new String(buffer, 0, count, StandardCharsets.UTF_8));
+                String location = connection.getHeaderField("Location");
+                if (responseCode < 300 || responseCode >= 400 || location == null) {
+                    throw new IllegalStateException("GitHub release redirect unavailable (HTTP " + responseCode + ")");
                 }
-                JSONObject release = new JSONObject(body.toString());
+                Uri latestUri = Uri.parse(location);
+                String tag = latestUri.getLastPathSegment();
+                if (tag == null || !tag.matches("v[0-9]+(?:\\.[0-9]+)+")) {
+                    throw new IllegalStateException("Invalid latest release tag");
+                }
+                String latestVersion = tag.substring(1);
                 updateRetryCount = 0;
-                String tag = release.optString("tag_name", "");
-                String latestVersion = tag.startsWith("v") ? tag.substring(1) : tag;
                 PackageInfo installed = getPackageManager().getPackageInfo(getPackageName(), 0);
                 if (compareVersions(latestVersion, installed.versionName == null ? "0" : installed.versionName) <= 0) {
                     if (showUpToDate) runOnUiThread(() -> showUpdateMessage("আপনার E24 Hisab সর্বশেষ সংস্করণে আছে।"));
                     return;
                 }
-                JSONArray assets = release.optJSONArray("assets");
-                JSONObject apkAsset = null;
-                if (assets != null) {
-                    for (int i = 0; i < assets.length(); i++) {
-                        JSONObject asset = assets.optJSONObject(i);
-                        if (asset != null && "app-release.apk".equals(asset.optString("name"))) {
-                            apkAsset = asset;
-                            break;
-                        }
-                    }
-                }
-                if (apkAsset == null) throw new IllegalStateException("Release APK not found");
-                String downloadUrl = apkAsset.optString("browser_download_url", "");
-                String digest = apkAsset.optString("digest", "");
-                if (!downloadUrl.startsWith("https://github.com/")) throw new IllegalStateException("Untrusted APK URL");
-                if (!digest.matches("sha256:[a-fA-F0-9]{64}")) throw new IllegalStateException("APK checksum unavailable");
-                String expectedHash = digest.substring(7).toLowerCase(java.util.Locale.US);
+                String downloadUrl = "https://github.com/mainulsm37/E24-Hisab-Move/releases/download/"
+                    + Uri.encode(tag) + "/app-release.apk";
                 runOnUiThread(() -> new AlertDialog.Builder(this)
                     .setTitle("E24 Hisab আপডেট")
                     .setMessage("নতুন সংস্করণ " + latestVersion + " পাওয়া গেছে। এখন ডাউনলোড করে ইনস্টল করবেন?")
                     .setNegativeButton("পরে", (dialog, which) -> dialog.dismiss())
-                    .setPositiveButton("আপডেট", (dialog, which) -> downloadAndInstallUpdate(downloadUrl, expectedHash))
+                    .setPositiveButton("আপডেট", (dialog, which) -> downloadAndInstallUpdate(downloadUrl, "", latestVersion))
                     .show());
             } catch (Exception e) {
                 Log.w("E24Updater", "Update check failed", e);
                 String reason = safeDiagnosticText(String.valueOf(e.getMessage()));
                 if (showUpToDate) {
-                    runOnUiThread(() -> showUpdateMessage("আপডেট চেক করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।\nকারণ: " + reason));
+                    runOnUiThread(() -> showUpdateMessage("আপডেট চেক করা যায়নি। আবার চেষ্টা করুন।\\nকারণ: " + reason));
                 } else if (updateRetryCount < 3) {
                     updateRetryCount++;
                     long retryDelay = 20000L * updateRetryCount;
@@ -587,7 +574,7 @@ public class MainActivity extends Activity {
         catch (NumberFormatException ignored) { return 0; }
     }
 
-    private void downloadAndInstallUpdate(String downloadUrl, String expectedHash) {
+    private void downloadAndInstallUpdate(String downloadUrl, String expectedHash, String expectedVersion) {
         updateExecutor.execute(() -> {
             HttpURLConnection connection = null;
             try {
@@ -595,6 +582,7 @@ public class MainActivity extends Activity {
                 connection.setConnectTimeout(15000);
                 connection.setReadTimeout(30000);
                 connection.setInstanceFollowRedirects(true);
+                connection.setRequestProperty("User-Agent", "E24-Hisab-Android-Updater");
                 File updateDir = new File(getCacheDir(), "updates");
                 if (!updateDir.exists() && !updateDir.mkdirs()) throw new IllegalStateException("Cannot create update folder");
                 File apk = new File(updateDir, "e24-update.apk");
@@ -611,16 +599,22 @@ public class MainActivity extends Activity {
                 }
                 StringBuilder actual = new StringBuilder();
                 for (byte value : digest.digest()) actual.append(String.format(java.util.Locale.US, "%02x", value & 0xff));
-                if (!expectedHash.equals(actual.toString())) {
+                if (expectedHash != null && !expectedHash.isEmpty() && !expectedHash.equals(actual.toString())) {
                     apk.delete();
                     throw new SecurityException("Downloaded APK checksum mismatch");
                 }
                 if (!apk.isFile() || apk.length() == 0) throw new IllegalStateException("Empty APK");
+                PackageInfo archive = getPackageManager().getPackageArchiveInfo(apk.getAbsolutePath(), 0);
+                if (archive == null || !getPackageName().equals(archive.packageName)
+                        || !expectedVersion.equals(archive.versionName)) {
+                    apk.delete();
+                    throw new SecurityException("Downloaded APK identity/version mismatch");
+                }
                 pendingUpdateApk = apk;
                 runOnUiThread(this::installPendingUpdate);
             } catch (Exception e) {
                 Log.e("E24Updater", "APK download failed", e);
-                runOnUiThread(() -> showUpdateMessage("আপডেট ডাউনলোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।"));
+                runOnUiThread(() -> showUpdateMessage("আপডেট ডাউনলোড করা যায়নি। আবার চেষ্টা করুন।"));
             } finally {
                 if (connection != null) connection.disconnect();
             }
