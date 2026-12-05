@@ -51,6 +51,7 @@ public class E24FirebaseMessagingService extends FirebaseMessagingService {
         String targetPage = message.getData().get("targetPage");
         openApp.putExtra("e24_push_title", title);
         openApp.putExtra("e24_push_body", body);
+        if (imageUrl != null) openApp.putExtra("e24_push_image_url", imageUrl);
         if (targetPage != null && targetPage.matches("[0-9]{1,2}")) {
             try {
                 int pageNumber = Integer.parseInt(targetPage);
