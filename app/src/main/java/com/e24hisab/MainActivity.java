@@ -501,41 +501,24 @@ public class MainActivity extends Activity {
         updateCheckInProgress = true;
         lastUpdateCheckAt = System.currentTimeMillis();
         updateExecutor.execute(() -> {
-            HttpURLConnection connection = null;
             try {
-                // Resolve the latest tag through GitHub's normal HTTPS redirect.
-                // This avoids the unauthenticated GitHub API rate limit (HTTP 403).
-                URL latestUrl = new URL("https://github.com/mainulsm37/E24-Hisab-Move/releases/latest");
-                connection = (HttpURLConnection) latestUrl.openConnection();
-                connection.setRequestMethod("GET");
-                connection.setConnectTimeout(12000);
-                connection.setReadTimeout(15000);
-                connection.setInstanceFollowRedirects(false);
-                connection.setRequestProperty("User-Agent", "E24-Hisab-Android-Updater");
-                int responseCode = connection.getResponseCode();
-                String location = connection.getHeaderField("Location");
-                if (responseCode < 300 || responseCode >= 400 || location == null) {
-                    throw new IllegalStateException("GitHub release redirect unavailable (HTTP " + responseCode + ")");
-                }
-                Uri latestUri = Uri.parse(location);
-                String tag = latestUri.getLastPathSegment();
-                if (tag == null || !tag.matches("v[0-9]+(?:\\.[0-9]+)+")) {
-                    throw new IllegalStateException("Invalid latest release tag");
-                }
-                String latestVersion = tag.substring(1);
-                updateRetryCount = 0;
+                JSONObject manifest = fetchUpdateManifest();
+                String latestVersion = manifest.getString("version");
+                String tag = manifest.getString("tag");
+                String downloadUrl = manifest.getString("download_url");
+                String expectedHash = manifest.getString("sha256");
+
                 PackageInfo installed = getPackageManager().getPackageInfo(getPackageName(), 0);
                 if (compareVersions(latestVersion, installed.versionName == null ? "0" : installed.versionName) <= 0) {
                     if (showUpToDate) runOnUiThread(() -> showUpdateMessage("আপনার E24 Hisab সর্বশেষ সংস্করণে আছে।"));
                     return;
                 }
-                String downloadUrl = "https://github.com/mainulsm37/E24-Hisab-Move/releases/download/"
-                    + Uri.encode(tag) + "/app-release.apk";
+
                 runOnUiThread(() -> new AlertDialog.Builder(this)
                     .setTitle("E24 Hisab আপডেট")
                     .setMessage("নতুন সংস্করণ " + latestVersion + " পাওয়া গেছে। এখন ডাউনলোড করে ইনস্টল করবেন?")
                     .setNegativeButton("পরে", (dialog, which) -> dialog.dismiss())
-                    .setPositiveButton("আপডেট", (dialog, which) -> downloadAndInstallUpdate(downloadUrl, "", latestVersion))
+                    .setPositiveButton("আপডেট", (dialog, which) -> downloadAndInstallUpdate(downloadUrl, expectedHash, latestVersion))
                     .show());
             } catch (Exception e) {
                 Log.w("E24Updater", "Update check failed", e);
@@ -550,10 +533,69 @@ public class MainActivity extends Activity {
                     );
                 }
             } finally {
-                if (connection != null) connection.disconnect();
                 updateCheckInProgress = false;
             }
         });
+    }
+
+    private JSONObject fetchUpdateManifest() throws Exception {
+        String[] manifestUrls = new String[] {
+            "https://raw.githubusercontent.com/mainulsm37/E24-Hisab-Move/main/docs/update.json",
+            "https://mainulsm37.github.io/E24-Hisab-Move/update.json"
+        };
+        Exception lastError = null;
+        for (String manifestUrl : manifestUrls) {
+            HttpURLConnection connection = null;
+            try {
+                connection = (HttpURLConnection) new URL(manifestUrl).openConnection();
+                connection.setRequestMethod("GET");
+                connection.setConnectTimeout(12000);
+                connection.setReadTimeout(15000);
+                connection.setInstanceFollowRedirects(true);
+                connection.setRequestProperty("Accept", "application/json");
+                connection.setRequestProperty("Cache-Control", "no-cache");
+                connection.setRequestProperty("User-Agent", "E24-Hisab-Android-Updater");
+                int responseCode = connection.getResponseCode();
+                if (responseCode != HttpURLConnection.HTTP_OK) {
+                    throw new IllegalStateException("Update manifest HTTP " + responseCode);
+                }
+
+                StringBuilder body = new StringBuilder();
+                try (InputStream input = new BufferedInputStream(connection.getInputStream())) {
+                    byte[] buffer = new byte[4096];
+                    int count;
+                    while ((count = input.read(buffer)) != -1) {
+                        if (body.length() + count > 32768) {
+                            throw new IllegalStateException("Update manifest too large");
+                        }
+                        body.append(new String(buffer, 0, count, StandardCharsets.UTF_8));
+                    }
+                }
+
+                JSONObject manifest = new JSONObject(body.toString());
+                String version = manifest.optString("version", "");
+                String tag = manifest.optString("tag", "");
+                String downloadUrl = manifest.optString("download_url", "");
+                String sha256 = manifest.optString("sha256", "");
+                if (!version.matches("[0-9]+(?:\\\\.[0-9]+)+")
+                        || !tag.equals("v" + version)
+                        || !sha256.matches("[a-fA-F0-9]{64}")) {
+                    throw new SecurityException("Invalid update manifest");
+                }
+                String trustedDownloadUrl = "https://github.com/mainulsm37/E24-Hisab-Move/releases/download/"
+                    + tag + "/app-release.apk";
+                if (!trustedDownloadUrl.equals(downloadUrl)) {
+                    throw new SecurityException("Untrusted update download URL");
+                }
+                return manifest;
+            } catch (Exception e) {
+                lastError = e;
+            } finally {
+                if (connection != null) connection.disconnect();
+            }
+        }
+        if (lastError != null) throw lastError;
+        throw new IllegalStateException("Update manifest unavailable");
     }
 
     private int compareVersions(String left, String right) {
