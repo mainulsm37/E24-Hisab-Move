@@ -301,7 +301,7 @@ async function renderDemoServiceWallet(){
     const submit=f.querySelector('button[type="submit"]');if(submit)submit.disabled=true;
     try{
       if(activeDemoService==="addmoney"){
-        const reference="E24-SVC-"+crypto.randomUUID().replace(/-/g,"").toUpperCase();
+        const reference=crypto.randomUUID().replace(/-/g,"").toUpperCase();
         await apiRequest("/merchant/demo-topups",{method:"POST",body:{amount,method:/নগদ|nagad/i.test(target)?"NAGAD":/ব্যাংক|bank/i.test(target)?"BANK":"BKASH",reference}});
         await Promise.all([loadMerchantBalance(),renderDemoServiceWallet()]);
         f.reset();
