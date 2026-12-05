@@ -81,6 +81,7 @@ public class MainActivity extends Activity {
     private String pendingContactName;
     private String pendingContactPhone;
     private String pendingContactTarget;
+    private String pendingPushTargetPage;
 
     @Override
     protected void onResume() {
@@ -93,6 +94,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        pendingPushTargetPage = getSafePushTargetPage(getIntent());
         E24FirebaseMessagingService.ensureNotificationChannel(this);
 
         Window window = getWindow();
@@ -304,6 +306,39 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        String targetPage = getSafePushTargetPage(intent);
+        if (targetPage != null) {
+            pendingPushTargetPage = targetPage;
+            dispatchPendingPushTargetPage();
+        }
+    }
+
+    private String getSafePushTargetPage(Intent intent) {
+        if (intent == null) return null;
+        String page = intent.getStringExtra("e24_target_page");
+        if (page == null || !page.matches("[0-9]{1,2}")) return null;
+        int pageNumber;
+        try { pageNumber = Integer.parseInt(page); } catch (Exception ignored) { return null; }
+        return pageNumber >= 1 && pageNumber <= 20 ? String.valueOf(pageNumber) : null;
+    }
+
+    private void dispatchPendingPushTargetPage() {
+        if (webView == null || pendingPushTargetPage == null) return;
+        final String targetPage = pendingPushTargetPage;
+        webView.post(() -> webView.evaluateJavascript(
+            "(function(){var p=" + JSONObject.quote(targetPage) + ";" +
+            "if(typeof window.switchPage==='function'){window.switchPage(p);return 'opened';}" +
+            "return 'waiting';})()",
+            value -> {
+                if ("\"opened\"".equals(value)) pendingPushTargetPage = null;
+            }
+        ));
+    }
+
+    @Override
     protected void onSaveInstanceState(Bundle outState) {
         if (webView != null) {
             webView.saveState(outState);
@@ -394,6 +429,7 @@ public class MainActivity extends Activity {
             if (isTrustedAppAsset(Uri.parse(url))) {
                 installAppJavascriptInterfaces();
                 dispatchPendingPhoneBookContact();
+                dispatchPendingPushTargetPage();
                 String installedVersionValue = "0";
                 try {
                     PackageInfo currentPackage = MainActivity.this.getPackageManager()
