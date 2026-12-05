@@ -76,10 +76,11 @@ async function googleToken(env) {
   return data.access_token;
 }
 
-async function sendFirebasePush(env, accessToken, deviceToken, title, body, imageUrl = "") {
+async function sendFirebasePush(env, accessToken, deviceToken, title, body, imageUrl = "", targetPage = "") {
   const notification = { title, body };
   const androidNotification = { channel_id: "e24_general" };
   const data = { type: "announcement", title, body };
+  if (/^[0-9]{1,2}$/.test(String(targetPage)) && Number(targetPage) >= 1 && Number(targetPage) <= 20) data.targetPage = String(targetPage);
   if (imageUrl) {
     notification.image = imageUrl;
     androidNotification.image = imageUrl;
@@ -592,7 +593,7 @@ async function route(request, env) {
           const deviceToken = String(data.token || "");
           const devicePath = device.name.split("/documents/")[1];
           if (!deviceToken) return { ok: false, remove: true };
-          const result = await sendFirebasePush(env, token, deviceToken, title, message, imageUrl);
+          const result = await sendFirebasePush(env, token, deviceToken, title, message, imageUrl, "1");
           const stale = ["UNREGISTERED", "NOT_FOUND", "REGISTRATION_TOKEN_NOT_REGISTERED"].includes(result.error);
           if (stale) {
             await fs(env, token, devicePath, { method: "DELETE", allow404: true });
