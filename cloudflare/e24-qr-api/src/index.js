@@ -545,9 +545,65 @@ async function merchantLiveLedgerSummary(env, token, uid) {
   summary.notice = "LIVE_LEDGER_FOUNDATION_ONLY_PAYOUT_DISABLED";
   return summary;
 }
+async function merchantDemoTopUps(env, token, uid) {
+  const endpoint = "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(env.FIREBASE_PROJECT_ID) +
+    "/databases/(default)/documents:runQuery";
+  const structuredQuery = {
+    from: [{ collectionId: "qrDemoTopUps" }],
+    where: { fieldFilter: {
+      field: { fieldPath: "ownerUid" }, op: "EQUAL", value: { stringValue: uid }
+    }},
+    limit: 501
+  };
+  const response = await fetch(endpoint, {
+    method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: JSON.stringify({ structuredQuery })
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw fail("DEMO_TOPUP_HISTORY_READ_FAILED", response.status);
+  const docs = (Array.isArray(data) ? data : []).map(item => item.document).filter(Boolean);
+  if (docs.length > 500) throw fail("DEMO_TOPUP_HISTORY_LIMIT", 503);
+  return docs.map(doc => decodeFields(doc.fields || {})).filter(row => row.ownerUid === uid);
+}
+async function createMerchantDemoTopUp(request, env, user, token) {
+  if (String(env.PAYMENT_MODE || "DEMO").toUpperCase() !== "DEMO") throw fail("DEMO_TOPUP_DISABLED", 503);
+  const appResult = await firestore(env, token, "qrApplications/" + encodeURIComponent(user.uid), { allow404: true });
+  const app = appResult.status === 404 ? null : decodeFields(appResult.data.fields || {});
+  if (!app || app.status !== "APPROVED") throw fail("QR_ACCOUNT_NOT_ACTIVE", 403);
+  const body = await readBody(request);
+  const amount = Number(body.amount);
+  const amountPaisa = Math.round(amount * 100);
+  const method = String(body.method || "").trim().toUpperCase();
+  const reference = String(body.reference || "").trim();
+  if (!Number.isFinite(amount) || amountPaisa < 100 || amountPaisa > 100000000 ||
+      Math.abs(amount * 100 - amountPaisa) > 1e-8) throw fail("INVALID_DEMO_TOPUP_AMOUNT");
+  if (!["BKASH", "NAGAD", "BANK"].includes(method)) throw fail("INVALID_DEMO_TOPUP_METHOD");
+  if (!/^[A-Z0-9-]{12,64}$/.test(reference)) throw fail("INVALID_DEMO_TOPUP_REFERENCE");
+  const now = new Date().toISOString();
+  const topUp = {
+    topUpId: "E24-TOPUP-" + reference,
+    ownerUid: user.uid,
+    applicationReference: app.applicationReference || app.qrAccount?.applicationReference || "",
+    amount: amountPaisa / 100,
+    amountPaisa,
+    currency: "BDT",
+    method,
+    reference: "E24-SVC-" + reference,
+    mode: "DEMO",
+    status: "COMPLETED · DEMO",
+    demoNotice: "DEMO_ONLY_NO_REAL_MONEY",
+    createdAt: now,
+    createdBy: user.uid
+  };
+  const path = "qrDemoTopUps/" + encodeURIComponent(user.uid + "_" + reference);
+  const saved = await firestore(env, token, path, {
+    method: "PATCH", createOnly: true, body: { fields: encodeFields(topUp) }
+  });
+  if (saved.status !== 200 && saved.status !== 201) throw fail("DEMO_TOPUP_SAVE_FAILED", 500);
+  return { success: true, topUp };
+}
 async function merchantDemoBalance(env, token, uid) {
-  // Use the exact owner-scoped query already used by Payment History.
-  // This avoids aggregation/index discrepancies and keeps the calculation server-side.
+  // Sum only server-verified SUCCESS payments and owner-scoped DEMO top-ups.
   const params = new URLSearchParams({ limit: "100" });
   let cursor = null;
   let totalPaisa = 0;
@@ -565,13 +621,22 @@ async function merchantDemoBalance(env, token, uid) {
     }
     cursor = page.nextCursor;
     pages++;
-    // Fail explicitly rather than returning a misleading partial balance.
     if (page.hasMore && pages >= 100) throw fail("MERCHANT_BALANCE_SCAN_LIMIT", 503);
   } while (cursor);
-
+  const topUps = await merchantDemoTopUps(env, token, uid);
+  let topUpPaisa = 0;
+  for (const topUp of topUps) {
+    const paisa = Number(topUp.amountPaisa);
+    if (topUp.status !== "COMPLETED · DEMO" || !Number.isSafeInteger(paisa) || paisa < 1) {
+      throw fail("MERCHANT_TOPUP_RECORD_INVALID", 500);
+    }
+    topUpPaisa += paisa;
+  }
   return {
-    amount: totalPaisa / 100,
+    amount: (totalPaisa + topUpPaisa) / 100,
     successfulPayments,
+    successfulTopUps: topUps.length,
+    topUpAmount: topUpPaisa / 100,
     currency: "BDT",
     mode: "DEMO",
     withdrawableAmount: 0,
@@ -863,6 +928,9 @@ async function handle(request, env) {
         application = await ensureApprovedQrAccount(env, token, user.uid, result);
       }
       return json({ application: publicApplication(application) }, 200, origin);
+    }
+    if (url.pathname === "/merchant/demo-topups" && request.method === "POST") {
+      return json(await createMerchantDemoTopUp(request, env, user, token), 201, origin);
     }
     if (url.pathname === "/merchant/balance" && request.method === "GET") {
       const appResult = await firestore(env, token, "qrApplications/" + encodeURIComponent(user.uid), { allow404: true });
