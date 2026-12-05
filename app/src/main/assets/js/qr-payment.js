@@ -117,11 +117,11 @@
   toast("এই ব্রাউজারে শেয়ার সুবিধা নেই");
  }
 
- function getFilteredMerchantPayments(){
+ function getFilteredMerchantPayments(source=merchantPaymentRows){
   const query=String($("e24-qr-history-search")?.value||"").trim().toLowerCase();
   const status=String($("e24-qr-history-status")?.value||"ALL");
   const from=$("e24-qr-history-from")?.value||"",to=$("e24-qr-history-to")?.value||"";
-  return merchantPaymentRows.filter(x=>{
+  return source.filter(x=>{
    const id=String(x.paymentId||x.transactionId||"").toLowerCase();
    if(query&&!id.includes(query))return false;
    if(status!=="ALL"&&String(x.status||"").toUpperCase()!==status)return false;
@@ -139,21 +139,60 @@
   if(!list)return;
   list.innerHTML=rows.length?rows.map(x=>'<div class="e24-qr-row e24-qr-history-row"><span class="e24-qr-history-info"><b>'+escape(x.paymentId||x.transactionId||"পেমেন্ট")+'</b><small>'+escape(x.createdAt||"")+' · '+escape(x.method||"DEMO")+' · ডেমো</small></span><span class="e24-qr-history-side"><b>৳'+Number(x.amount||0).toLocaleString("bn-BD")+'<small class="e24-qr-payment-status '+(x.status==="SUCCESS"?"is-success":x.status==="FAILED"?"is-failed":"is-pending")+'">'+escape(x.status==="SUCCESS"?"সফল":x.status==="FAILED"?"ব্যর্থ":"অপেক্ষমাণ")+'</small></b><button type="button" class="e24-qr-receipt-open" data-qr-receipt="'+escape(x.paymentId||x.transactionId||"")+'"><i class="fa-solid fa-receipt"></i> রসিদ দেখুন</button></span></div>').join(""):'<div class="e24-qr-empty">'+(merchantPaymentRows.length?"ফিল্টারে কোনো পেমেন্ট পাওয়া যায়নি।":"এখনো কোনো Demo Payment নেই।")+'</div>';
  }
- function exportMerchantPayments(format){
-  const rows=getFilteredMerchantPayments();
-  if(!rows.length){toast("রপ্তানি করার মতো পেমেন্ট নেই");return;}
-  const fields=["Payment ID","Date","Method","Amount","Status"];
-  const values=rows.map(x=>[x.paymentId||x.transactionId||"",x.createdAt||x.paidAt||x.updatedAt||"",x.method||"DEMO",Number(x.amount||0),x.status||""]);
-  if(format==="csv"){
-   const csv=[fields,...values].map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
-   const blob=new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8"});
-   const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="E24-Payment-History.csv";a.click();URL.revokeObjectURL(url);
-   return;
+ async function fetchAllMerchantPaymentsForExport(){
+  const rows=[],seen=new Set(),seenCursors=new Set();
+  let cursor=null,pages=0;
+  do{
+    if(++pages>1000)throw new Error("PAYMENT_EXPORT_PAGE_LIMIT");
+    const params=new URLSearchParams({limit:"100"});
+    if(cursor)params.set("cursor",cursor);
+    const result=await apiRequest("/merchant/transactions?"+params.toString());
+    const page=Array.isArray(result.transactions)?result.transactions:[];
+    page.forEach(row=>{
+      const id=String(row.paymentId||row.transactionId||"");
+      const key=id||JSON.stringify(row);
+      if(!seen.has(key)){seen.add(key);rows.push(row);}
+    });
+    const next=result.nextCursor||null;
+    if(result.hasMore&&next){
+      if(seenCursors.has(next))throw new Error("PAYMENT_EXPORT_CURSOR_LOOP");
+      seenCursors.add(next);
+    }
+    cursor=result.hasMore?next:null;
+    if(result.hasMore&&!cursor)throw new Error("PAYMENT_EXPORT_CURSOR_MISSING");
+  }while(cursor);
+  return rows;
+ }
+ async function exportMerchantPayments(format){
+  let printWindow=null;
+  if(format!=="csv"){
+    printWindow=window.open("","_blank","width=900,height=700");
+    if(!printWindow){toast("PDF তৈরি করতে Browser-এর Pop-up অনুমতি দিন");return;}
+    printWindow.document.write("<!doctype html><title>Payment History প্রস্তুত হচ্ছে…</title><p style='font-family:Arial;padding:24px'>সব পেমেন্ট লোড হচ্ছে…</p>");
   }
-  const body=rows.map(x=>'<tr><td>'+escape(x.paymentId||x.transactionId||"")+'</td><td>'+escape(x.createdAt||x.paidAt||x.updatedAt||"")+'</td><td>'+escape(x.method||"DEMO")+'</td><td>৳'+Number(x.amount||0).toLocaleString("bn-BD")+'</td><td>'+escape(x.status||"")+'</td></tr>').join("");
-  const w=window.open("","_blank","width=900,height=700");if(!w){toast("PDF তৈরি করতে Browser-এর Pop-up অনুমতি দিন");return;}
-  w.document.write('<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>E24 Payment History</title><style>body{font-family:Arial,sans-serif;padding:24px;color:#20352a}h2{margin:0 0 6px}p{color:#66756b;font-size:12px}table{width:100%;border-collapse:collapse;margin-top:18px;font-size:11px}th,td{padding:9px 7px;border:1px solid #dce5de;text-align:left;overflow-wrap:anywhere}th{background:#eff6f0} @media print{body{padding:0}}</style></head><body><h2>E24 HISAB · Payment History</h2><p>DEMO · বাস্তব টাকা লেনদেন নয় · '+rows.length+'টি রেকর্ড</p><table><thead><tr>'+fields.map(x=>'<th>'+x+'</th>').join("")+'</tr></thead><tbody>'+body+'</tbody></table></body></html>');
-  w.document.close();w.focus();w.print();
+  const fields=["Payment ID","Date","Method","Amount","Status"];
+  try{
+    const allRows=await fetchAllMerchantPaymentsForExport();
+    const rows=getFilteredMerchantPayments(allRows);
+    if(!rows.length){if(printWindow)printWindow.close();toast("বর্তমান Search ও Filter অনুযায়ী রপ্তানি করার মতো পেমেন্ট নেই");return;}
+    const values=rows.map(x=>[x.paymentId||x.transactionId||"",x.createdAt||x.paidAt||x.updatedAt||"",x.method||"DEMO",Number(x.amount||0),x.status||""]);
+    if(format==="csv"){
+      const csv=[fields,...values].map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+      const blob=new Blob(["\\uFEFF",csv],{type:"text/csv;charset=utf-8"});
+      const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="E24-Payment-History.csv";a.click();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+      toast("সব "+rows.length.toLocaleString("bn-BD")+"টি মিল থাকা পেমেন্ট CSV-তে রপ্তানি হয়েছে");
+      return;
+    }
+    const body=rows.map(x=>'<tr><td>'+escape(x.paymentId||x.transactionId||"")+'</td><td>'+escape(x.createdAt||x.paidAt||x.updatedAt||"")+'</td><td>'+escape(x.method||"DEMO")+'</td><td>৳'+Number(x.amount||0).toLocaleString("bn-BD")+'</td><td>'+escape(x.status||"")+'</td></tr>').join("");
+    printWindow.document.open();
+    printWindow.document.write('<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>E24 Payment History</title><style>body{font-family:Arial,sans-serif;padding:24px;color:#20352a}h2{margin:0 0 6px}p{color:#66756b;font-size:12px}table{width:100%;border-collapse:collapse;margin-top:18px;font-size:11px}th,td{padding:9px 7px;border:1px solid #dce5de;text-align:left;overflow-wrap:anywhere}th{background:#eff6f0}@media print{body{padding:0}}</style></head><body><h2>E24 HISAB · Payment History</h2><p>DEMO · বাস্তব টাকা লেনদেন নয় · '+rows.length+'টি রেকর্ড</p><table><thead><tr>'+fields.map(x=>'<th>'+x+'</th>').join("")+'</tr></thead><tbody>'+body+'</tbody></table></body></html>');
+    printWindow.document.close();printWindow.focus();printWindow.print();
+  }catch(error){
+    if(printWindow&&!printWindow.closed)printWindow.close();
+    const code=String(error&&error.message||error);
+    toast(code==="PAYMENT_EXPORT_PAGE_LIMIT"?"অনেক বেশি পেমেন্ট থাকায় Export সীমায় পৌঁছেছে।":code==="PAYMENT_EXPORT_CURSOR_LOOP"||code==="PAYMENT_EXPORT_CURSOR_MISSING"?"সব পেমেন্ট লোড করা যায়নি; আবার চেষ্টা করুন।":apiErrorMessage(error));
+  }
  }
  async function loadMerchantTransactions(loadMore=false){
   const list=$("e24-qr-transactions-list"),total=$("e24-qr-total"),more=$("e24-qr-transactions-more");
