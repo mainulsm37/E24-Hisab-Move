@@ -33,7 +33,7 @@
  }
  function apiErrorMessage(error){
   const code=String(error&&error.message||error);
-  const message=({QR_API_NOT_CONFIGURED:"QR সার্ভারের ঠিকানা এখনো সেট করা হয়নি।",AUTH_REQUIRED:"আবেদন করতে আগে লগইন করুন।",EMAIL_NOT_VERIFIED:"আবেদন করতে ইমেইল ভেরিফাই করুন।",APPLICATION_ALREADY_EXISTS:"আপনার আবেদন আগে থেকেই জমা আছে।",INSUFFICIENT_DEMO_BALANCE:"পর্যাপ্ত Demo Balance নেই।",INVALID_WITHDRAWAL_AMOUNT:"উত্তোলনের পরিমাণ সঠিক নয়।",INVALID_WITHDRAWAL_METHOD:"উত্তোলন মাধ্যম সঠিক নয়।",INVALID_WITHDRAWAL_ACCOUNT:"অ্যাকাউন্ট তথ্য সঠিক নয়।",WITHDRAWAL_NOT_PENDING:"এই আবেদনটি আর অপেক্ষমাণ নেই।",DEMO_WITHDRAWAL_DISABLED:"Demo উত্তোলন বন্ধ আছে।",WORKER_CONFIG_MISSING:"QR সার্ভারের কনফিগারেশন অসম্পূর্ণ।",INVALID_NID_NUMBER:"সঠিক NID নম্বর লিখুন।",REQUEST_TOO_LARGE:"ছবিগুলোর মোট আকার বেশি। আবার ছবি তুলুন।",IMAGE_TOO_LARGE:"একটি ছবির আকার বেশি। আবার ছবি তুলুন।"}[code]||"সার্ভারে আবেদন জমা হয়নি ("+code+")");
+  const message=({QR_API_NOT_CONFIGURED:"QR সার্ভারের ঠিকানা এখনো সেট করা হয়নি।",AUTH_REQUIRED:"আবেদন করতে আগে লগইন করুন।",EMAIL_NOT_VERIFIED:"আবেদন করতে ইমেইল ভেরিফাই করুন।",APPLICATION_ALREADY_EXISTS:"আপনার আবেদন আগে থেকেই জমা আছে।",INSUFFICIENT_DEMO_BALANCE:"মার্চেন্ট Demo Balance-এ পর্যাপ্ত টাকা নেই।",RECIPIENT_MERCHANT_NOT_FOUND:"এই নম্বরে অনুমোদিত E24 মার্চেন্ট অ্যাকাউন্ট পাওয়া যায়নি।",INVALID_RECIPIENT_MOBILE:"প্রাপকের সঠিক মোবাইল নম্বর দিন।",CANNOT_SEND_TO_SELF:"নিজের মার্চেন্ট অ্যাকাউন্টে টাকা পাঠানো যাবে না।",DEMO_SERVICE_SAVE_FAILED:"Demo লেনদেন সংরক্ষণ হয়নি।",INVALID_DEMO_SERVICE:"এই Demo সার্ভিসটি সমর্থিত নয়।",INVALID_WITHDRAWAL_AMOUNT:"উত্তোলনের পরিমাণ সঠিক নয়।",INVALID_WITHDRAWAL_METHOD:"উত্তোলন মাধ্যম সঠিক নয়।",INVALID_WITHDRAWAL_ACCOUNT:"অ্যাকাউন্ট তথ্য সঠিক নয়।",WITHDRAWAL_NOT_PENDING:"এই আবেদনটি আর অপেক্ষমাণ নেই।",DEMO_WITHDRAWAL_DISABLED:"Demo উত্তোলন বন্ধ আছে।",WORKER_CONFIG_MISSING:"QR সার্ভারের কনফিগারেশন অসম্পূর্ণ।",INVALID_NID_NUMBER:"সঠিক NID নম্বর লিখুন।",REQUEST_TOO_LARGE:"ছবিগুলোর মোট আকার বেশি। আবার ছবি তুলুন।",IMAGE_TOO_LARGE:"একটি ছবির আকার বেশি। আবার ছবি তুলুন।"}[code]||"সার্ভারে আবেদন জমা হয়নি ("+code+")");
   const diagnostic=typeof window.e24FormatApiDiagnostic==="function"?window.e24FormatApiDiagnostic(error):"";
   return diagnostic?message+" · "+diagnostic:message;
  }
@@ -61,6 +61,8 @@
   merchantDemoBalanceAmount=Number(balance&&balance.amount||0);
   merchantBalanceLoaded=!!balance;
   amount.textContent="৳"+merchantDemoBalanceAmount.toLocaleString("bn-BD");
+  const serviceBalance=$("e24-qr-demo-wallet-balance");
+  if(serviceBalance)serviceBalance.textContent=balance?"৳"+merchantDemoBalanceAmount.toLocaleString("bn-BD"):"ব্যালেন্স লোড হয়নি";
   renderMerchantWithdrawalHistory();
   status.textContent=balance
     ?"সফল Demo Payment: "+Number(balance.successfulPayments||0).toLocaleString("bn-BD")+"টি · বাস্তব টাকা নয়"
