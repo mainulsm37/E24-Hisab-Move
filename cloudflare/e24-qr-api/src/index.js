@@ -896,7 +896,7 @@ async function handle(request, env) {
       if (!["main", "full"].includes(await callerRole(env, token, user))) throw fail("ADMIN_REQUIRED", 403);
       return json({ success: true, withdrawals: await listAdminWithdrawalRequests(env, token) }, 200, origin);
     }
-    const withdrawalReview = url.pathname.match(/^\\/admin\\/withdrawals\\/([^/]+)\\/review$/);
+    const withdrawalReview = url.pathname.match(/^\/admin\/withdrawals\/([^/]+)\/review$/);
     if (withdrawalReview && request.method === "POST") {
       return json(await reviewDemoWithdrawal(request, env, user, token, decodeURIComponent(withdrawalReview[1])), 200, origin);
     }
