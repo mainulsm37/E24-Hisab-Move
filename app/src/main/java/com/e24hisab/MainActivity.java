@@ -82,6 +82,8 @@ public class MainActivity extends Activity {
     private String pendingContactPhone;
     private String pendingContactTarget;
     private String pendingPushTargetPage;
+    private String pendingPushTitle;
+    private String pendingPushBody;
 
     @Override
     protected void onResume() {
@@ -95,6 +97,8 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         pendingPushTargetPage = getSafePushTargetPage(getIntent());
+        pendingPushTitle = getIntent() == null ? null : getIntent().getStringExtra("e24_push_title");
+        pendingPushBody = getIntent() == null ? null : getIntent().getStringExtra("e24_push_body");
         E24FirebaseMessagingService.ensureNotificationChannel(this);
 
         Window window = getWindow();
@@ -312,6 +316,8 @@ public class MainActivity extends Activity {
         String targetPage = getSafePushTargetPage(intent);
         if (targetPage != null) {
             pendingPushTargetPage = targetPage;
+            pendingPushTitle = intent.getStringExtra("e24_push_title");
+            pendingPushBody = intent.getStringExtra("e24_push_body");
             dispatchPendingPushTargetPage();
         }
     }
@@ -329,12 +335,22 @@ public class MainActivity extends Activity {
     private void dispatchPendingPushTargetPage() {
         if (webView == null || pendingPushTargetPage == null) return;
         final String targetPage = pendingPushTargetPage;
+        final String pushTitle = pendingPushTitle == null ? "E24 Hisab" : pendingPushTitle;
+        final String pushBody = pendingPushBody == null ? "" : pendingPushBody;
         webView.post(() -> webView.evaluateJavascript(
             "(function(){var p=" + JSONObject.quote(targetPage) + ";" +
-            "if(typeof window.switchPage==='function'){window.switchPage(p);return 'opened';}" +
+            "if(typeof window.switchPage==='function'){" +
+            "if(p==='19'&&typeof window.e24SetPushNotificationDetails==='function'){" +
+            "window.e24SetPushNotificationDetails(" + JSONObject.quote(pushTitle) + "," +
+            JSONObject.quote(pushBody) + ");}" +
+            "window.switchPage(p);return 'opened';}" +
             "return 'waiting';})()",
             value -> {
-                if ("\"opened\"".equals(value)) pendingPushTargetPage = null;
+                if ("\"opened\"".equals(value)) {
+                    pendingPushTargetPage = null;
+                    pendingPushTitle = null;
+                    pendingPushBody = null;
+                }
             }
         ));
     }
