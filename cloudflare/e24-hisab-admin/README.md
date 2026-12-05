@@ -22,7 +22,9 @@ All protected routes require `Authorization: Bearer <Firebase ID token>`.
 - `GET /admin/recharge` — pending recharge requests in the caller's permitted scope.
 - `POST /admin/recharge/action` — Limited Admin can approve only; Full/Main Admin can approve or cancel. Body: `{ "uid": "...", "requestId": "...", "action": "approve|cancel" }`.
 - `POST /push/register` — authenticated Android app registers its current FCM device token.
-- `POST /admin/push/broadcast` — Main Admin only; sends a title and message to registered Android devices. Body: `{ "title": "...", "message": "..." }`.
+- `POST /admin/push/image` — Main Admin only; stores a compressed JPG/PNG/WebP image (maximum 400 KB) for a push announcement and returns a private-randomized public image URL. Body: `{ "mimeType": "image/jpeg", "imageBase64": "..." }`.
+- `GET /push/image/:id` — serves an uploaded announcement image by its unguessable UUID so Firebase/Android can download it for Big Picture notifications.
+- `POST /admin/push/broadcast` — Main Admin only; sends a title, message, and optional uploaded image URL to registered Android devices. Body: `{ "title": "...", "message": "...", "imageUrl": "https://..." }`.
 - `DELETE /admin/users/:uid` — Main Admin only; permanently deletes the Firebase Auth user and their Firestore profile/ledger.
 
 When an Admin approves a user's first SMS Wallet recharge request, the Worker atomically adds a one-time ৳5 SMS Wallet referral bonus to the referring account (if the account was registered with a valid referral code). The reward is idempotent per referred user.
