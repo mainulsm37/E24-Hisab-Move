@@ -52,15 +52,15 @@
   const fields={gross:"grossPaisa",fees:"feePaisa",refunds:"refundPaisa",chargebacks:"chargebackPaisa",net:"netReceivablePaisa",settled:"settledPaisa",available:"availablePaisa",withdrawable:"withdrawablePaisa"};
   Object.entries(fields).forEach(([id,key])=>{const el=$("e24-qr-live-"+id);if(el)el.textContent=value(ledger&&ledger[key]);});
   const status=$("e24-qr-live-balance-status");
-  if(status)status.textContent=errorText||((ledger&&ledger.entryCount>0)?"যাচাইকৃত বাস্তব পেমেন্ট: "+Number(ledger.entryCount).toLocaleString("bn-BD")+"টি · পরীক্ষামূলক টাকা অন্তর্ভুক্ত নয়":"এখনো কোনো যাচাইকৃত LIVE Ledger Entry নেই। DEMO টাকা এখানে যোগ হয় না।");
+  if(status)status.textContent=errorText||((ledger&&ledger.entryCount>0)?"LIVE Ledger Entry: "+Number(ledger.entryCount).toLocaleString("bn-BD")+"টি · Demo টাকা অন্তর্ভুক্ত নয়":"এখনো কোনো যাচাইকৃত LIVE Ledger Entry নেই। DEMO টাকা এখানে যোগ হয় না।");
  }
  function renderMerchantBalance(balance){
   const amount=$("e24-qr-demo-balance"),status=$("e24-qr-demo-balance-status");
   if(!amount||!status)return;
   amount.textContent="৳"+Number(balance&&balance.amount||0).toLocaleString("bn-BD");
   status.textContent=balance
-    ?"সফল পরীক্ষামূলক পেমেন্ট: "+Number(balance.successfulPayments||0).toLocaleString("bn-BD")+"টি · বাস্তব টাকা নয়"
-    :"QR অনুমোদনের পর পরীক্ষামূলক ব্যালেন্স দেখা যাবে";
+    ?"সফল Demo Payment: "+Number(balance.successfulPayments||0).toLocaleString("bn-BD")+"টি · বাস্তব টাকা নয়"
+    :"QR অনুমোদনের পর Demo Balance দেখা যাবে";
  }
  // The API is authoritative: never derive merchant balance from browser storage.
  async function loadMerchantBalance(){
