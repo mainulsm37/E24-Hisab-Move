@@ -59,7 +59,7 @@
   if(!amount||!status)return;
   amount.textContent="৳"+Number(balance&&balance.amount||0).toLocaleString("bn-BD");
   status.textContent=balance
-    ?"সফল Demo Payment: "+Number(balance.successfulPayments||0).toLocaleString("bn-BD")+"টি · বাস্তব টাকা নয়"
+    ?"সফল পরীক্ষামূলক পেমেন্ট: "+Number(balance.successfulPayments||0).toLocaleString("bn-BD")+"টি · বাস্তব টাকা নয়"
     :"QR অনুমোদনের পর Demo Balance দেখা যাবে";
  }
  // The API is authoritative: never derive merchant balance from browser storage.
