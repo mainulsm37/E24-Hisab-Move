@@ -121,10 +121,10 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/update.json
+          # Keep only the staged manifest change; discard no files and do not
+          # restore build-generated changes in this disposable Actions runner.
+          git stash push --keep-index --include-untracked -m "temporary build files before updater manifest commit" || true
           git commit -m "Publish Android updater manifest $TAG"
-          # Keep build-generated working-tree changes out of the manifest rebase.
-          git stash push --include-untracked -m "temporary build files before updater manifest push"
           git fetch origin main
           git rebase origin/main
-          git stash pop
           git push
