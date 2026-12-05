@@ -695,6 +695,10 @@ public class MainActivity extends Activity {
         public void checkForUpdate() {
             activity.runOnUiThread(() -> activity.checkForAppUpdate(true));
         }
+        @JavascriptInterface
+        public void checkForUpdateAfterLogin() {
+            activity.runOnUiThread(() -> activity.checkForAppUpdate(false));
+        }
     }
 
     private boolean compressTransactionCameraImage(Uri imageUri) {
