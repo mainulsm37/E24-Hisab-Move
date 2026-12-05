@@ -396,7 +396,13 @@ public class MainActivity extends Activity {
             if (isTrustedAppAsset(Uri.parse(url))) {
                 installAppJavascriptInterfaces();
                 dispatchPendingPhoneBookContact();
-                String installedVersion = JSONObject.quote(BuildConfig.VERSION_NAME);
+                String installedVersionValue = "0";
+                try {
+                    PackageInfo currentPackage = MainActivity.this.getPackageManager()
+                        .getPackageInfo(MainActivity.this.getPackageName(), 0);
+                    installedVersionValue = currentPackage.versionName == null ? "0" : currentPackage.versionName;
+                } catch (Exception ignored) { }
+                String installedVersion = JSONObject.quote(installedVersionValue);
                 view.evaluateJavascript(
                     "(function(){var sub=document.querySelector('.settings-app-info .setting-sub');" +
                     "if(sub)sub.textContent='Version '+ " + installedVersion + ";" +
