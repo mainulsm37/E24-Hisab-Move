@@ -98,7 +98,9 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         pendingPushTargetPage = getSafePushTargetPage(getIntent());
         pendingPushTitle = getIntent() == null ? null : getIntent().getStringExtra("e24_push_title");
+        if (pendingPushTitle == null && getIntent() != null) pendingPushTitle = getIntent().getStringExtra("pushTitle");
         pendingPushBody = getIntent() == null ? null : getIntent().getStringExtra("e24_push_body");
+        if (pendingPushBody == null && getIntent() != null) pendingPushBody = getIntent().getStringExtra("pushBody");
         E24FirebaseMessagingService.ensureNotificationChannel(this);
 
         Window window = getWindow();
@@ -317,7 +319,9 @@ public class MainActivity extends Activity {
         if (targetPage != null) {
             pendingPushTargetPage = targetPage;
             pendingPushTitle = intent.getStringExtra("e24_push_title");
+            if (pendingPushTitle == null) pendingPushTitle = intent.getStringExtra("pushTitle");
             pendingPushBody = intent.getStringExtra("e24_push_body");
+            if (pendingPushBody == null) pendingPushBody = intent.getStringExtra("pushBody");
             dispatchPendingPushTargetPage();
         }
     }
