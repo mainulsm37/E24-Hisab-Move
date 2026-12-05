@@ -601,15 +601,20 @@ async function merchantWithdrawalRequests(env, token, uid) {
     .filter(row => row.ownerUid === uid)
     .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
 }
-function withdrawalReservedPaisa(rows) {
+function withdrawalAmountPaisa(rows, status) {
   return rows.reduce((sum, row) => {
-    if (row.status === "PENDING" || row.status === "COMPLETED · DEMO") {
-      const paisa = Number(row.amountPaisa);
-      if (!Number.isSafeInteger(paisa) || paisa < 1) throw fail("WITHDRAWAL_RECORD_INVALID", 500);
-      return sum + paisa;
-    }
-    return sum;
+    if (row.status !== status) return sum;
+    const paisa = Number(row.amountPaisa);
+    if (!Number.isSafeInteger(paisa) || paisa < 1) throw fail("WITHDRAWAL_RECORD_INVALID", 500);
+    return sum + paisa;
   }, 0);
+}
+function withdrawalReservedPaisa(rows) {
+  // Pending requests reserve funds; completed demo withdrawals are already deducted.
+  return withdrawalAmountPaisa(rows, "PENDING");
+}
+function withdrawalCompletedPaisa(rows) {
+  return withdrawalAmountPaisa(rows, "COMPLETED · DEMO");
 }
 async function createDemoWithdrawal(request, env, user, token) {
   if (String(env.PAYMENT_MODE || "DEMO").toUpperCase() !== "DEMO") throw fail("DEMO_WITHDRAWAL_DISABLED", 503);
@@ -629,7 +634,7 @@ async function createDemoWithdrawal(request, env, user, token) {
     merchantDemoBalance(env, token, user.uid),
     merchantWithdrawalRequests(env, token, user.uid)
   ]);
-  const availablePaisa = Math.round(Number(balance.amount || 0) * 100) - withdrawalReservedPaisa(rows);
+  const availablePaisa = Math.round(Number(balance.amount || 0) * 100) - withdrawalCompletedPaisa(rows) - withdrawalReservedPaisa(rows);
   if (amountPaisa > availablePaisa) throw fail("INSUFFICIENT_DEMO_BALANCE", 409);
   const withdrawalId = "E24WD-" + crypto.randomUUID().replace(/-/g, "").toUpperCase();
   const now = new Date().toISOString();
@@ -863,7 +868,15 @@ async function handle(request, env) {
       const appResult = await firestore(env, token, "qrApplications/" + encodeURIComponent(user.uid), { allow404: true });
       const app = appResult.status === 404 ? null : decodeFields(appResult.data.fields || {});
       if (!app || app.status !== "APPROVED") throw fail("QR_ACCOUNT_NOT_ACTIVE", 403);
-      const demoBalance = await merchantDemoBalance(env, token, user.uid);
+      const [grossDemoBalance, demoWithdrawals] = await Promise.all([
+        merchantDemoBalance(env, token, user.uid), merchantWithdrawalRequests(env, token, user.uid)
+      ]);
+      const completedWithdrawalPaisa = withdrawalCompletedPaisa(demoWithdrawals);
+      const demoBalance = {
+        ...grossDemoBalance,
+        grossAmount: grossDemoBalance.amount,
+        amount: Math.max(0, Math.round(grossDemoBalance.amount * 100) - completedWithdrawalPaisa) / 100
+      };
       const liveLedger = await merchantLiveLedgerSummary(env, token, user.uid);
       return json({
         success: true, mode: "DEMO",
@@ -886,8 +899,11 @@ async function handle(request, env) {
       const [balance, withdrawals] = await Promise.all([
         merchantDemoBalance(env, token, user.uid), merchantWithdrawalRequests(env, token, user.uid)
       ]);
-      const availablePaisa = Math.max(0, Math.round(Number(balance.amount || 0) * 100) - withdrawalReservedPaisa(withdrawals));
-      return json({ success: true, mode: "DEMO", withdrawals, balanceAmount: balance.amount, availableAmount: availablePaisa / 100 }, 200, origin);
+      const completedPaisa = withdrawalCompletedPaisa(withdrawals);
+      const pendingPaisa = withdrawalReservedPaisa(withdrawals);
+      const balanceAmount = Math.max(0, Math.round(Number(balance.amount || 0) * 100) - completedPaisa) / 100;
+      const availablePaisa = Math.max(0, Math.round(Number(balance.amount || 0) * 100) - completedPaisa - pendingPaisa);
+      return json({ success: true, mode: "DEMO", withdrawals, balanceAmount, availableAmount: availablePaisa / 100 }, 200, origin);
     }
     if (url.pathname === "/merchant/withdrawals" && request.method === "POST") {
       return json(await createDemoWithdrawal(request, env, user, token), 201, origin);
