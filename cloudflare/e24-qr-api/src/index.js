@@ -578,6 +578,109 @@ async function merchantDemoBalance(env, token, uid) {
     notice: "DEMO_ONLY_NO_REAL_MONEY"
   };
 }
+
+async function merchantWithdrawalRequests(env, token, uid) {
+  const endpoint = "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(env.FIREBASE_PROJECT_ID) +
+    "/databases/(default)/documents:runQuery";
+  const structuredQuery = {
+    from: [{ collectionId: "qrWithdrawalRequests" }],
+    where: { fieldFilter: {
+      field: { fieldPath: "ownerUid" }, op: "EQUAL", value: { stringValue: uid }
+    }},
+    limit: 501
+  };
+  const response = await fetch(endpoint, {
+    method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: JSON.stringify({ structuredQuery })
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw fail("WITHDRAWAL_HISTORY_READ_FAILED", response.status);
+  const docs = (Array.isArray(data) ? data : []).map(item => item.document).filter(Boolean);
+  if (docs.length > 500) throw fail("WITHDRAWAL_HISTORY_LIMIT", 503);
+  return docs.map(doc => ({ withdrawalId: doc.name.split("/").pop(), ...decodeFields(doc.fields || {}) }))
+    .filter(row => row.ownerUid === uid)
+    .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+}
+function withdrawalReservedPaisa(rows) {
+  return rows.reduce((sum, row) => {
+    if (row.status === "PENDING" || row.status === "COMPLETED · DEMO") {
+      const paisa = Number(row.amountPaisa);
+      if (!Number.isSafeInteger(paisa) || paisa < 1) throw fail("WITHDRAWAL_RECORD_INVALID", 500);
+      return sum + paisa;
+    }
+    return sum;
+  }, 0);
+}
+async function createDemoWithdrawal(request, env, user, token) {
+  if (String(env.PAYMENT_MODE || "DEMO").toUpperCase() !== "DEMO") throw fail("DEMO_WITHDRAWAL_DISABLED", 503);
+  const appResult = await firestore(env, token, "qrApplications/" + encodeURIComponent(user.uid), { allow404: true });
+  const app = appResult.status === 404 ? null : decodeFields(appResult.data.fields || {});
+  if (!app || app.status !== "APPROVED") throw fail("QR_ACCOUNT_NOT_ACTIVE", 403);
+  const body = await readBody(request);
+  const amount = Number(body.amount);
+  const amountPaisa = Math.round(amount * 100);
+  const method = String(body.method || "").trim();
+  const account = String(body.account || "").trim();
+  if (!Number.isFinite(amount) || amountPaisa < 100 || amountPaisa > 100000000 ||
+      Math.abs(amount * 100 - amountPaisa) > 1e-7) throw fail("INVALID_WITHDRAWAL_AMOUNT");
+  if (!["ব্যাংক", "বিকাশ", "নগদ"].includes(method)) throw fail("INVALID_WITHDRAWAL_METHOD");
+  if (account.length < 5 || account.length > 80) throw fail("INVALID_WITHDRAWAL_ACCOUNT");
+  const [balance, rows] = await Promise.all([
+    merchantDemoBalance(env, token, user.uid),
+    merchantWithdrawalRequests(env, token, user.uid)
+  ]);
+  const availablePaisa = Math.round(Number(balance.amount || 0) * 100) - withdrawalReservedPaisa(rows);
+  if (amountPaisa > availablePaisa) throw fail("INSUFFICIENT_DEMO_BALANCE", 409);
+  const withdrawalId = "E24WD-" + crypto.randomUUID().replace(/-/g, "").toUpperCase();
+  const now = new Date().toISOString();
+  const record = {
+    withdrawalId, ownerUid: user.uid, businessName: String(app.fields?.businessName || ""),
+    amount: amountPaisa / 100, amountPaisa, currency: "BDT", method, account,
+    status: "PENDING", mode: "DEMO", createdAt: now, updatedAt: now,
+    reviewedAt: null, reviewedBy: null, reviewNote: ""
+  };
+  await firestore(env, token, "qrWithdrawalRequests/" + withdrawalId, {
+    method: "PATCH", createOnly: true, body: { fields: encodeFields(record) }
+  });
+  return { success: true, withdrawal: record, availableAmount: availablePaisa / 100 - record.amount };
+}
+async function listAdminWithdrawalRequests(env, token) {
+  const rows = [];
+  let pageToken = "";
+  do {
+    const suffix = "?pageSize=100" + (pageToken ? "&pageToken=" + encodeURIComponent(pageToken) : "");
+    const result = await firestore(env, token, "qrWithdrawalRequests" + suffix, { allow404: true });
+    if (result.status === 404) break;
+    rows.push(...(result.data.documents || []).map(doc => ({
+      withdrawalId: doc.name.split("/").pop(), ...decodeFields(doc.fields || {})
+    })));
+    pageToken = result.data.nextPageToken || "";
+    if (rows.length > 1000) throw fail("ADMIN_WITHDRAWAL_QUEUE_LIMIT", 503);
+  } while (pageToken);
+  return rows.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+}
+async function reviewDemoWithdrawal(request, env, user, token, withdrawalId) {
+  if (!["main", "full"].includes(await callerRole(env, token, user))) throw fail("ADMIN_REQUIRED", 403);
+  if (!/^E24WD-[A-F0-9]{32}$/.test(withdrawalId)) throw fail("WITHDRAWAL_NOT_FOUND", 404);
+  const body = await readBody(request);
+  if (!["APPROVED", "REJECTED"].includes(body.status)) throw fail("INVALID_WITHDRAWAL_REVIEW_STATUS");
+  const path = "qrWithdrawalRequests/" + withdrawalId;
+  const current = await firestore(env, token, path, { allow404: true });
+  if (current.status === 404) throw fail("WITHDRAWAL_NOT_FOUND", 404);
+  const row = decodeFields(current.data.fields || {});
+  if (row.status !== "PENDING") throw fail("WITHDRAWAL_NOT_PENDING", 409);
+  const now = new Date().toISOString();
+  const updated = {
+    ...row, status: body.status === "APPROVED" ? "COMPLETED · DEMO" : "REJECTED",
+    reviewedAt: now, reviewedBy: user.uid, reviewNote: String(body.note || "").trim().slice(0, 300),
+    updatedAt: now
+  };
+  await firestore(env, token, path, {
+    method: "PATCH", updateTime: current.data.updateTime, body: { fields: encodeFields(updated) }
+  });
+  return { success: true, withdrawal: updated };
+}
+
 async function serveDocument(request, env, user, token, uid, docType) {
   const role = await callerRole(env, token, user);
   if (user.uid !== uid && !["main", "full"].includes(role)) throw fail("FORBIDDEN", 403);
@@ -775,6 +878,27 @@ async function handle(request, env) {
           withdrawableAmount: 0
         }
       }, 200, origin);
+    }
+    if (url.pathname === "/merchant/withdrawals" && request.method === "GET") {
+      const appResult = await firestore(env, token, "qrApplications/" + encodeURIComponent(user.uid), { allow404: true });
+      const app = appResult.status === 404 ? null : decodeFields(appResult.data.fields || {});
+      if (!app || app.status !== "APPROVED") throw fail("QR_ACCOUNT_NOT_ACTIVE", 403);
+      const [balance, withdrawals] = await Promise.all([
+        merchantDemoBalance(env, token, user.uid), merchantWithdrawalRequests(env, token, user.uid)
+      ]);
+      const availablePaisa = Math.max(0, Math.round(Number(balance.amount || 0) * 100) - withdrawalReservedPaisa(withdrawals));
+      return json({ success: true, mode: "DEMO", withdrawals, balanceAmount: balance.amount, availableAmount: availablePaisa / 100 }, 200, origin);
+    }
+    if (url.pathname === "/merchant/withdrawals" && request.method === "POST") {
+      return json(await createDemoWithdrawal(request, env, user, token), 201, origin);
+    }
+    if (url.pathname === "/admin/withdrawals" && request.method === "GET") {
+      if (!["main", "full"].includes(await callerRole(env, token, user))) throw fail("ADMIN_REQUIRED", 403);
+      return json({ success: true, withdrawals: await listAdminWithdrawalRequests(env, token) }, 200, origin);
+    }
+    const withdrawalReview = url.pathname.match(/^\\/admin\\/withdrawals\\/([^/]+)\\/review$/);
+    if (withdrawalReview && request.method === "POST") {
+      return json(await reviewDemoWithdrawal(request, env, user, token, decodeURIComponent(withdrawalReview[1])), 200, origin);
     }
     if (url.pathname === "/merchant/transactions" && request.method === "GET") {
       const appResult = await firestore(env, token, "qrApplications/" + encodeURIComponent(user.uid), { allow404: true });
