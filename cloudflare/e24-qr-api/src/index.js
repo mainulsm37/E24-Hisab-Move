@@ -644,6 +644,14 @@ async function findApprovedMerchantByMobile(env, token, mobile) {
   if (matches.length !== 1 || !matches[0].uid) throw fail("RECIPIENT_MERCHANT_NOT_FOUND", 404);
   return matches[0];
 }
+async function findApprovedMerchantByQrReference(env, token, reference) {
+  if (!/^E24APP-[A-Z0-9]{12}$/.test(reference)) throw fail("INVALID_RECIPIENT_QR", 400);
+  const result = await firestore(env, token, "qrAccounts/" + encodeURIComponent(reference), { allow404: true });
+  if (result.status === 404) throw fail("RECIPIENT_MERCHANT_NOT_FOUND", 404);
+  const account = decodeFields(result.data.fields || {});
+  if (account.status !== "ACTIVE" || !account.ownerUid) throw fail("RECIPIENT_MERCHANT_NOT_FOUND", 404);
+  return { uid: account.ownerUid, fields: { businessName: account.businessName || "" }, applicationReference: reference };
+}
 async function createMerchantDemoTransaction(request, env, user, token) {
   if (String(env.PAYMENT_MODE || "DEMO").toUpperCase() !== "DEMO") throw fail("DEMO_SERVICES_DISABLED", 503);
   const appResult = await firestore(env, token, "qrApplications/" + encodeURIComponent(user.uid), { allow404: true });
@@ -669,9 +677,14 @@ async function createMerchantDemoTransaction(request, env, user, token) {
   if (service === "electricity" && target.length < 6) throw fail("INVALID_BILL_TARGET");
   let recipient = null;
   if (service === "sendmoney") {
-    const mobile = target.replace(/[^0-9]/g, "");
-    if (!/^01[3-9][0-9]{8}$/.test(mobile)) throw fail("INVALID_RECIPIENT_MOBILE");
-    recipient = await findApprovedMerchantByMobile(env, token, mobile);
+    const recipientQrRef = String(body.recipientQrRef || "").trim().toUpperCase();
+    if (recipientQrRef) {
+      recipient = await findApprovedMerchantByQrReference(env, token, recipientQrRef);
+    } else {
+      const mobile = target.replace(/[^0-9]/g, "");
+      if (!/^01[3-9][0-9]{8}$/.test(mobile)) throw fail("INVALID_RECIPIENT_MOBILE");
+      recipient = await findApprovedMerchantByMobile(env, token, mobile);
+    }
     if (recipient.uid === user.uid) throw fail("CANNOT_SEND_TO_SELF");
   }
   const [balance, withdrawals] = await Promise.all([
