@@ -141,7 +141,7 @@
     const share = async (text) => {
       if (navigator.share) {
         try {
-          await navigator.share({ title: "E24 Hisab রিপোর্ট", text });
+          await navigator.share({ title: (String(window.e24OrgName || "").trim() || "E24 Hisab") + " রিপোর্ট", text });
           return;
         } catch (error) {
           if (error && error.name === "AbortError") return;
