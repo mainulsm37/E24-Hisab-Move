@@ -672,13 +672,19 @@ body.e24-qr-liveness-active .e24-qr-wizard{overflow:visible!important}
 .e24-qr-page {
   padding-top: 10px !important;
 }
-/* E24 four primary QR shortcuts with TallyPay-style icon tiles */
-.e24-qr-main-shortcuts{padding:12px 12px 15px;gap:9px}
-.e24-qr-main-shortcuts button{min-height:88px;border:0;border-radius:13px;background:#fff;box-shadow:0 2px 9px #172b4d10;color:#344054;font-size:11px;font-weight:700;justify-content:center;gap:8px}
-.e24-qr-main-shortcuts .e24-qr-shortcut-icon{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-size:21px;box-shadow:0 3px 9px #0000000d}
-.e24-qr-shortcut-myqr{background:#e8f2ff;color:#2874c8}
-.e24-qr-shortcut-history{background:#fff2df;color:#d58a22}
-.e24-qr-shortcut-withdraw{background:#e7f7ed;color:#16834b}
-.e24-qr-shortcut-help{background:#f2eaff;color:#8655c7}
-.e24-qr-main-shortcuts button>span:last-child{line-height:1.25}
-@media(max-width:380px){.e24-qr-main-shortcuts{gap:6px;padding-left:9px;padding-right:9px}.e24-qr-main-shortcuts button{min-height:82px;font-size:10px}.e24-qr-main-shortcuts .e24-qr-shortcut-icon{width:42px;height:42px;font-size:19px}}
+/* TallyPay-style eight-service grid; keep the four original E24 shortcuts unchanged. */
+.e24-qr-tp-services{margin:0 0 14px!important;padding:14px 10px 18px!important;background:#fbf7ed;border-radius:18px}
+.e24-qr-tp-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px 8px!important;margin-top:0!important}
+.e24-qr-tp-grid .e24-qr-service{border:0!important;background:transparent!important;box-shadow:none!important;min-height:88px;padding:4px 2px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px}
+.e24-qr-tp-grid .e24-qr-service-icon{width:48px!important;height:48px!important;border-radius:15px!important;font-size:22px!important;box-shadow:0 3px 10px #0000000d}
+.e24-qr-tp-grid .e24-qr-service b{font-size:12px!important;text-align:center;line-height:1.25;color:#4b4438}
+.e24-qr-demo-service{margin:12px 0;padding:15px;border:1px solid #eadfc9;border-radius:16px;background:#fffdf8}
+.e24-qr-demo-service form{display:grid;gap:10px}
+.e24-qr-demo-service label{display:grid;gap:5px;font-size:13px;font-weight:700}
+.e24-qr-demo-service input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #ddd;border-radius:10px;background:#fff}
+.e24-qr-demo-wallet{display:flex;justify-content:space-between;padding:12px;margin-top:12px;border-radius:10px;background:#f5f0e5}
+.e24-qr-demo-wallet b{color:#a91a1a}
+.e24-qr-demo-service .e24-qr-service-notice{background:#fff5dc;border-radius:9px;padding:10px;font-size:12px}
+.e24-qr-hero{margin-top:12px!important;border-radius:18px!important}
+.e24-qr-hero .e24-qr-primary{background:#b9161b!important}
+@media(max-width:380px){.e24-qr-tp-grid{gap:12px 4px!important}.e24-qr-tp-grid .e24-qr-service-icon{width:42px!important;height:42px!important}}
