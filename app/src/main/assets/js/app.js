@@ -68,7 +68,7 @@ function e24ApplyHomeHeaderName() {
     title.style.visibility = "hidden";
     return;
   }
-  title.textContent = (window.e24OrgName || "").trim() || "E24 Hisab";
+  title.textContent = String(window.e24OrgName || "").trim() || "E24 Hisab";
   title.style.visibility = "visible";
   e24ApplyHomeHeaderProfilePhoto(window.e24ProfilePhotoData || "");
 }
@@ -288,7 +288,7 @@ function switchPage(pageKey) {
   if (String(pageKey) !== "17") dynamicBar.classList.remove("e24-pack-app-bar");
   dynamicBar.style.display = "";
   const titles = {
-    1: "E24 Hisab",
+    1: String(window.e24OrgName || "").trim() || "E24 Hisab",
     2: "গ্রাহকের তালিকা",
     3: window.currentLedgerTitle || "গ্রাহকের হিসাব",
     4: "নতুন লেনদেন",
@@ -2118,11 +2118,17 @@ function printLedger() {
             .join("")
         : '<li class="e24-report-recent-empty">এই সময়ে কোনো লেনদেন নেই</li>';
   }
-  window.printReport = () => {
-    document.body.classList.add("report-printing");
+  function e24PrintWithPlatformFooter(className) {
+    const footer = document.createElement("div");
+    footer.textContent = "Powered By E24 Hisab";
+    footer.style.cssText = "position:fixed;left:0;right:0;bottom:0;padding:8px 0;text-align:center;font:10px Arial,sans-serif;color:#718076;background:#fff;border-top:1px solid #dce6de;z-index:99999";
+    footer.className = "e24-print-platform-footer";
+    document.body.appendChild(footer);
+    document.body.classList.add(className);
     window.print();
-    setTimeout(() => document.body.classList.remove("report-printing"), 500);
-  };
+    setTimeout(() => { document.body.classList.remove(className); footer.remove(); }, 1200);
+  }
+  window.printReport = () => { e24PrintWithPlatformFooter("report-printing"); };
 
   window.e24ReportSelectedTransactionId = null;
   window.e24TransactionReturnPage = "3";
@@ -3107,12 +3113,7 @@ window.e24BackFromTransaction = () => {
   window.printCustomerReport = () => {
     if (!document.getElementById("page-12")?.classList.contains("active-page"))
       return;
-    document.body.classList.add("customer-report-printing");
-    window.print();
-    setTimeout(
-      () => document.body.classList.remove("customer-report-printing"),
-      700,
-    );
+    e24PrintWithPlatformFooter("customer-report-printing");
   };
   function refreshAll() {
     renderCustomers();
