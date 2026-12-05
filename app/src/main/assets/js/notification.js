@@ -494,6 +494,10 @@ window.e24SendPushAnnouncement = async function () {
     if (status) status.textContent = "শুধু JPG, PNG বা WebP ছবি নির্বাচন করুন।";
     return;
   }
+  if (file && file.size > 10 * 1024 * 1024) {
+    if (status) status.textContent = "মূল ছবিটি ১০ MB-এর ছোট হতে হবে।";
+    return;
+  }
   const button = document.getElementById("e24-push-send");
   if (button) button.disabled = true;
   let imageUrl = "";
@@ -514,6 +518,8 @@ window.e24SendPushAnnouncement = async function () {
             canvas.height = height;
             const ctx = canvas.getContext("2d");
             if (!ctx) throw new Error("ছবি প্রস্তুত করা যায়নি");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, width, height);
             ctx.drawImage(image, 0, 0, width, height);
             const encode = (quality) => canvas.toBlob((blob) => {
               if (!blob) { URL.revokeObjectURL(objectUrl); reject(new Error("ছবি কমপ্রেস করা যায়নি")); return; }
