@@ -1078,10 +1078,13 @@ async function handle(request, env) {
         merchantDemoBalance(env, token, user.uid), merchantWithdrawalRequests(env, token, user.uid)
       ]);
       const completedWithdrawalPaisa = withdrawalCompletedPaisa(demoWithdrawals);
+      const pendingWithdrawalPaisa = withdrawalReservedPaisa(demoWithdrawals);
       const demoBalance = {
         ...grossDemoBalance,
         grossAmount: grossDemoBalance.amount,
-        amount: Math.max(0, Math.round(grossDemoBalance.amount * 100) - completedWithdrawalPaisa) / 100
+        amount: Math.max(0, Math.round(grossDemoBalance.amount * 100) - completedWithdrawalPaisa - pendingWithdrawalPaisa) / 100,
+        completedWithdrawalAmount: completedWithdrawalPaisa / 100,
+        pendingWithdrawalAmount: pendingWithdrawalPaisa / 100
       };
       const liveLedger = await merchantLiveLedgerSummary(env, token, user.uid);
       return json({
