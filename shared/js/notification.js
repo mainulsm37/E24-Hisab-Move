@@ -470,9 +470,12 @@ window.e24SendPushAnnouncement = async function () {
   const context = window.E24NotificationContext;
   const titleInput = document.getElementById("e24-push-title");
   const messageInput = document.getElementById("e24-push-message");
+  const imageInput = document.getElementById("e24-push-image");
+  const preview = document.getElementById("e24-push-image-preview");
   const status = document.getElementById("e24-push-status");
   const title = String(titleInput?.value || "").trim();
   const message = String(messageInput?.value || "").trim();
+  const file = imageInput?.files?.[0] || null;
   if (!context?.isMainAdmin || typeof context.adminApi !== "function") {
     if (status) status.textContent = "শুধু Main Admin এই নোটিফিকেশন পাঠাতে পারবেন।";
     return;
@@ -481,19 +484,71 @@ window.e24SendPushAnnouncement = async function () {
     if (status) status.textContent = "শিরোনাম (সর্বোচ্চ ৮০) ও বার্তা (সর্বোচ্চ ৫০০ অক্ষর) লিখুন।";
     return;
   }
+  if (file && !/^image\/(jpeg|png|webp)$/i.test(file.type)) {
+    if (status) status.textContent = "শুধু JPG, PNG বা WebP ছবি নির্বাচন করুন।";
+    return;
+  }
   const button = document.getElementById("e24-push-send");
   if (button) button.disabled = true;
-  if (status) status.textContent = "নোটিফিকেশন পাঠানো হচ্ছে...";
+  let imageUrl = "";
   try {
+    if (file) {
+      if (status) status.textContent = "ছবি প্রস্তুত করা হচ্ছে...";
+      const prepared = await new Promise((resolve, reject) => {
+        const objectUrl = URL.createObjectURL(file);
+        const image = new Image();
+        image.onload = () => {
+          try {
+            let width = image.naturalWidth, height = image.naturalHeight;
+            const scale = Math.min(1, 1200 / Math.max(width, height));
+            width = Math.max(1, Math.round(width * scale));
+            height = Math.max(1, Math.round(height * scale));
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            if (!ctx) throw new Error("ছবি প্রস্তুত করা যায়নি");
+            ctx.drawImage(image, 0, 0, width, height);
+            const encode = (quality) => canvas.toBlob((blob) => {
+              if (!blob) { URL.revokeObjectURL(objectUrl); reject(new Error("ছবি কমপ্রেস করা যায়নি")); return; }
+              if (blob.size > 400 * 1024 && quality > 0.45) { encode(quality - 0.1); return; }
+              if (blob.size > 400 * 1024) { URL.revokeObjectURL(objectUrl); reject(new Error("ছবিটি ৪০০ KB-এর মধ্যে আনা যাচ্ছে না")); return; }
+              const reader = new FileReader();
+              reader.onload = () => {
+                URL.revokeObjectURL(objectUrl);
+                resolve({ mimeType: "image/jpeg", imageBase64: String(reader.result).split(",")[1] || "" });
+              };
+              reader.onerror = () => { URL.revokeObjectURL(objectUrl); reject(new Error("ছবি পড়া যায়নি")); };
+              reader.readAsDataURL(blob);
+            }, "image/jpeg", quality);
+            encode(0.82);
+          } catch (error) { URL.revokeObjectURL(objectUrl); reject(error); }
+        };
+        image.onerror = () => { URL.revokeObjectURL(objectUrl); reject(new Error("ছবিটি খোলা যায়নি")); };
+        image.src = objectUrl;
+      });
+      if (status) status.textContent = "ছবি আপলোড হচ্ছে...";
+      const uploaded = await context.adminApi("/admin/push/image", {
+        method: "POST",
+        body: prepared,
+      });
+      imageUrl = String(uploaded.imageUrl || "");
+      if (!imageUrl) throw new Error("ছবির URL পাওয়া যায়নি");
+    }
+    if (status) status.textContent = "নোটিফিকেশন পাঠানো হচ্ছে...";
     const result = await context.adminApi("/admin/push/broadcast", {
       method: "POST",
-      body: { title, message },
+      body: { title, message, imageUrl },
     });
     if (status) status.textContent =
       "মোট ডিভাইস: " + result.total + " · পাঠানো: " + result.sent +
       " · ব্যর্থ: " + result.failed + " · অকার্যকর টোকেন সরানো: " + result.removed;
     if (typeof window.showToast === "function")
       window.showToast("Push Notification পাঠানো হয়েছে", "success");
+    if (imageInput) imageInput.value = "";
+    if (preview) { preview.hidden = true; preview.removeAttribute("src"); }
+    if (titleInput) titleInput.value = "";
+    if (messageInput) messageInput.value = "";
   } catch (error) {
     if (status) status.textContent = "পাঠানো যায়নি: " + String(error.message || error);
     if (typeof window.showToast === "function")
@@ -502,3 +557,19 @@ window.e24SendPushAnnouncement = async function () {
     if (button) button.disabled = false;
   }
 };
+
+document.addEventListener("change", (event) => {
+  if (event.target?.id !== "e24-push-image") return;
+  const preview = document.getElementById("e24-push-image-preview");
+  const file = event.target.files?.[0];
+  if (!preview) return;
+  if (!file) { preview.hidden = true; preview.removeAttribute("src"); return; }
+  if (!/^image\/(jpeg|png|webp)$/i.test(file.type)) {
+    event.target.value = "";
+    preview.hidden = true;
+    if (typeof window.showToast === "function") window.showToast("JPG, PNG বা WebP ছবি নির্বাচন করুন", "error");
+    return;
+  }
+  preview.src = URL.createObjectURL(file);
+  preview.hidden = false;
+});
