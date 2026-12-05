@@ -663,6 +663,10 @@ async function createMerchantDemoTransaction(request, env, user, token) {
   if (!Number.isFinite(amount) || amountPaisa < 100 || amountPaisa > 100000000 ||
       Math.abs(amount * 100 - amountPaisa) > 1e-8) throw fail("INVALID_DEMO_SERVICE_AMOUNT");
   if (target.length < 2) throw fail("INVALID_DEMO_SERVICE_TARGET");
+  if (service === "recharge" && !/^01[3-9][0-9]{8}$/.test(target.replace(/[^0-9]/g, ""))) throw fail("INVALID_RECHARGE_MOBILE");
+  if (service === "wallettransfer" && !/^01[3-9][0-9]{8}$/.test(target.replace(/[^0-9]/g, ""))) throw fail("INVALID_WALLET_RECIPIENT");
+  if (service === "banktransfer" && target.length < 8) throw fail("INVALID_BANK_TRANSFER_TARGET");
+  if (service === "electricity" && target.length < 6) throw fail("INVALID_BILL_TARGET");
   let recipient = null;
   if (service === "sendmoney") {
     const mobile = target.replace(/[^0-9]/g, "");
