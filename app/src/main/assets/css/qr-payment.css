@@ -672,22 +672,3 @@ body.e24-qr-liveness-active .e24-qr-wizard{overflow:visible!important}
 .e24-qr-page {
   padding-top: 10px !important;
 }
-
-/* Merchant-friendly QR payment home: clear Bengali hierarchy and actions */
-.e24-qr-welcome{display:flex;align-items:center;gap:12px;margin:0 12px 12px;padding:15px;border-radius:15px;background:linear-gradient(120deg,#fff8e9,#fff);border:1px solid #f0e2c4}
-.e24-qr-welcome-icon{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:13px;background:#fff0cb;color:#a87512;font-size:24px}
-.e24-qr-welcome span{font-size:10px;font-weight:800;color:#a87512}
-.e24-qr-welcome h2{margin:3px 0 4px;font-size:16px;line-height:1.35;color:#202939}
-.e24-qr-welcome p{margin:0;font-size:11px;line-height:1.55;color:#667085}
-.e24-qr-section-intro{margin:-4px 0 13px;color:#667085;font-size:12px;line-height:1.6}
-.e24-qr-section-subhead{margin:16px 0 4px;padding-top:12px;border-top:1px solid #edf0f4;font-size:12px;font-weight:800;color:#344054}
-.e24-qr-shortcuts button{min-height:76px;justify-content:center;font-size:11px;font-weight:700;line-height:1.35}
-.e24-qr-shortcuts button:active{transform:scale(.98)}
-.e24-qr-balance-main>span{font-weight:800}
-.e24-qr-balance-tag small{font-size:10px;line-height:1.4}
-.e24-qr-page .e24-qr-disclaimer{margin:12px;font-size:11px}
-@media(prefers-color-scheme:dark){
- .e24-qr-welcome{background:linear-gradient(120deg,#292b29,#202833);border-color:#4b4536}
- .e24-qr-welcome h2{color:#edf2f7}.e24-qr-welcome p{color:#c2cad4}
- .e24-qr-section-intro,.e24-qr-section-subhead{color:#c2cad4;border-color:#303b49}
-}
