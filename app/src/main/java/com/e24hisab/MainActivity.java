@@ -84,6 +84,7 @@ public class MainActivity extends Activity {
     private String pendingPushTargetPage;
     private String pendingPushTitle;
     private String pendingPushBody;
+    private String pendingPushImageUrl;
 
     @Override
     protected void onResume() {
@@ -101,6 +102,8 @@ public class MainActivity extends Activity {
         if (pendingPushTitle == null && getIntent() != null) pendingPushTitle = getIntent().getStringExtra("pushTitle");
         pendingPushBody = getIntent() == null ? null : getIntent().getStringExtra("e24_push_body");
         if (pendingPushBody == null && getIntent() != null) pendingPushBody = getIntent().getStringExtra("pushBody");
+        pendingPushImageUrl = getIntent() == null ? null : getIntent().getStringExtra("e24_push_image_url");
+        if (pendingPushImageUrl == null && getIntent() != null) pendingPushImageUrl = getIntent().getStringExtra("imageUrl");
         E24FirebaseMessagingService.ensureNotificationChannel(this);
 
         Window window = getWindow();
@@ -322,6 +325,8 @@ public class MainActivity extends Activity {
             if (pendingPushTitle == null) pendingPushTitle = intent.getStringExtra("pushTitle");
             pendingPushBody = intent.getStringExtra("e24_push_body");
             if (pendingPushBody == null) pendingPushBody = intent.getStringExtra("pushBody");
+            pendingPushImageUrl = intent.getStringExtra("e24_push_image_url");
+            if (pendingPushImageUrl == null) pendingPushImageUrl = intent.getStringExtra("imageUrl");
             dispatchPendingPushTargetPage();
         }
     }
@@ -341,12 +346,13 @@ public class MainActivity extends Activity {
         final String targetPage = pendingPushTargetPage;
         final String pushTitle = pendingPushTitle == null ? "E24 Hisab" : pendingPushTitle;
         final String pushBody = pendingPushBody == null ? "" : pendingPushBody;
+        final String pushImageUrl = pendingPushImageUrl == null ? "" : pendingPushImageUrl;
         webView.post(() -> webView.evaluateJavascript(
             "(function(){var p=" + JSONObject.quote(targetPage) + ";" +
             "if(typeof window.switchPage==='function'){" +
             "if(p==='19'&&typeof window.e24SetPushNotificationDetails==='function'){" +
             "window.e24SetPushNotificationDetails(" + JSONObject.quote(pushTitle) + "," +
-            JSONObject.quote(pushBody) + ");}" +
+            JSONObject.quote(pushBody) + "," + JSONObject.quote(pushImageUrl) + ");}" +
             "window.switchPage(p);return 'opened';}" +
             "return 'waiting';})()",
             value -> {
@@ -354,6 +360,7 @@ public class MainActivity extends Activity {
                     pendingPushTargetPage = null;
                     pendingPushTitle = null;
                     pendingPushBody = null;
+                    pendingPushImageUrl = null;
                 }
             }
         ));
