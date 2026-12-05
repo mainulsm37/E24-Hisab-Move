@@ -83,14 +83,22 @@ function e24ApplyHomeHeaderProfilePhoto(dataUrl) {
     : '<i class="fa-solid fa-user" aria-hidden="true"></i>';
 }
 window.e24ApplyHomeHeaderProfilePhoto = e24ApplyHomeHeaderProfilePhoto;
-window.e24SetPushNotificationDetails = function (title, body) {
+window.e24SetPushNotificationDetails = function (title, body, imageUrl) {
   const safeTitle = String(title || "E24 Hisab").slice(0, 160);
   const safeBody = String(body || "").slice(0, 4000);
-  window.e24PendingPushDetails = { title: safeTitle, body: safeBody };
+  const rawImageUrl = String(imageUrl || "");
+  const safeImageUrl = /^https:\/\/e24-hisab-admin\\.ah0788767\\.workers\\.dev\/push\/image\/[0-9a-f-]{36}$/i.test(rawImageUrl) ? rawImageUrl : "";
+  window.e24PendingPushDetails = { title: safeTitle, body: safeBody, imageUrl: safeImageUrl };
   const titleNode = document.getElementById("e24-push-detail-title");
   const bodyNode = document.getElementById("e24-push-detail-body");
+  const imageNode = document.getElementById("e24-push-detail-image");
   if (titleNode) titleNode.textContent = safeTitle;
   if (bodyNode) bodyNode.textContent = safeBody || "কোনো বিবরণ নেই";
+  if (imageNode) {
+    imageNode.hidden = !safeImageUrl;
+    if (safeImageUrl) imageNode.src = safeImageUrl;
+    else imageNode.removeAttribute("src");
+  }
 };
 function e24EnsurePushNotificationPage() {
   if (document.getElementById("page-19")) return;
@@ -99,7 +107,7 @@ function e24EnsurePushNotificationPage() {
   const page = document.createElement("section");
   page.className = "app-page";
   page.id = "page-19";
-  page.innerHTML = '<div style="padding:18px 14px"><div style="display:flex;align-items:center;gap:12px;margin-bottom:18px"><span style="width:48px;height:48px;border-radius:16px;background:#e8f5ec;color:#087a35;display:grid;place-items:center;font-size:22px"><i class="fa-solid fa-bell"></i></span><div><div style="font-size:18px;font-weight:700;color:#202a24">Push Notification</div><div style="font-size:12px;color:#718078">নোটিফিকেশনের বিস্তারিত</div></div></div><article style="background:#fff;border:1px solid #e4ebe6;border-radius:14px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.04)"><h3 id="e24-push-detail-title" style="margin:0 0 10px;font-size:17px;color:#202a24">E24 Hisab</h3><p id="e24-push-detail-body" style="margin:0;color:#4b5750;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere">নোটিফিকেশন খুলতে কোনো বিবরণ পাওয়া যায়নি।</p></article></div>';
+  page.innerHTML = '<div style="padding:18px 14px"><article style="background:#fff;border:1px solid #e4ebe6;border-radius:14px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.04)"><h3 id="e24-push-detail-title" style="margin:0 0 10px;font-size:17px;color:#202a24">E24 Hisab</h3><img id="e24-push-detail-image" alt="নোটিফিকেশনের ছবি" hidden style="display:block;width:100%;max-height:360px;object-fit:contain;border-radius:10px;margin:0 0 12px;background:#f4f7f5"><p id="e24-push-detail-body" style="margin:0;color:#4b5750;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere">নোটিফিকেশন খুলতে কোনো বিবরণ পাওয়া যায়নি।</p></article></div>';
   host.appendChild(page);
 }
 e24EnsurePushNotificationPage();
@@ -432,9 +440,9 @@ function switchPage(pageKey) {
       headerAvatarImage.style.objectFit = "cover";
     }
   } else if (pageKey === "19") {
-    dynamicBar.innerHTML = `<button type="button" class="interactive-icon e24-no-hover" onclick="window.e24HandleHeaderBack()" aria-label="ফিরে যান"><i class="fa-solid fa-arrow-left"></i></button><span class="app-title">Push Notification</span>`;
+    dynamicBar.innerHTML = `<i class="fa-solid fa-arrow-left interactive-icon e24-no-hover" onclick="window.e24HandleHeaderBack()" aria-label="ফিরে যান"></i><span class="app-title">Push Notification</span>`;
     const details = window.e24PendingPushDetails || {};
-    window.e24SetPushNotificationDetails(details.title || "E24 Hisab", details.body || "নোটিফিকেশন খুলতে কোনো বিবরণ পাওয়া যায়নি।");
+    window.e24SetPushNotificationDetails(details.title || "E24 Hisab", details.body || "নোটিফিকেশন খুলতে কোনো বিবরণ পাওয়া যায়নি।", details.imageUrl || "");
   } else if (pageKey === "15") {
     dynamicBar.innerHTML = `<i class="fa-solid fa-arrow-left interactive-icon e24-no-hover" onclick="window.e24HandleHeaderBack()" aria-label="ফিরে যান"></i><span class="app-title">QR পেমেন্ট</span><button type="button" class="e24-ai-trigger" id="e24-ai-trigger" aria-label="সাপোর্ট" title="সাপোর্ট"><i class="fa-solid fa-headset" aria-hidden="true"></i><span class="e24-ai-label">সাপোর্ট</span></button>`;
   } else {
