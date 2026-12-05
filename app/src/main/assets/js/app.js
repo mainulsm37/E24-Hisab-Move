@@ -93,6 +93,7 @@ window.e24SetPushNotificationDetails = function (title, body, imageUrl) {
     if (parsedImageUrl.origin === "https://e24-hisab-admin.ah0788767.workers.dev" && /^\/push\/image\/[0-9a-f-]{36}$/i.test(parsedImageUrl.pathname)) safeImageUrl = rawImageUrl;
   } catch (_) {}
   window.e24PendingPushDetails = { title: safeTitle, body: safeBody, imageUrl: safeImageUrl };
+  try { sessionStorage.setItem("e24-push-detail-data", JSON.stringify(window.e24PendingPushDetails)); } catch (_) {}
   const titleNode = document.getElementById("e24-push-detail-title");
   const bodyNode = document.getElementById("e24-push-detail-body");
   const imageNode = document.getElementById("e24-push-detail-image");
@@ -121,7 +122,7 @@ function e24SaveActivePage(uid) {
   const owner = uid || window.e24ActivePageUid;
   if (!owner) return;
   const active = document.querySelector(".app-page.active-page");
-  const match = active && /^page-([1-9]|1[0-2]|14|15)$/.exec(active.id);
+  const match = active && /^page-([1-9]|1[0-2]|14|15|19)$/.exec(active.id);
   if (match) {
     try {
       sessionStorage.setItem("e24-session-page-" + String(owner), match[1]);
@@ -141,9 +142,17 @@ function e24RestoreLastPage(uid) {
     const saved = sessionStorage.getItem(
       "e24-session-page-" + String(uid || ""),
     );
-    if (/^(?:[1-9]|1[0-2]|14|15)$/.test(saved || "")) pageKey = saved;
+    if (/^(?:[1-9]|1[0-2]|14|15|19)$/.test(saved || "")) pageKey = saved;
   } catch (_) {
     pageKey = "1";
+  }
+  if (pageKey === "19") {
+    try {
+      const pushDetails = JSON.parse(sessionStorage.getItem("e24-push-detail-data") || "null");
+      if (pushDetails && typeof window.e24SetPushNotificationDetails === "function") {
+        window.e24SetPushNotificationDetails(pushDetails.title, pushDetails.body, pushDetails.imageUrl);
+      } else pageKey = "1";
+    } catch (_) { pageKey = "1"; }
   }
   if (pageKey === "3" && !db.selectedCustomerId) pageKey = "2";
   if (pageKey === "9" && !Array.isArray(db.suppliers)) db.suppliers = [];
