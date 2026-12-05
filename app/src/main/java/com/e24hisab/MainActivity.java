@@ -319,6 +319,7 @@ public class MainActivity extends Activity {
     private String getSafePushTargetPage(Intent intent) {
         if (intent == null) return null;
         String page = intent.getStringExtra("e24_target_page");
+        if (page == null) page = intent.getStringExtra("targetPage");
         if (page == null || !page.matches("[0-9]{1,2}")) return null;
         int pageNumber;
         try { pageNumber = Integer.parseInt(page); } catch (Exception ignored) { return null; }
