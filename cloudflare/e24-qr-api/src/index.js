@@ -1000,6 +1000,15 @@ async function reviewDemoWithdrawal(request, env, user, token, withdrawalId) {
   if (current.status === 404) throw fail("WITHDRAWAL_NOT_FOUND", 404);
   const row = decodeFields(current.data.fields || {});
   if (row.status !== "PENDING") throw fail("WITHDRAWAL_NOT_PENDING", 409);
+  // Fail closed on malformed or non-demo records before an admin can complete them.
+  const amountPaisa = Number(row.amountPaisa);
+  if (!current.data.updateTime || row.withdrawalId !== withdrawalId ||
+      typeof row.ownerUid !== "string" || !row.ownerUid ||
+      row.mode !== "DEMO" || row.currency !== "BDT" ||
+      !Number.isSafeInteger(amountPaisa) || amountPaisa < 100 ||
+      Number(row.amount) !== amountPaisa / 100) {
+    throw fail("WITHDRAWAL_RECORD_INVALID", 409);
+  }
   const now = new Date().toISOString();
   const updated = {
     ...row, status: body.status === "APPROVED" ? "COMPLETED · DEMO" : "REJECTED",
