@@ -402,8 +402,8 @@ async function handleSendEmailOTP(request, env) {
   } catch (error) {
     console.error("Brevo email sending failed:", error.message);
     await env.E24_HISAB_OTP_DB.prepare(
-      "DELETE FROM verification_otps WHERE uid = ? AND channel = 'email'"
-    ).bind(user.uid).run();
+      "DELETE FROM verification_otps WHERE uid = ? AND channel = 'email' AND otp_hash = ?"
+    ).bind(user.uid, otpHash).run();
     return json({
       success: false,
       message: "Email could not be sent. Please try again later."
@@ -619,7 +619,7 @@ async function handleSendEmailChangeOTP(request, env) {
     await sendBrevoEmailChangeOTP(env, newEmail, otp);
   } catch (error) {
     console.error("Email-change OTP delivery failed:", error.message);
-    await env.E24_HISAB_OTP_DB.prepare("DELETE FROM email_change_otps WHERE uid = ?").bind(user.uid).run();
+    await env.E24_HISAB_OTP_DB.prepare("DELETE FROM email_change_otps WHERE uid = ? AND otp_hash = ?").bind(user.uid, otpHash).run();
     return json({ success: false, message: "Email could not be sent. Please try again later." }, 502);
   }
   return json({ success: true, message: "A verification code was sent to the new email.", expiresIn: OTP_TTL, resendAfter: RESEND_WAIT });
@@ -1004,7 +1004,7 @@ async function handlePasswordResetSend(request, env) {
     await sendBrevoPasswordResetOTP(env, email, otp);
   } catch (error) {
     console.error("Password reset email sending failed:", error.message);
-    await env.E24_HISAB_OTP_DB.prepare("DELETE FROM password_reset_otps WHERE email = ?").bind(email).run();
+    await env.E24_HISAB_OTP_DB.prepare("DELETE FROM password_reset_otps WHERE email = ? AND otp_hash = ?").bind(email, otpHash).run();
     return json({ success: false, message: "If an account exists for this email, the reset email could not be sent. Please try again later." }, 502);
   }
   return passwordResetGenericResponse();
