@@ -28,6 +28,10 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Run QR withdrawal regression tests
+        working-directory: cloudflare/e24-qr-api
+        run: node --test tests/*.test.mjs
+
       - name: Install Wrangler
         run: npm install --global wrangler@4
 
