@@ -331,6 +331,22 @@ async function sendBrevoEmailOTP(env, email, otp) {
   }
 }
 __name(sendBrevoEmailOTP, "sendBrevoEmailOTP");
+async function ensureVerificationOtpTable(db) {
+  await db.prepare(`
+    CREATE TABLE IF NOT EXISTS verification_otps (
+      uid TEXT NOT NULL,
+      channel TEXT NOT NULL,
+      destination TEXT NOT NULL,
+      otp_hash TEXT NOT NULL,
+      created_at INTEGER NOT NULL,
+      expires_at INTEGER NOT NULL,
+      attempts INTEGER NOT NULL DEFAULT 0,
+      last_sent_at INTEGER NOT NULL,
+      PRIMARY KEY (uid, channel)
+    )
+  `).run();
+}
+
 async function handleSendEmailOTP(request, env) {
   const auth = await getAuthenticatedFirebaseUser(request, env);
   if (auth.error) return auth.error;
@@ -348,6 +364,7 @@ async function handleSendEmailOTP(request, env) {
       message: "OTP database is not configured."
     }, 500);
   }
+  await ensureVerificationOtpTable(env.E24_HISAB_OTP_DB);
   const now = Math.floor(Date.now() / 1e3);
   const existing = await env.E24_HISAB_OTP_DB.prepare(
     "SELECT last_sent_at FROM verification_otps WHERE uid = ? AND channel = 'email'"
@@ -442,6 +459,7 @@ async function handleVerifyEmailOTP(request, env) {
       message: "OTP database is not configured."
     }, 500);
   }
+  await ensureVerificationOtpTable(env.E24_HISAB_OTP_DB);
   const record = await env.E24_HISAB_OTP_DB.prepare(`
       SELECT
         destination,
