@@ -1066,7 +1066,7 @@ function printLedger() {
           editPhone = document.getElementById("new-customer-phone");
         editingCustomerId = target.id;
         setCustomerEntryType("customer");
-        customerEntryPhoto = target.photo || "";
+        customerEntryPhoto = safeCustomerPhoto(target.photo);
         entryAvatar.innerHTML = customerEntryPhoto
           ? '<img alt="ছবি" src="' + customerEntryPhoto + '">'
           : '<i class="fa-solid fa-user"></i>';
