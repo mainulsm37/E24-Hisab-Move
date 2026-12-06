@@ -3,12 +3,13 @@ import { enforceRateLimits } from "./shared/rate-limit.js";
 var __defProp = Object.defineProperty;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
 
-function json(data, status = 200) {
+function json(data, status = 200, origin = "https://mainulsm37.github.io") {
   return new Response(JSON.stringify(data), {
     status,
     headers: {
       "Content-Type": "application/json; charset=utf-8",
-      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Origin": origin,
+      "Vary": "Origin",
       "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type, Authorization"
     }
@@ -122,12 +123,13 @@ async function getFirebaseAdminAccessToken(env) {
   return cachedAdminToken;
 }
 __name(getFirebaseAdminAccessToken, "getFirebaseAdminAccessToken");
-async function getAuthenticatedFirebaseUser(request, env) {
+async function getAuthenticatedFirebaseUser(request, env, origin) {
+  const respond = (data, status = 200) => respond(data, status, origin);
   const authorization = request.headers.get("Authorization") || "";
   const match = authorization.match(/^Bearer\s+(.+)$/i);
   if (!match) {
     return {
-      error: json({
+      error: respond({
         success: false,
         message: "Firebase ID token required."
       }, 401)
@@ -135,7 +137,7 @@ async function getAuthenticatedFirebaseUser(request, env) {
   }
   if (!env.FIREBASE_WEB_API_KEY) {
     return {
-      error: json({
+      error: respond({
         success: false,
         message: "Firebase API Key is not configured."
       }, 500)
@@ -153,7 +155,7 @@ async function getAuthenticatedFirebaseUser(request, env) {
       })
     }
   );
-  const data = await response.json().catch(() => ({}));
+  const data = await response.respond().catch(() => ({}));
   const firebaseUser = data.users?.[0];
   if (!response.ok || !firebaseUser || !firebaseUser.localId || !firebaseUser.email) {
     console.error("Firebase accounts:lookup failed:", {
@@ -161,13 +163,13 @@ async function getAuthenticatedFirebaseUser(request, env) {
       error: data.error?.message || "Unknown Firebase error"
     });
     return {
-      error: json({
+      error: respond({
         success: false,
         message: "Invalid or expired Firebase session."
       }, 401)
     };
     return {
-      error: json({
+      error: respond({
         success: false,
         message: "Invalid or expired Firebase session."
       }, 401)
@@ -183,23 +185,24 @@ async function getAuthenticatedFirebaseUser(request, env) {
 }
 __name(getAuthenticatedFirebaseUser, "getAuthenticatedFirebaseUser");
 
-async function handleAiSupport(request, env) {
-  const auth = await getAuthenticatedFirebaseUser(request, env);
+async function handleAiSupport(request, env, origin) {
+  const respond = (data, status = 200) => respond(data, status, origin);
+  const auth = await getAuthenticatedFirebaseUser(request, env, origin);
   if (auth.error) return auth.error;
 
   const userLimit = await enforceRateLimits(env, [{ binding: "AI_SUPPORT_USER_LIMITER", key: auth.user.uid }]);
-  if (!userLimit.allowed) return json({ success: false, code: userLimit.code, message: userLimit.code === "RATE_LIMITED" ? "অনেক বেশি প্রশ্ন পাঠানো হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।" : "AI Support সাময়িকভাবে অনুপলব্ধ।" }, userLimit.status);
+  if (!userLimit.allowed) return respond({ success: false, code: userLimit.code, message: userLimit.code === "RATE_LIMITED" ? "অনেক বেশি প্রশ্ন পাঠানো হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।" : "AI Support সাময়িকভাবে অনুপলব্ধ।" }, userLimit.status);
 
   const declaredLength = Number(request.headers.get("Content-Length") || 0);
-  if (declaredLength > 16384) return json({ success: false, message: "অনুরোধটি অনেক বড়।" }, 413);
+  if (declaredLength > 16384) return respond({ success: false, message: "অনুরোধটি অনেক বড়।" }, 413);
   const rawBody = await request.text();
-  if (new TextEncoder().encode(rawBody).length > 16384) return json({ success: false, message: "অনুরোধটি অনেক বড়।" }, 413);
+  if (new TextEncoder().encode(rawBody).length > 16384) return respond({ success: false, message: "অনুরোধটি অনেক বড়।" }, 413);
   let body;
   try { body = JSON.parse(rawBody || "{}"); }
-  catch { return json({ success: false, message: "অনুরোধের তথ্য সঠিক নয়।" }, 400); }
+  catch { return respond({ success: false, message: "অনুরোধের তথ্য সঠিক নয়।" }, 400); }
   const message = String(body.message || "").trim();
   if (!message || message.length > 1000) {
-    return json({ success: false, message: "প্রশ্ন ১ থেকে ১০০০ অক্ষরের মধ্যে লিখুন।" }, 400);
+    return respond({ success: false, message: "প্রশ্ন ১ থেকে ১০০০ অক্ষরের মধ্যে লিখুন।" }, 400);
   }
 
   const history = Array.isArray(body.history) ? body.history.slice(-8) : [];
@@ -240,11 +243,11 @@ async function handleAiSupport(request, env) {
         }),
         signal: AbortSignal.timeout(18000)
       });
-      const data = await response.json().catch(() => ({}));
+      const data = await response.respond().catch(() => ({}));
       const reply = String(data.choices?.[0]?.message?.content || "").trim();
       if (response.ok && reply) {
         console.log("AI Support provider success: Groq");
-        return json({ success: true, reply, provider: "groq" });
+        return respond({ success: true, reply, provider: "groq" });
       }
       failures.push("Groq HTTP " + response.status + ": " + (data.error?.message || "empty response"));
       console.error("Groq API failed:", response.status, data.error?.message || "empty response");
@@ -271,7 +274,7 @@ async function handleAiSupport(request, env) {
       const reply = String(result?.response || result?.result?.response || "").trim();
       if (reply) {
         console.log("AI Support provider success: Cloudflare Workers AI");
-        return json({ success: true, reply, provider: "cloudflare" });
+        return respond({ success: true, reply, provider: "cloudflare" });
       }
       failures.push("Cloudflare Workers AI: empty response");
       console.error("Cloudflare Workers AI returned an empty response.");
@@ -309,14 +312,14 @@ async function handleAiSupport(request, env) {
           signal: AbortSignal.timeout(18000)
         }
       );
-      const data = await response.json().catch(() => ({}));
+      const data = await response.respond().catch(() => ({}));
       const reply = (data.candidates?.[0]?.content?.parts || [])
         .map((part) => part.text || "")
         .join("")
         .trim();
       if (response.ok && reply) {
         console.log("AI Support provider success: Gemini");
-        return json({ success: true, reply, provider: "gemini" });
+        return respond({ success: true, reply, provider: "gemini" });
       }
       failures.push("Gemini HTTP " + response.status + ": " + (data.error?.message || "empty response"));
       console.error("Gemini API failed:", response.status, data.error?.status || "API_ERROR", data.error?.message || "empty response");
@@ -330,7 +333,7 @@ async function handleAiSupport(request, env) {
   }
 
   console.error("All E24 AI providers failed:", failures.join(" | "));
-  return json({
+  return respond({
     success: false,
     message: "এই মুহূর্তে সব AI সেবা ব্যস্ত বা সীমায় পৌঁছেছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।"
   }, 503);
@@ -338,30 +341,34 @@ async function handleAiSupport(request, env) {
 
 var worker_default = {
   async fetch(request, env) {
+    const requestOrigin = request.headers.get("Origin") || "";
+    const allowedOrigins = ["https://mainulsm37.github.io", "https://mainulru.github.io", "https://appassets.androidplatform.net", "null", "http://localhost", "http://127.0.0.1"];
+    const responseOrigin = allowedOrigins.includes(requestOrigin) ? requestOrigin : "https://mainulsm37.github.io";
+    const respond = (data, status = 200) => respond(data, status, responseOrigin);
     const url = new URL(request.url);
     if (request.method === "OPTIONS") {
       return new Response(null, {
         headers: {
-          "Access-Control-Allow-Origin": "*",
+          "Access-Control-Allow-Origin": responseOrigin,
           "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
           "Access-Control-Allow-Headers": "Content-Type, Authorization"
         }
       });
     }
     if (request.method === "GET" && url.pathname === "/") {
-      return json({ service: "E24 Hisab AI Support", status: "running" });
+      return respond({ service: "E24 Hisab AI Support", status: "running" });
     }
     if (request.method === "POST" && url.pathname === "/ai-support") {
       const ipLimit = await enforceRateLimits(env, [{ binding: "AI_SUPPORT_IP_LIMITER", key: request.headers.get("CF-Connecting-IP") || "unknown" }]);
-      if (!ipLimit.allowed) return json({ success: false, code: ipLimit.code, message: ipLimit.code === "RATE_LIMITED" ? "অনেক বেশি অনুরোধ এসেছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।" : "AI Support সাময়িকভাবে অনুপলব্ধ।" }, ipLimit.status);
+      if (!ipLimit.allowed) return respond({ success: false, code: ipLimit.code, message: ipLimit.code === "RATE_LIMITED" ? "অনেক বেশি অনুরোধ এসেছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।" : "AI Support সাময়িকভাবে অনুপলব্ধ।" }, ipLimit.status);
       try {
         return await handleAiSupport(request, env);
       } catch (error) {
         console.error("E24 AI Support Worker error:", error.message);
-        return json({ success: false, message: "AI Support-এ সাময়িক সমস্যা হয়েছে। পরে আবার চেষ্টা করুন।" }, 500);
+        return respond({ success: false, message: "AI Support-এ সাময়িক সমস্যা হয়েছে। পরে আবার চেষ্টা করুন।" }, 500);
       }
     }
-    return json({ success: false, message: "Endpoint not found." }, 404);
+    return respond({ success: false, message: "Endpoint not found." }, 404);
   }
 };
 export {
