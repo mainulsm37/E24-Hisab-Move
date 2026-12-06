@@ -56,3 +56,13 @@ npx wrangler deploy --config cloudflare/e24-hisab-admin/wrangler.toml
 The Worker name is `e24-hisab-admin`. Keep the existing encrypted `FIREBASE_SERVICE_ACCOUNT` secret in Cloudflare. After deployment, check `https://e24-hisab-admin.ah0788767.workers.dev/health` and confirm it returns `success: true`. Do not deploy or modify the separate OTP or payment Workers.
 
 The Android WebView may send an opaque `null` Origin; the Worker permits that origin only for requests that still pass Firebase ID-token authentication.
+
+## API rate limits
+
+The Admin Worker enforces Cloudflare Rate Limiting bindings before expensive work:
+
+- `ADMIN_API_IP_LIMITER`: 120 requests per IP per 60 seconds (all routes except health).
+- `ADMIN_API_USER_LIMITER`: 60 requests per authenticated Firebase UID per 60 seconds.
+- `ADMIN_API_WRITE_LIMITER`: 12 POST/PUT/DELETE requests per UID per 60 seconds.
+
+A missing or unavailable limiter fails closed with HTTP 503; an exhausted quota returns HTTP 429. The existing Main/Full/Limited Admin authorization checks remain in place.
