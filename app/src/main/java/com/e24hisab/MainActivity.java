@@ -5,6 +5,10 @@ import android.app.AlertDialog;
 import android.content.pm.PackageInfo;
 import android.content.pm.ApplicationInfo;
 import androidx.core.content.FileProvider;
+import androidx.core.content.ContextCompat;
+import androidx.fragment.app.FragmentActivity;
+import androidx.biometric.BiometricManager;
+import androidx.biometric.BiometricPrompt;
 import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -58,7 +62,7 @@ import android.content.ContentValues;
 import org.json.JSONObject;
 import com.google.firebase.messaging.FirebaseMessaging;
 
-public class MainActivity extends Activity {
+public class MainActivity extends FragmentActivity {
     private WebView webView;
     private WebViewAssetLoader assetLoader;
     private FrameLayout rootLayout;
@@ -86,13 +90,33 @@ public class MainActivity extends Activity {
     private String pendingPushTitle;
     private String pendingPushBody;
     private String pendingPushImageUrl;
+    private boolean skipNextBackgroundLock = false;
+    private boolean shouldLockOnResume = false;
+    private boolean biometricPromptShowing = false;
+    private View biometricLockOverlay;
+    private static final String PREF_BIOMETRIC_LOCK = "e24_biometric_lock_enabled";
+    private static final String PREF_WAS_BACKGROUND = "e24_was_backgrounded";
 
     @Override
     protected void onResume() {
         super.onResume();
+        if (shouldLockOnResume || getPreferences(MODE_PRIVATE).getBoolean(PREF_WAS_BACKGROUND, false)) {
+            shouldLockOnResume = true;
+            showBiometricLock();
+        }
         if (updateCheckStarted && System.currentTimeMillis() - lastUpdateCheckAt > 60000L) {
             checkForAppUpdate(false);
         }
+    }
+
+    @Override
+    protected void onStop() {
+        if (!skipNextBackgroundLock && !isChangingConfigurations()
+                && getPreferences(MODE_PRIVATE).getBoolean(PREF_BIOMETRIC_LOCK, false)) {
+            shouldLockOnResume = true;
+            getPreferences(MODE_PRIVATE).edit().putBoolean(PREF_WAS_BACKGROUND, true).apply();
+        }
+        super.onStop();
     }
 
     @Override
@@ -394,6 +418,7 @@ public class MainActivity extends Activity {
         webView.addJavascriptInterface(new AndroidNavBarBridge(this), "AndroidNavBar");
         webView.addJavascriptInterface(new AndroidPushBridge(this), "AndroidPush");
         webView.addJavascriptInterface(new AndroidAppUpdateBridge(this), "AndroidAppUpdate");
+        webView.addJavascriptInterface(new AndroidBiometricLockBridge(this), "AndroidBiometricLock");
     }
 
     private void removeAppJavascriptInterfaces() {
@@ -404,6 +429,7 @@ public class MainActivity extends Activity {
         webView.removeJavascriptInterface("AndroidNavBar");
         webView.removeJavascriptInterface("AndroidPush");
         webView.removeJavascriptInterface("AndroidAppUpdate");
+        webView.removeJavascriptInterface("AndroidBiometricLock");
     }
 
     private boolean openExternalOrBlock(Uri uri) {
@@ -561,6 +587,114 @@ public class MainActivity extends Activity {
                 value.replaceAll("\\s+", " ").length()));
     }
 
+
+    private boolean isBiometricLockAvailable() {
+        try {
+            return BiometricManager.from(this).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK)
+                == BiometricManager.BIOMETRIC_SUCCESS;
+        } catch (Exception ignored) { return false; }
+    }
+
+    private void showBiometricLock() {
+        if (!getPreferences(MODE_PRIVATE).getBoolean(PREF_BIOMETRIC_LOCK, false)
+                || rootLayout == null || webView == null) return;
+        shouldLockOnResume = true;
+        if (biometricLockOverlay == null) {
+            android.widget.LinearLayout panel = new android.widget.LinearLayout(this);
+            panel.setOrientation(android.widget.LinearLayout.VERTICAL);
+            panel.setGravity(Gravity.CENTER);
+            panel.setPadding(32, 32, 32, 32);
+            panel.setBackgroundColor(Color.rgb(248, 249, 250));
+            android.widget.TextView title = new android.widget.TextView(this);
+            title.setText("E24 Hisab লক করা আছে");
+            title.setTextColor(Color.rgb(0, 96, 42));
+            title.setTextSize(22);
+            title.setGravity(Gravity.CENTER);
+            title.setTypeface(null, android.graphics.Typeface.BOLD);
+            android.widget.TextView subtitle = new android.widget.TextView(this);
+            subtitle.setText("Fingerprint / Face Unlock দিয়ে প্রবেশ করুন");
+            subtitle.setTextColor(Color.rgb(70, 80, 74));
+            subtitle.setTextSize(14);
+            subtitle.setGravity(Gravity.CENTER);
+            subtitle.setPadding(0, 12, 0, 22);
+            android.widget.Button unlock = new android.widget.Button(this);
+            unlock.setText("আবার চেষ্টা করুন");
+            unlock.setOnClickListener(v -> authenticateForAppUnlock());
+            panel.addView(title);
+            panel.addView(subtitle);
+            panel.addView(unlock);
+            biometricLockOverlay = panel;
+            rootLayout.addView(biometricLockOverlay, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        }
+        biometricLockOverlay.setVisibility(View.VISIBLE);
+        authenticateForAppUnlock();
+    }
+
+    private void authenticateForAppUnlock() {
+        if (biometricPromptShowing || biometricLockOverlay == null
+                || !getPreferences(MODE_PRIVATE).getBoolean(PREF_BIOMETRIC_LOCK, false)) return;
+        if (!isBiometricLockAvailable()) return;
+        try {
+            BiometricPrompt.PromptInfo.Builder builder = new BiometricPrompt.PromptInfo.Builder()
+                .setTitle("E24 Hisab আনলক করুন")
+                .setSubtitle("আপনার পরিচয় যাচাই করুন");
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                builder.setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK
+                    | BiometricManager.Authenticators.DEVICE_CREDENTIAL);
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                builder.setDeviceCredentialAllowed(true);
+            } else {
+                builder.setNegativeButtonText("বন্ধ করুন");
+            }
+            BiometricPrompt prompt = new BiometricPrompt(this, ContextCompat.getMainExecutor(this),
+                new BiometricPrompt.AuthenticationCallback() {
+                    @Override
+                    public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {
+                        biometricPromptShowing = false;
+                        shouldLockOnResume = false;
+                        getPreferences(MODE_PRIVATE).edit().putBoolean(PREF_WAS_BACKGROUND, false).apply();
+                        if (biometricLockOverlay != null) {
+                            rootLayout.removeView(biometricLockOverlay);
+                            biometricLockOverlay = null;
+                        }
+                    }
+                    @Override
+                    public void onAuthenticationError(int errorCode, CharSequence errString) {
+                        biometricPromptShowing = false;
+                        if (biometricLockOverlay != null) biometricLockOverlay.setVisibility(View.VISIBLE);
+                    }
+                });
+            biometricPromptShowing = true;
+            prompt.authenticate(builder.build());
+        } catch (Exception error) {
+            biometricPromptShowing = false;
+            Log.e("E24Biometric", "Biometric prompt could not start", error);
+        }
+    }
+
+    private void setBiometricLockEnabled(boolean enabled) {
+        if (enabled && !isBiometricLockAvailable()) {
+            if (webView != null) webView.post(() -> webView.evaluateJavascript(
+                "if(typeof showToast==='function')showToast('এই ফোনে Biometric Unlock সেটআপ নেই। আগে Fingerprint বা Face Unlock সেট করুন।')", null));
+            return;
+        }
+        getPreferences(MODE_PRIVATE).edit().putBoolean(PREF_BIOMETRIC_LOCK, enabled)
+            .putBoolean(PREF_WAS_BACKGROUND, false).apply();
+        shouldLockOnResume = false;
+    }
+
+    public static class AndroidBiometricLockBridge {
+        private final MainActivity activity;
+        AndroidBiometricLockBridge(MainActivity activity) { this.activity = activity; }
+        @JavascriptInterface public boolean isAvailable() { return activity.isBiometricLockAvailable(); }
+        @JavascriptInterface public boolean isEnabled() {
+            return activity.getPreferences(MODE_PRIVATE).getBoolean(PREF_BIOMETRIC_LOCK, false);
+        }
+        @JavascriptInterface public void setEnabled(boolean enabled) {
+            activity.runOnUiThread(() -> activity.setBiometricLockEnabled(enabled));
+        }
+    }
 
     private void checkForAppUpdate(boolean showUpToDate) {
         if (updateCheckInProgress) return;
@@ -852,6 +986,7 @@ public class MainActivity extends Activity {
             if (camera.resolveActivity(getPackageManager()) != null) {
                 chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[] { camera });
             }
+            skipNextBackgroundLock = true;
             startActivityForResult(chooser, REQUEST_TRANSACTION_IMAGE);
         } catch (Exception e) {
             if (transactionCameraUri != null) {
@@ -870,6 +1005,7 @@ public class MainActivity extends Activity {
         try {
             pendingContactTarget = "supplier".equals(target) ? "supplier" : "sms".equals(target) ? "sms" : "customer";
             Intent intent = new Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI);
+            skipNextBackgroundLock = true;
             startActivityForResult(intent, REQUEST_PICK_PHONE);
         } catch (Exception e) {
             pendingContactTarget = null;
@@ -884,6 +1020,7 @@ public class MainActivity extends Activity {
             intent.addCategory(Intent.CATEGORY_OPENABLE);
             intent.setType("application/json");
             intent.putExtra(Intent.EXTRA_TITLE, filename);
+            skipNextBackgroundLock = true;
             startActivityForResult(intent, REQUEST_SAVE_BACKUP);
         } catch (Exception e) {
             pendingBackupJson = null;
@@ -908,6 +1045,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_TRANSACTION_IMAGE || requestCode == REQUEST_PICK_PHONE
+                || requestCode == REQUEST_SAVE_BACKUP) {
+            skipNextBackgroundLock = false;
+        }
         if (requestCode == REQUEST_INSTALL_PERMISSION) {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || getPackageManager().canRequestPackageInstalls()) installPendingUpdate();
             else showUpdateMessage("আপডেট ইনস্টল করতে এই অ্যাপের জন্য Install unknown apps অনুমতি চালু করতে হবে।");
