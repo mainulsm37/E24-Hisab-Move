@@ -11,6 +11,9 @@ on:
       - "cloudflare/worker.js"
       - "cloudflare/e24-qr-api/**"
       - "cloudflare/ai_support_woker.js"
+      - "cloudflare/ai_support/**"
+      - "cloudflare/firestore-rules-tests/**"
+      - "firestore.rules"
       - "docs/js/app.js"
       - "docs/js/page-13.js"
       - "app/src/main/assets/js/app.js"
@@ -24,6 +27,9 @@ on:
       - "cloudflare/e24-hisab-admin/**"
       - "cloudflare/e24-qr-api/**"
       - "cloudflare/ai_support_woker.js"
+      - "cloudflare/ai_support/**"
+      - "cloudflare/firestore-rules-tests/**"
+      - "firestore.rules"
       - "docs/js/app.js"
       - "docs/js/page-13.js"
       - "app/src/main/assets/js/app.js"
@@ -57,6 +63,12 @@ jobs:
 
       - name: Run OTP Worker request body protection tests
         run: node --test cloudflare/e24-hisab-otp/tests/*.test.mjs
+
+      - name: Run AI Support authentication and rate-limit tests
+        run: node --experimental-default-type=module --test cloudflare/ai_support/tests/*.test.mjs
+
+      - name: Run Firestore authorization contract tests
+        run: node --experimental-default-type=module --test cloudflare/firestore-rules-tests/*.test.mjs
 
       - name: Run QR API payment, withdrawal, and abuse-protection tests
         working-directory: cloudflare/e24-qr-api
