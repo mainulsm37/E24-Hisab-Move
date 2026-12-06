@@ -71,6 +71,7 @@ service cloud.firestore {
       // Initial registration profile.
       allow create: if signedIn()
         && request.auth.uid == userId
+        && (isMainAdmin() || request.auth.token.email_verified == true)
         && request.resource.data.keys().hasOnly(['email', 'mobile', 'emailVerified', 'createdAt'])
         && request.resource.data.email is string
         && request.resource.data.emailVerified == request.auth.token.email_verified
@@ -80,6 +81,7 @@ service cloud.firestore {
       // Profile photo is stored as a compressed data URL with a size limit.
       allow update: if signedIn()
           && request.auth.uid == userId
+          && (isMainAdmin() || request.auth.token.email_verified == true)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
             'email', 'mobile', 'emailVerified',
             'name', 'organizationName', 'profilePhotoData', 'updatedAt'
@@ -111,7 +113,8 @@ service cloud.firestore {
 
         // A new main ledger starts with zero SMS Wallet balance.
         allow create: if (canManageUser(userId)
-              || (signedIn() && request.auth.uid == userId))
+              || (signedIn() && request.auth.uid == userId
+                && (isMainAdmin() || request.auth.token.email_verified == true)))
           && (!('smsRechargeRequests' in request.resource.data)
             || (request.resource.data.smsRechargeRequests is list
               && request.resource.data.smsRechargeRequests.size() == 0))
@@ -151,6 +154,7 @@ service cloud.firestore {
         allow update: if (
             signedIn()
             && request.auth.uid == userId
+            && (isMainAdmin() || request.auth.token.email_verified == true)
             && smsWalletFieldsUnchangedOrInitialized()
             && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['smsRechargeRequests'])
           ) || (
