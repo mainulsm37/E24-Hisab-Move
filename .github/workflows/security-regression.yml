@@ -23,6 +23,8 @@ on:
     branches:
       - main
     paths:
+      - "cloudflare/e24-hisab-otp/**"
+      - "cloudflare/worker.js"
       - "cloudflare/shared/**"
       - "cloudflare/e24-hisab-admin/**"
       - "cloudflare/e24-qr-api/**"
