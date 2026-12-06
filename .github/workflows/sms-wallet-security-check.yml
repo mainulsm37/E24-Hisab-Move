@@ -1,0 +1,48 @@
+name: SMS Wallet Security Validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'firestore.rules'
+      - 'cloudflare/e24-hisab-admin/**'
+      - 'docs/js/app.js'
+      - 'app/src/main/assets/js/app.js'
+      - '.github/workflows/sms-wallet-security-check.yml'
+  push:
+    branches: [fix/sms-wallet-server-side-writes]
+    paths:
+      - 'firestore.rules'
+      - 'cloudflare/e24-hisab-admin/**'
+      - 'docs/js/app.js'
+      - 'app/src/main/assets/js/app.js'
+      - '.github/workflows/sms-wallet-security-check.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Check Worker and Web JavaScript syntax
+        run: |
+          node --check cloudflare/e24-hisab-admin/src/index.js
+          node --check docs/js/app.js
+          node --check app/src/main/assets/js/app.js
+      - name: Install Firebase CLI
+        run: npm install --global firebase-tools
+      - name: Compile Firestore Security Rules with Emulator
+        run: |
+          cat > firebase.validation.json <<'EOF'
+          {
+            "firestore": { "rules": "firestore.rules" },
+            "emulators": { "firestore": { "port": 8080 } }
+          }
+          EOF
+          firebase emulators:exec --only firestore --project demo-e24-hisab --config firebase.validation.json "echo Firestore rules compiled successfully"

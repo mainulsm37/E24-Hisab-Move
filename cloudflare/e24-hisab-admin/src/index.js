@@ -429,6 +429,66 @@ async function route(request, env) {
     const caller = await verifyCaller(request, env);
     const token = await googleToken(env);
 
+    // Demo SMS debit is server-side; the browser cannot write wallet fields directly.
+    if (url.pathname === "/sms/send" && request.method === "POST") {
+      if (!caller.emailVerified) throw new Error("EMAIL_NOT_VERIFIED");
+      const body = await request.json();
+      const phone = String(body.phone || "").trim();
+      const message = String(body.message || "").trim();
+      const requestId = String(body.requestId || "");
+      if (!/^[+0-9][0-9\s()-]{6,19}$/.test(phone)) throw new Error("INVALID_SMS_PHONE");
+      if (!message || message.length > 500) throw new Error("INVALID_SMS_MESSAGE");
+      if (!/^[A-Za-z0-9_-]{8,100}$/.test(requestId)) throw new Error("INVALID_SMS_REQUEST");
+      const path = "users/" + encodeURIComponent(caller.uid) + "/data/main";
+      const doc = await fs(env, token, path);
+      const data = decodeFields(doc.data.fields || {});
+      const balance = Number(data.smsWalletBalance || 0);
+      if (!Number.isFinite(balance) || balance < 1) throw new Error("LOW_SMS_BALANCE");
+      const history = Array.isArray(data.smsHistory) ? data.smsHistory : [];
+      const ledger = Array.isArray(data.smsWalletTransactions) ? data.smsWalletTransactions : [];
+      if (history.some(x => x && x.id === requestId) || ledger.some(x => x && x.referenceId === requestId)) {
+        throw new Error("DUPLICATE_SMS_REQUEST");
+      }
+      const normalizedPhone = value => String(value || "").replace(/\D/g, "").replace(/^88/, "0");
+      const nowMs = Date.now();
+      const duplicate = history.some(x => {
+        const sentAt = Number(x && x.sentAt || 0);
+        return normalizedPhone(x && x.phone) === normalizedPhone(phone)
+          && String(x && x.message || "").trim() === message
+          && sentAt > 0 && nowMs - sentAt >= 0 && nowMs - sentAt < 60000;
+      });
+      if (duplicate) throw new Error("RECENT_DUPLICATE");
+      const nextBalance = Number((balance - 1).toFixed(2));
+      const date = new Date().toLocaleString("bn-BD", { timeZone: "Asia/Dhaka" });
+      const historyEntry = { id: requestId, phone, message, status: "SUCCESS", date, sentAt: nowMs, mode: "TEST", cost: 1 };
+      const transactionEntry = { id: "SMS-" + requestId, type: "DEBIT", title: "Test SMS পাঠানো", amount: 1, balanceAfter: nextBalance, date, mode: "TEST", referenceId: requestId };
+      const commitUrl = "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(env.FIREBASE_PROJECT_ID) + "/databases/(default)/documents:commit";
+      const commit = await fetch(commitUrl, {
+        method: "POST",
+        headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+        body: JSON.stringify({ writes: [{
+          update: {
+            name: doc.data.name,
+            fields: {
+              smsWalletBalance: encodeValue(nextBalance),
+              smsHistory: encodeValue(history.concat([historyEntry]).slice(-200)),
+              smsWalletTransactions: encodeValue(ledger.concat([transactionEntry]).slice(-300)),
+              updatedAt: { timestampValue: new Date().toISOString() }
+            }
+          },
+          updateMask: { fieldPaths: ["smsWalletBalance", "smsHistory", "smsWalletTransactions", "updatedAt"] },
+          currentDocument: { updateTime: doc.data.updateTime }
+        }] })
+      });
+      const commitResult = await commit.json().catch(() => ({}));
+      if (!commit.ok) {
+        const code = String(commitResult.error && commitResult.error.status || "");
+        if (commit.status === 409 || ["FAILED_PRECONDITION", "ABORTED"].includes(code)) throw new Error("SMS_BALANCE_CONFLICT");
+        throw new Error("SMS_WALLET_SAVE_FAILED");
+      }
+      return reply({ success: true, balance: nextBalance, history: historyEntry, transaction: transactionEntry }, 200, allowedOrigin);
+    }
+
     // User recharge requests are written only by this trusted endpoint.
     if (url.pathname === "/recharge/request" && request.method === "POST") {
       if (!caller.emailVerified) throw new Error("EMAIL_NOT_VERIFIED");
@@ -856,7 +916,10 @@ async function route(request, env) {
       "DUPLICATE_TRX", "RECHARGE_REQUEST_RETRY", "RECHARGE_ACCESS_REQUIRED",
       "RECHARGE_COMMIT_CONFLICT", "RECHARGE_COMMIT_INVALID_ARGUMENT", "RECHARGE_COMMIT_FAILED",
       "CANNOT_DELETE_MAIN_ADMIN", "AUTH_USER_DELETE_FAILED",
-      "INVALID_PUSH_TOKEN", "INVALID_PUSH_CONTENT", "PUSH_DEVICE_LIMIT"
+      "INVALID_PUSH_TOKEN", "INVALID_PUSH_CONTENT", "PUSH_DEVICE_LIMIT",
+      "INVALID_SMS_PHONE", "INVALID_SMS_MESSAGE", "INVALID_SMS_REQUEST",
+      "LOW_SMS_BALANCE", "DUPLICATE_SMS_REQUEST", "RECENT_DUPLICATE",
+      "SMS_BALANCE_CONFLICT", "SMS_WALLET_SAVE_FAILED"
     ];
     const firestoreCodes = [
       "PERMISSION_DENIED", "FAILED_PRECONDITION", "ABORTED", "ALREADY_EXISTS",

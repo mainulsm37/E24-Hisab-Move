@@ -116,18 +116,48 @@ service cloud.firestore {
             || (request.resource.data.smsRechargeRequests is list
               && request.resource.data.smsRechargeRequests.size() == 0))
           && (documentId != 'main'
-            || !('smsWalletBalance' in request.resource.data)
-            || request.resource.data.smsWalletBalance == 0);
+            || (
+              (!('smsWalletBalance' in request.resource.data)
+                || request.resource.data.smsWalletBalance == 0)
+              && (!('smsHistory' in request.resource.data)
+                || (request.resource.data.smsHistory is list
+                  && request.resource.data.smsHistory.size() == 0))
+              && (!('smsWalletTransactions' in request.resource.data)
+                || (request.resource.data.smsWalletTransactions is list
+                  && request.resource.data.smsWalletTransactions.size() == 0))
+            ));
 
         // No browser client, including admins, may alter recharge request records.
         // Only the trusted Admin Worker can create or change those records.
+        // SMS wallet balance, SMS history and wallet ledger are server-managed.
+        // Browser clients may initialize missing legacy fields only with safe empty values.
+        function smsWalletFieldsUnchangedOrInitialized() {
+          let changed = request.resource.data.diff(resource.data).affectedKeys();
+          return (
+            (!changed.hasAny(['smsWalletBalance'])
+              || (!('smsWalletBalance' in resource.data)
+                && request.resource.data.smsWalletBalance == 0))
+            && (!changed.hasAny(['smsHistory'])
+              || (!('smsHistory' in resource.data)
+                && request.resource.data.smsHistory is list
+                && request.resource.data.smsHistory.size() == 0))
+            && (!changed.hasAny(['smsWalletTransactions'])
+              || (!('smsWalletTransactions' in resource.data)
+                && request.resource.data.smsWalletTransactions is list
+                && request.resource.data.smsWalletTransactions.size() == 0))
+          );
+        }
+
         allow update: if (
+            signedIn()
+            && request.auth.uid == userId
+            && smsWalletFieldsUnchangedOrInitialized()
+            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['smsRechargeRequests'])
+          ) || (
             canManageUser(userId)
-            || (signedIn()
-              && request.auth.uid == userId
-              && (documentId != 'main' || ownerWalletBalanceCannotIncrease()))
-          )
-          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['smsRechargeRequests']);
+            && smsWalletFieldsUnchangedOrInitialized()
+            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['smsRechargeRequests'])
+          );
 
         allow delete: if canManageUser(userId);
       }
