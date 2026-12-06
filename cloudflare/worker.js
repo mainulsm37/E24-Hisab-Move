@@ -493,21 +493,29 @@ async function handleVerifyEmailOTP(request, env) {
     `${user.uid}:email:${user.email}:${otp}`
   );
   if (suppliedHash !== record.otp_hash) {
-    const attempts = Number(record.attempts) + 1;
+    const attemptResult = await env.E24_HISAB_OTP_DB.prepare(`
+      UPDATE verification_otps
+      SET attempts = attempts + 1
+      WHERE uid = ? AND channel = 'email'
+        AND otp_hash = ? AND attempts < ? AND expires_at > ?
+      RETURNING attempts
+    `).bind(user.uid, record.otp_hash, MAX_ATTEMPTS, now).first();
+    if (!attemptResult) {
+      return json({
+        success: false,
+        message: "Too many attempts. Request a new code."
+      }, 429);
+    }
+    const attempts = Number(attemptResult.attempts);
     if (attempts >= MAX_ATTEMPTS) {
       await env.E24_HISAB_OTP_DB.prepare(
-        "DELETE FROM verification_otps WHERE uid = ? AND channel = 'email'"
-      ).bind(user.uid).run();
+        "DELETE FROM verification_otps WHERE uid = ? AND channel = 'email' AND otp_hash = ?"
+      ).bind(user.uid, record.otp_hash).run();
       return json({
         success: false,
         message: "Too many incorrect attempts. Request a new code."
       }, 429);
     }
-    await env.E24_HISAB_OTP_DB.prepare(`
-        UPDATE verification_otps
-        SET attempts = ?
-        WHERE uid = ? AND channel = 'email'
-      `).bind(attempts, user.uid).run();
     return json({
       success: false,
       message: "Incorrect verification code.",
@@ -658,12 +666,21 @@ async function handleVerifyEmailChangeOTP(request, env) {
   }
   const suppliedHash = await hashOTP(`${user.uid}:email-change:${newEmail}:${otp}`);
   if (suppliedHash !== record.otp_hash) {
-    const attempts = Number(record.attempts) + 1;
+    const attemptResult = await env.E24_HISAB_OTP_DB.prepare(`
+      UPDATE email_change_otps
+      SET attempts = attempts + 1
+      WHERE uid = ? AND new_email = ? AND otp_hash = ?
+        AND attempts < ? AND expires_at > ?
+      RETURNING attempts
+    `).bind(user.uid, newEmail, record.otp_hash, MAX_ATTEMPTS, now).first();
+    if (!attemptResult) {
+      return json({ success: false, message: "Too many attempts. Request a new code." }, 429);
+    }
+    const attempts = Number(attemptResult.attempts);
     if (attempts >= MAX_ATTEMPTS) {
-      await env.E24_HISAB_OTP_DB.prepare("DELETE FROM email_change_otps WHERE uid = ?").bind(user.uid).run();
+      await env.E24_HISAB_OTP_DB.prepare("DELETE FROM email_change_otps WHERE uid = ? AND otp_hash = ?").bind(user.uid, record.otp_hash).run();
       return json({ success: false, message: "Too many incorrect attempts. Request a new code." }, 429);
     }
-    await env.E24_HISAB_OTP_DB.prepare("UPDATE email_change_otps SET attempts = ? WHERE uid = ?").bind(attempts, user.uid).run();
     return json({ success: false, message: "Incorrect verification code.", attemptsRemaining: MAX_ATTEMPTS - attempts }, 400);
   }
   const existingAccount = await getFirebaseUserByEmail(env, newEmail);
@@ -1029,12 +1046,21 @@ async function handlePasswordResetVerify(request, env) {
   }
   const suppliedHash = await hashOTP(`${record.uid}:password-reset:${email}:${otp}`);
   if (suppliedHash !== record.otp_hash) {
-    const attempts = Number(record.attempts) + 1;
+    const attemptResult = await env.E24_HISAB_OTP_DB.prepare(`
+      UPDATE password_reset_otps
+      SET attempts = attempts + 1
+      WHERE email = ? AND uid = ? AND otp_hash = ?
+        AND attempts < ? AND expires_at > ?
+      RETURNING attempts
+    `).bind(email, record.uid, record.otp_hash, MAX_ATTEMPTS, now).first();
+    if (!attemptResult) {
+      return json({ success: false, message: "Too many attempts. Request a new code." }, 429);
+    }
+    const attempts = Number(attemptResult.attempts);
     if (attempts >= MAX_ATTEMPTS) {
-      await env.E24_HISAB_OTP_DB.prepare("DELETE FROM password_reset_otps WHERE email = ?").bind(email).run();
+      await env.E24_HISAB_OTP_DB.prepare("DELETE FROM password_reset_otps WHERE email = ? AND uid = ? AND otp_hash = ?").bind(email, record.uid, record.otp_hash).run();
       return json({ success: false, message: "Too many incorrect attempts. Request a new code." }, 429);
     }
-    await env.E24_HISAB_OTP_DB.prepare("UPDATE password_reset_otps SET attempts = ? WHERE email = ?").bind(attempts, email).run();
     return json({ success: false, message: "Incorrect verification code.", attemptsRemaining: MAX_ATTEMPTS - attempts }, 400);
   }
   const resetToken = generateResetToken();
