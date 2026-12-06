@@ -1,6 +1,12 @@
 name: Compare and Deploy Firestore Rules
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - firestore.rules
+      - .github/workflows/deploy-firestore-rules.yml
   workflow_dispatch:
     inputs:
       action:
@@ -29,7 +35,7 @@ concurrency:
 
 jobs:
   compare:
-    if: inputs.action == 'compare' || (inputs.action == 'deploy' && inputs.confirm_deploy == 'yes')
+    if: github.event_name == 'push' || inputs.action == 'compare' || (inputs.action == 'deploy' && inputs.confirm_deploy == 'yes')
     runs-on: ubuntu-latest
     steps:
       - name: Check out main branch rules
@@ -46,6 +52,7 @@ jobs:
         run: npm install --no-save google-auth-library
 
       - name: Fetch currently deployed Firestore rules
+        id: live
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: |
@@ -108,28 +115,28 @@ jobs:
           NODE
 
       - name: Show differences (if any)
-        id: diff
         run: |
           if diff -u "$RUNNER_TEMP/deployed-firestore.rules" firestore.rules; then
             echo "No differences found."
           else
-            echo "Differences found. Review the diff above before any deployment."
+            echo "Differences found. Continuing with the authorized main-branch deployment."
           fi
 
       - name: Install Firebase CLI
-        if: inputs.action == 'deploy' && inputs.confirm_deploy == 'yes'
+        if: github.event_name == 'push' || (inputs.action == 'deploy' && inputs.confirm_deploy == 'yes')
         run: npm install --global firebase-tools
 
       - name: Prepare Firebase deployment configuration
-        if: inputs.action == 'deploy' && inputs.confirm_deploy == 'yes'
+        if: github.event_name == 'push' || (inputs.action == 'deploy' && inputs.confirm_deploy == 'yes')
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: |
+          test -n "$FIREBASE_SERVICE_ACCOUNT"
           printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-service-account.json"
           echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/firebase-service-account.json" >> "$GITHUB_ENV"
           printf '%s\n' '{"firestore":{"rules":"firestore.rules"}}' > firebase.json
           test -s firestore.rules
 
       - name: Deploy Firestore Rules to e24-hisab
-        if: inputs.action == 'deploy' && inputs.confirm_deploy == 'yes'
+        if: github.event_name == 'push' || (inputs.action == 'deploy' && inputs.confirm_deploy == 'yes')
         run: firebase deploy --only firestore:rules --project e24-hisab --non-interactive
