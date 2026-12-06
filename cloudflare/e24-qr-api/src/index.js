@@ -1107,6 +1107,34 @@ async function getPublicCustomerStatementByCode(env, code) {
   if (shortLink.active !== true || !shortLink.token) throw fail("LINK_INACTIVE", 404);
   return getPublicCustomerStatement(env, String(shortLink.token));
 }
+function calculatePublicStatementBalances(transactions) {
+  let sales = 0;
+  let paidTotal = 0;
+  const rows = transactions.map(item => {
+    if (item.type === "বাকি") {
+      sales += Number(item.amount) || 0;
+      paidTotal += Number(item.paid) || 0;
+    } else if (item.type === "জমা") {
+      paidTotal += Number(item.amount) || 0;
+    }
+    const runningBalance = sales - paidTotal;
+    return {
+      date: String(item.date || ""), time: String(item.time || ""),
+      note: String(item.note || "").slice(0, 160),
+      buy: item.type === "বাকি" ? Number(item.amount) || 0 : 0,
+      paid: item.type === "জমা" ? Number(item.amount) || 0 : Number(item.paid) || 0,
+      balance: Math.max(0, runningBalance),
+      advance: Math.max(0, -runningBalance)
+    };
+  }).reverse();
+  const netBalance = sales - paidTotal;
+  return {
+    due: Math.max(0, netBalance),
+    advance: Math.max(0, -netBalance),
+    rows
+  };
+}
+
 async function getPublicCustomerStatement(env, token) {
   if (!/^[A-Za-z0-9_-]{30,50}$/.test(token)) throw fail("LINK_NOT_FOUND", 404);
   const linkResult = await firestore(env, await googleToken(env), "customerPublicLinks/" + token, { allow404: true });
@@ -1125,25 +1153,10 @@ async function getPublicCustomerStatement(env, token) {
     .filter(item => String(item.customerId) === String(link.customerId))
     .sort((a,b) => String(a.date || "").localeCompare(String(b.date || "")) ||
       String(a.time || "").localeCompare(String(b.time || "")));
-  let sales = 0, paidTotal = 0;
-  const rows = transactions.map(item => {
-    if (item.type === "বাকি") {
-      sales += Number(item.amount) || 0;
-      paidTotal += Number(item.paid) || 0;
-    } else if (item.type === "জমা") paidTotal += Number(item.amount) || 0;
-    const runningBalance = sales - paidTotal;
-    return {
-      date: String(item.date || ""), time: String(item.time || ""),
-      note: String(item.note || "").slice(0, 160),
-      buy: item.type === "বাকি" ? Number(item.amount) || 0 : 0,
-      paid: item.type === "জমা" ? Number(item.amount) || 0 : Number(item.paid) || 0,
-      balance: Math.max(0, runningBalance),
-      advance: Math.max(0, -runningBalance)
-    };
-  }).reverse();
-  const netBalance = sales - paidTotal;
-  const due = Math.max(0, netBalance);
-  const advance = Math.max(0, -netBalance);
+  const statement = calculatePublicStatementBalances(transactions);
+  const rows = statement.rows;
+  const due = statement.due;
+  const advance = statement.advance;
   const profileResult = await firestore(env, accessToken, "users/" + encodeURIComponent(link.uid), { allow404: true });
   const profile = profileResult.status === 404 ? {} : decodeFields(profileResult.data.fields || {});
   const payment = data.paymentSettings && typeof data.paymentSettings === "object" ? data.paymentSettings : {};
@@ -1343,5 +1356,5 @@ async function handle(request, env) {
     return json({ success: false, error: status === 500 ? "SERVER_ERROR" : error.message }, status, origin);
   }
 }
-export { confirmDemoPayment, paymentAmountPaisa };
+export { confirmDemoPayment, paymentAmountPaisa, calculatePublicStatementBalances };
 export default { fetch: handle };
