@@ -1,10 +1,18 @@
-name: Deploy Firestore Rules
+name: Compare and Deploy Firestore Rules
 
 on:
   workflow_dispatch:
     inputs:
+      action:
+        description: "First compare live Firebase rules; deploy only in a separate approved run"
+        required: true
+        type: choice
+        options:
+          - compare
+          - deploy
+        default: compare
       confirm_deploy:
-        description: "Type yes only after reviewing the rules in main"
+        description: "For deployment only: select yes after reviewing the comparison"
         required: true
         type: choice
         options:
@@ -20,8 +28,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    if: inputs.confirm_deploy == 'yes'
+  compare:
+    if: inputs.action == 'compare' || (inputs.action == 'deploy' && inputs.confirm_deploy == 'yes')
     runs-on: ubuntu-latest
     steps:
       - name: Check out main branch rules
@@ -34,18 +42,94 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Install Firebase CLI
-        run: npm install --global firebase-tools
+      - name: Install Firebase Rules API client
+        run: npm install --no-save google-auth-library
 
-      - name: Prepare Firebase authentication and config
+      - name: Fetch currently deployed Firestore rules
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: |
-          test -n "$FIREBASE_SERVICE_ACCOUNT" || { echo "Missing FIREBASE_SERVICE_ACCOUNT repository secret"; exit 1; }
+          node <<'NODE'
+          const fs = require('node:fs');
+          const { GoogleAuth } = require('google-auth-library');
+
+          (async () => {
+            const credentials = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT || '{}');
+            if (!credentials.client_email || !credentials.private_key) {
+              throw new Error('FIREBASE_SERVICE_ACCOUNT is missing required service-account fields.');
+            }
+
+            const auth = new GoogleAuth({
+              credentials,
+              scopes: ['https://www.googleapis.com/auth/firebase.readonly'],
+            });
+            const client = await auth.getClient();
+            const tokenResult = await client.getAccessToken();
+            const token = typeof tokenResult === 'string' ? tokenResult : tokenResult.token;
+            if (!token) throw new Error('Could not obtain a Google access token.');
+
+            async function getJson(url) {
+              const response = await fetch(url, {
+                headers: { Authorization: `Bearer ${token}` },
+              });
+              if (!response.ok) {
+                const detail = await response.text();
+                throw new Error(`Firebase Rules API request failed (${response.status}): ${detail}`);
+              }
+              return response.json();
+            }
+
+            const project = 'e24-hisab';
+            const releaseUrl = `https://firebaserules.googleapis.com/v1/projects/${project}/releases/cloud.firestore/(default)`;
+            const release = await getJson(releaseUrl);
+            if (!release.rulesetName) throw new Error('The default Firestore release did not return a rulesetName.');
+
+            const ruleset = await getJson(`https://firebaserules.googleapis.com/v1/${release.rulesetName}`);
+            const files = ruleset.source && ruleset.source.files;
+            if (!Array.isArray(files)) throw new Error('The deployed ruleset did not include source files.');
+
+            const deployedFile = files.find(file => file.name === 'firestore.rules') || (files.length === 1 ? files[0] : null);
+            if (!deployedFile || typeof deployedFile.content !== 'string') {
+              throw new Error('Could not identify the deployed Firestore rules source file.');
+            }
+
+            const target = `${process.env.RUNNER_TEMP}/deployed-firestore.rules`;
+            fs.writeFileSync(target, deployedFile.content, 'utf8');
+            const normalize = value => value.replace(/\r\n/g, '\n').trimEnd() + '\n';
+            const same = normalize(fs.readFileSync('firestore.rules', 'utf8')) === normalize(deployedFile.content);
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `same=${same}\n`);
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+              `## Firestore Rules comparison\n\n- Firebase project: ${project}\n- Active release: ${release.name}\n- Active ruleset: ${release.rulesetName}\n- GitHub main matches deployed rules: **${same ? 'YES' : 'NO'}**\n`);
+            console.log(`Fetched active Firestore rules. GitHub main matches deployed rules: ${same ? 'YES' : 'NO'}`);
+          })().catch(error => {
+            console.error(error.message);
+            process.exit(1);
+          });
+          NODE
+
+      - name: Show differences (if any)
+        id: diff
+        run: |
+          if diff -u "$RUNNER_TEMP/deployed-firestore.rules" firestore.rules; then
+            echo "No differences found."
+          else
+            echo "Differences found. Review the diff above before any deployment."
+          fi
+
+      - name: Install Firebase CLI
+        if: inputs.action == 'deploy' && inputs.confirm_deploy == 'yes'
+        run: npm install --global firebase-tools
+
+      - name: Prepare Firebase deployment configuration
+        if: inputs.action == 'deploy' && inputs.confirm_deploy == 'yes'
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
           printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-service-account.json"
           echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/firebase-service-account.json" >> "$GITHUB_ENV"
           printf '%s\n' '{"firestore":{"rules":"firestore.rules"}}' > firebase.json
           test -s firestore.rules
 
       - name: Deploy Firestore Rules to e24-hisab
+        if: inputs.action == 'deploy' && inputs.confirm_deploy == 'yes'
         run: firebase deploy --only firestore:rules --project e24-hisab --non-interactive
