@@ -1074,7 +1074,20 @@ async function handle(request, env) {
     }
     const publicStatement = url.pathname.match(/^\/public\/customer-statement\/([^/]+)$/);
     if (publicStatement && request.method === "GET") {
-      return json(await getPublicCustomerStatement(env, decodeURIComponent(publicStatement[1])), 200, origin);
+      // Legacy long-token links also need edge protection against leaked-link scraping.
+      if (!env.STATEMENT_IP_LIMITER || !env.STATEMENT_TOKEN_LIMITER) {
+        throw fail("STATEMENT_RATE_LIMITER_UNAVAILABLE", 503);
+      }
+      const legacyToken = decodeURIComponent(publicStatement[1]);
+      const clientIp = request.headers.get("CF-Connecting-IP") || "unknown";
+      const tokenDigest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(legacyToken));
+      const tokenKey = Array.from(new Uint8Array(tokenDigest), byte => byte.toString(16).padStart(2, "0")).join("");
+      const [ipLimit, tokenLimit] = await Promise.all([
+        env.STATEMENT_IP_LIMITER.limit({ key: clientIp }),
+        env.STATEMENT_TOKEN_LIMITER.limit({ key: tokenKey })
+      ]);
+      if (!ipLimit.success || !tokenLimit.success) throw fail("RATE_LIMITED", 429);
+      return json(await getPublicCustomerStatement(env, legacyToken), 200, origin);
     }
     if (url.pathname.startsWith("/public/qr/") && request.method === "GET") {
       const reference = decodeURIComponent(url.pathname.slice("/public/qr/".length));
