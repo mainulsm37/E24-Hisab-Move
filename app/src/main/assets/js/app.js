@@ -4506,6 +4506,7 @@ window.e24BackFromTransaction = () => {
             email,
             password,
           );
+          localStorage.setItem("e24PendingRegistrationMobile:" + c.user.uid, mobile);
           if (referralCode)
             localStorage.setItem("e24PendingReferralCode", referralCode);
           e24ShowVerification(c.user);
@@ -4655,14 +4656,16 @@ window.e24BackFromTransaction = () => {
         if (!p.exists) {
           e24Diagnostic("profile-create-start", { path: "users/{uid}" });
           try {
-            await profile.set(
-              {
-                email: user.email || "",
-                emailVerified: !!user.emailVerified,
-                createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-              },
-              { merge: true },
-            );
+            const pendingMobileKey = "e24PendingRegistrationMobile:" + user.uid;
+            const pendingMobile = localStorage.getItem(pendingMobileKey) || "";
+            const newProfile = {
+              email: user.email || "",
+              emailVerified: !!user.emailVerified,
+              createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+            };
+            if (pendingMobile) newProfile.mobile = pendingMobile;
+            await profile.set(newProfile, { merge: true });
+            if (pendingMobile) localStorage.removeItem(pendingMobileKey);
             e24Diagnostic("profile-create-success");
           } catch (profileWriteErr) {
             e24Diagnostic("profile-create-failed", {
