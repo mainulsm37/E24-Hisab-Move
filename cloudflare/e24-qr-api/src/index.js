@@ -761,6 +761,23 @@ async function merchantDemoServiceHistory(env, token, uid) {
   ];
   return rows.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || ""))).slice(0, 100);
 }
+function paymentAmountPaisa(transaction) {
+  const amount = Number(transaction.amount);
+  if (!Number.isFinite(amount) || amount < 0) throw fail("MERCHANT_BALANCE_INVALID_PAYMENT", 500);
+  const amountFromMajor = Math.round(amount * 100);
+  if (!Number.isSafeInteger(amountFromMajor)) throw fail("MERCHANT_BALANCE_INVALID_PAYMENT", 500);
+  if (transaction.amountMinor !== undefined && transaction.amountMinor !== null) {
+    const amountMinor = transaction.amountMinor;
+    if (!Number.isSafeInteger(amountMinor) || amountMinor < 0) {
+      throw fail("MERCHANT_BALANCE_INVALID_PAYMENT", 500);
+    }
+    if (amountMinor !== amountFromMajor) throw fail("MERCHANT_BALANCE_PAYMENT_AMOUNT_MISMATCH", 500);
+    return amountMinor;
+  }
+  // Backward compatibility for older transactions created before amountMinor was stored.
+  return amountFromMajor;
+}
+
 async function merchantDemoBalance(env, token, uid) {
   // Sum server-verified QR receipts, Add Money top-ups, and the signed service ledger.
   const params = new URLSearchParams({ limit: "100" });
@@ -773,9 +790,7 @@ async function merchantDemoBalance(env, token, uid) {
     const page = await merchantTransactions(env, token, uid, params);
     for (const transaction of page.transactions) {
       if (transaction.status !== "SUCCESS") continue;
-      const amount = Number(transaction.amount);
-      if (!Number.isFinite(amount) || amount < 0) throw fail("MERCHANT_BALANCE_INVALID_PAYMENT", 500);
-      totalPaisa += Math.round(amount * 100);
+      totalPaisa += paymentAmountPaisa(transaction);
       successfulPayments++;
     }
     cursor = page.nextCursor;
@@ -1323,4 +1338,5 @@ async function handle(request, env) {
     return json({ success: false, error: status === 500 ? "SERVER_ERROR" : error.message }, status, origin);
   }
 }
+export { confirmDemoPayment, paymentAmountPaisa };
 export default { fetch: handle };
