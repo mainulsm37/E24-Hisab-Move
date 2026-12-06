@@ -1,3 +1,54 @@
+window.e24OpenCustomerReminder = () => {
+  switchPage("16");
+};
+window.e24OpenCustomerMessage = () => {
+  window.e24MessageOpenedFromCustomer = true;
+  switchPage("6");
+};
+window.e24CustomerReminderText = function () {
+  const c = selected();
+  if (!c) return "";
+  const totals = customerTotals(c.id);
+  const business = String(window.e24OrgName || "E24 Hisab").trim();
+  return "সম্মানিত " + c.name + ", আপনার বর্তমান বকেয়া " + money(totals.due) + "। অনুগ্রহ করে সুবিধামতো পরিশোধ করুন।\n— " + business;
+};
+window.e24RenderCustomerReminderPage = function () {
+  const c = selected();
+  const set = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+  if (!c) {
+    set("e24-reminder-customer-name", "গ্রাহক নির্বাচন করা হয়নি");
+    set("e24-reminder-customer-phone", "গ্রাহক তালিকা থেকে নির্বাচন করুন");
+    set("e24-reminder-due", money(0));
+    set("e24-reminder-last-tx", "সর্বশেষ লেনদেন: পাওয়া যায়নি");
+    return;
+  }
+  const totals = customerTotals(c.id);
+  const recent = validTransactions().filter(t => String(t.customerId) === String(c.id)).slice().sort((a,b) => String(b.date || "").localeCompare(String(a.date || "")))[0];
+  const avatarEl = document.getElementById("e24-reminder-avatar");
+  if (avatarEl) avatarEl.innerHTML = avatar(c.photo, true);
+  set("e24-reminder-customer-name", c.name || "গ্রাহক");
+  set("e24-reminder-customer-phone", c.phone || "মোবাইল নম্বর নেই");
+  set("e24-reminder-due", money(totals.due));
+  set("e24-reminder-last-tx", recent ? "সর্বশেষ লেনদেন: " + (recent.date || "") + " · " + money(recent.amount) : "সর্বশেষ লেনদেন: পাওয়া যায়নি");
+  set("e24-reminder-business-name", String(window.e24OrgName || "E24 Hisab").trim());
+  set("e24-reminder-link-preview", "বকেয়া " + money(totals.due) + " · " + String(window.e24OrgName || "E24 Hisab").trim());
+};
+window.e24CopyCustomerReminder = async function () {
+  const text = window.e24CustomerReminderText();
+  if (!text) { showToast("গ্রাহক নির্বাচন করা হয়নি", "error"); return; }
+  try { await navigator.clipboard.writeText(text); showToast("তাগাদার তথ্য কপি হয়েছে", "success"); }
+  catch (_) { showToast("কপি করা যায়নি", "error"); }
+};
+window.e24ShareCustomerReminder = async function () {
+  const text = window.e24CustomerReminderText();
+  if (!text) { showToast("গ্রাহক নির্বাচন করা হয়নি", "error"); return; }
+  if (navigator.share) {
+    try { await navigator.share({ title: "E24 Hisab — তাগাদা", text }); }
+    catch (error) { if (error && error.name !== "AbortError") showToast("শেয়ার করা যায়নি", "error"); }
+  } else {
+    window.e24CopyCustomerReminder();
+  }
+};
 window.e24OpenCustomerMessage = () => {
   window.e24MessageOpenedFromCustomer = true;
   switchPage("6");
