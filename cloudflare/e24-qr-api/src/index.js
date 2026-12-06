@@ -1131,15 +1131,19 @@ async function getPublicCustomerStatement(env, token) {
       sales += Number(item.amount) || 0;
       paidTotal += Number(item.paid) || 0;
     } else if (item.type === "জমা") paidTotal += Number(item.amount) || 0;
+    const runningBalance = sales - paidTotal;
     return {
       date: String(item.date || ""), time: String(item.time || ""),
       note: String(item.note || "").slice(0, 160),
       buy: item.type === "বাকি" ? Number(item.amount) || 0 : 0,
       paid: item.type === "জমা" ? Number(item.amount) || 0 : Number(item.paid) || 0,
-      balance: Math.max(0, sales - paidTotal)
+      balance: Math.max(0, runningBalance),
+      advance: Math.max(0, -runningBalance)
     };
   }).reverse();
-  const due = Math.max(0, sales - paidTotal);
+  const netBalance = sales - paidTotal;
+  const due = Math.max(0, netBalance);
+  const advance = Math.max(0, -netBalance);
   const profileResult = await firestore(env, accessToken, "users/" + encodeURIComponent(link.uid), { allow404: true });
   const profile = profileResult.status === 404 ? {} : decodeFields(profileResult.data.fields || {});
   const payment = data.paymentSettings && typeof data.paymentSettings === "object" ? data.paymentSettings : {};
@@ -1154,7 +1158,8 @@ async function getPublicCustomerStatement(env, token) {
       name: String(profile.organizationName || profile.businessName || data.organizationName || "E24 Hisab"),
       phone: String(profile.mobile || data.businessPhone || data.shopPhone || "")
     },
-    due: Math.max(0, Number(due) || 0), transactions: rows, paymentMethods: methods
+    due: Math.max(0, Number(due) || 0), advance: Math.max(0, Number(advance) || 0),
+    transactions: rows, paymentMethods: methods
   };
 }
 async function handle(request, env) {
