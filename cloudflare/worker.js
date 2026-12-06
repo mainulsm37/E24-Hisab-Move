@@ -18,6 +18,45 @@ function json(data, status = 200) {
   });
 }
 __name(json, "json");
+async function limitRequestBody(request, maxBytes = 16 * 1024) {
+  const declaredLength = request.headers.get("Content-Length");
+  if (declaredLength !== null && (!/^\\d+$/.test(declaredLength) || Number(declaredLength) > maxBytes)) {
+    return json({ success: false, message: "Request body is too large." }, 413);
+  }
+  if (!request.body) {
+    return json({ success: false, message: "Invalid JSON." }, 400);
+  }
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        return json({ success: false, message: "Request body is too large." }, 413);
+      }
+      chunks.push(value);
+    }
+  } catch (_) {
+    try { await reader.cancel(); } catch (_) {}
+    return json({ success: false, message: "Invalid request body." }, 400);
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new Request(request.url, {
+    method: request.method,
+    headers: request.headers,
+    body: bytes
+  });
+}
+
 function generateOTP() {
   const array = new Uint32Array(1);
   const limit = Math.floor(4294967296 / 1e6) * 1e6;
@@ -1133,6 +1172,9 @@ var worker_default = {
         message: "Method not allowed."
       }, 405);
     }
+    const boundedRequest = await limitRequestBody(request, 16 * 1024);
+    if (boundedRequest instanceof Response) return boundedRequest;
+    request = boundedRequest;
     const otpRoutes = new Set([
       "/send-email-otp",
       "/verify-email-otp",
