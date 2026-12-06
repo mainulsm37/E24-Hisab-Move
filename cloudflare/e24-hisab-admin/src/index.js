@@ -1,5 +1,49 @@
 import { enforceRateLimits } from "../../shared/rate-limit.js";
 
+export async function readJsonBody(request, maxBytes = 16 * 1024) {
+  const declaredLength = request.headers.get("Content-Length");
+  if (declaredLength !== null) {
+    if (!/^\\d+$/.test(declaredLength) || Number(declaredLength) > maxBytes) {
+      throw new Error("REQUEST_BODY_TOO_LARGE");
+    }
+  }
+  if (!request.body) throw new Error("INVALID_JSON_BODY");
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        throw new Error("REQUEST_BODY_TOO_LARGE");
+      }
+      chunks.push(value);
+    }
+  } catch (error) {
+    try { await reader.cancel(); } catch (_) {}
+    throw error;
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(new TextDecoder().decode(bytes));
+  } catch (_) {
+    throw new Error("INVALID_JSON_BODY");
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new Error("INVALID_JSON_BODY");
+  }
+  return parsed;
+}
+
 const MAIN_UID = "exITNpwyRNaWpoMWpW6BgMcMGbf2";
 const MAIN_EMAIL = "mainul.ru.ac.bd@gmail.com";
 const ORIGIN = "https://mainulru.github.io";
@@ -445,7 +489,7 @@ async function route(request, env) {
     // Demo SMS debit is server-side; the browser cannot write wallet fields directly.
     if (url.pathname === "/sms/send" && request.method === "POST") {
       if (!caller.emailVerified) throw new Error("EMAIL_NOT_VERIFIED");
-      const body = await request.json();
+      const body = await readJsonBody(request);
       const phone = String(body.phone || "").trim();
       const message = String(body.message || "").trim();
       const requestId = String(body.requestId || "");
@@ -505,7 +549,7 @@ async function route(request, env) {
     // User recharge requests are written only by this trusted endpoint.
     if (url.pathname === "/recharge/request" && request.method === "POST") {
       if (!caller.emailVerified) throw new Error("EMAIL_NOT_VERIFIED");
-      const body = await request.json();
+      const body = await readJsonBody(request);
       const amount = Number(body.amount);
       const paymentMethod = String(body.paymentMethod || "");
       const transactionId = String(body.transactionId || "").trim().replace(/\s+/g, "").toUpperCase();
@@ -589,7 +633,7 @@ async function route(request, env) {
 
     // Device registration is owner-authenticated; tokens are stored outside user-readable profile data.
     if (url.pathname === "/push/register" && request.method === "POST") {
-      const body = await request.json();
+      const body = await readJsonBody(request);
       const deviceToken = String(body.token || "").trim();
       if (deviceToken.length < 20 || deviceToken.length > 4096) throw new Error("INVALID_PUSH_TOKEN");
       const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(deviceToken));
@@ -609,7 +653,7 @@ async function route(request, env) {
 
     if (url.pathname === "/admin/push/image" && request.method === "POST") {
       if (!main) throw new Error("MAIN_ADMIN_REQUIRED");
-      const body = await request.json();
+      const body = await readJsonBody(request, 600 * 1024);
       const mimeType = String(body.mimeType || "");
       const imageBase64 = String(body.imageBase64 || "");
       if (!["image/jpeg", "image/png", "image/webp"].includes(mimeType) ||
@@ -642,7 +686,7 @@ async function route(request, env) {
 
     if (url.pathname === "/admin/push/broadcast" && request.method === "POST") {
       if (!main) throw new Error("MAIN_ADMIN_REQUIRED");
-      const body = await request.json();
+      const body = await readJsonBody(request);
       const title = String(body.title || "").trim();
       const message = String(body.message || "").trim();
       if (!title || title.length > 80 || !message || message.length > 500) {
@@ -706,7 +750,7 @@ async function route(request, env) {
 
     if (url.pathname === "/admin/roles" && request.method === "PUT") {
       if (!main) throw new Error("MAIN_ADMIN_REQUIRED");
-      const body = await request.json();
+      const body = await readJsonBody(request);
       const uid = String(body.uid || "").trim();
       const role = String(body.role || "");
       const managedUsers = Array.isArray(body.managedUsers) ? [...new Set(body.managedUsers.map(String))].filter(x => x && x !== uid).slice(0, 100) : [];
@@ -756,7 +800,7 @@ async function route(request, env) {
 
     if (url.pathname === "/admin/recharge/action" && request.method === "POST") {
       if (!["main", "full", "limited"].includes(admin.role)) throw new Error("RECHARGE_ACCESS_REQUIRED");
-      const body = await request.json();
+      const body = await readJsonBody(request);
       const uid = String(body.uid || "");
       const requestId = String(body.requestId || "");
       const action = String(body.action || "");
@@ -925,7 +969,7 @@ async function route(request, env) {
     return reply({ success: false, error: "NOT_FOUND" }, 404, allowedOrigin);
   } catch (e) {
     const allowed = [
-      "AUTH_REQUIRED", "INVALID_TOKEN", "EMAIL_NOT_VERIFIED", "ADMIN_REQUIRED",
+      "AUTH_REQUIRED", "INVALID_TOKEN", "EMAIL_NOT_VERIFIED", "REQUEST_BODY_TOO_LARGE", "INVALID_JSON_BODY", "ADMIN_REQUIRED",
       "MAIN_ADMIN_REQUIRED", "INVALID_ROLE_INPUT", "USER_NOT_ASSIGNED",
       "USER_MANAGEMENT_REQUIRED", "INVALID_REQUEST", "INVALID_PUSH_IMAGE", "INVALID_PUSH_IMAGE_URL", "REQUEST_NOT_PENDING",
       "INVALID_RECHARGE_AMOUNT", "INVALID_PAYMENT_METHOD", "INVALID_TRANSACTION_ID",
@@ -954,7 +998,7 @@ async function route(request, env) {
       firestoreMessage: String(e && e.firestoreMessage || "").slice(0, 500),
       writeSummary: Array.isArray(e && e.writeSummary) ? e.writeSummary : []
     });
-    const status = ["AUTH_REQUIRED", "INVALID_TOKEN", "EMAIL_NOT_VERIFIED"].includes(message) ? 401 :
+    const status = message === "REQUEST_BODY_TOO_LARGE" ? 413 : ["AUTH_REQUIRED", "INVALID_TOKEN", "EMAIL_NOT_VERIFIED"].includes(message) ? 401 :
       ["ADMIN_REQUIRED", "MAIN_ADMIN_REQUIRED", "USER_MANAGEMENT_REQUIRED", "USER_NOT_ASSIGNED", "RECHARGE_ACCESS_REQUIRED"].includes(message) ? 403 :
       ["PERMISSION_DENIED"].includes(message) ? 403 : 400;
     return reply({ success: false, error: message }, status, allowedOrigin);
