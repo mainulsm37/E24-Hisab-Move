@@ -222,6 +222,14 @@ async function getAuthenticatedFirebaseUser(request, env) {
       }, 401)
     };
   }
+  if (firebaseUser.disabled === true) {
+    return {
+      error: json({
+        success: false,
+        message: "This Firebase account is disabled."
+      }, 403)
+    };
+  }
   let authTime = 0;
   try {
     const encodedPayload = match[1].split(".")[1];
