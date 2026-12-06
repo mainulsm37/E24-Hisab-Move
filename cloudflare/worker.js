@@ -35,6 +35,52 @@ async function hashOTP(value) {
   return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 __name(hashOTP, "hashOTP");
+
+let otpIpLimitTableReady = false;
+async function enforceOtpIpRateLimit(request, env, pathname) {
+  const db = env.E24_HISAB_OTP_DB;
+  if (!db) throw new Error("OTP database is not configured.");
+  if (!otpIpLimitTableReady) {
+    await db.prepare(`
+      CREATE TABLE IF NOT EXISTS otp_ip_rate_limits (
+        bucket_key TEXT PRIMARY KEY,
+        window_start INTEGER NOT NULL,
+        request_count INTEGER NOT NULL
+      )
+    `).run();
+    otpIpLimitTableReady = true;
+  }
+  const clientIp = request.headers.get("CF-Connecting-IP") || "unknown";
+  const ipHash = await hashOTP("otp-ip:" + clientIp);
+  const now = Math.floor(Date.now() / 1000);
+  const windowStart = Math.floor(now / 60) * 60;
+  const isSend = pathname === "/send-email-otp" ||
+    pathname === "/send-email-change-otp" ||
+    pathname === "/forgot-password/send-otp";
+  const isVerify = pathname === "/verify-email-otp" ||
+    pathname === "/verify-email-change-otp" ||
+    pathname === "/forgot-password/verify-otp" ||
+    pathname === "/forgot-password/reset";
+  const checks = [{ scope: "all", limit: 60 }];
+  if (isSend) checks.push({ scope: "send", limit: 5 });
+  if (isVerify) checks.push({ scope: "verify", limit: 20 });
+  for (const check of checks) {
+    const result = await db.prepare(`
+      INSERT INTO otp_ip_rate_limits (bucket_key, window_start, request_count)
+      VALUES (?, ?, 1)
+      ON CONFLICT(bucket_key) DO UPDATE SET
+        request_count = CASE
+          WHEN otp_ip_rate_limits.window_start = excluded.window_start
+          THEN otp_ip_rate_limits.request_count + 1
+          ELSE 1
+        END,
+        window_start = excluded.window_start
+      RETURNING request_count
+    `).bind(ipHash + ":" + check.scope, windowStart).first();
+    if (!result || Number(result.request_count) > check.limit) return false;
+  }
+  return true;
+}
 function base64UrlBytes(bytes) {
   let binary = "";
   for (const byte of bytes) {
@@ -1048,6 +1094,24 @@ var worker_default = {
         success: false,
         message: "Method not allowed."
       }, 405);
+    }
+    const otpRoutes = new Set([
+      "/send-email-otp",
+      "/verify-email-otp",
+      "/send-email-change-otp",
+      "/verify-email-change-otp",
+      "/forgot-password/send-otp",
+      "/forgot-password/verify-otp",
+      "/forgot-password/reset"
+    ]);
+    if (otpRoutes.has(url.pathname)) {
+      const allowed = await enforceOtpIpRateLimit(request, env, url.pathname);
+      if (!allowed) {
+        return json({
+          success: false,
+          message: "Too many requests. Please wait and try again."
+        }, 429);
+      }
     }
     try {
       if (url.pathname === "/send-email-change-otp") {
