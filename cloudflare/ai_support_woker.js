@@ -186,7 +186,7 @@ async function getAuthenticatedFirebaseUser(request, env, origin) {
 __name(getAuthenticatedFirebaseUser, "getAuthenticatedFirebaseUser");
 
 async function handleAiSupport(request, env, origin) {
-  const respond = (data, status = 200) => respond(data, status, origin);
+  const respond = (data, status = 200) => json(data, status, origin);
   const auth = await getAuthenticatedFirebaseUser(request, env, origin);
   if (auth.error) return auth.error;
 
@@ -243,7 +243,7 @@ async function handleAiSupport(request, env, origin) {
         }),
         signal: AbortSignal.timeout(18000)
       });
-      const data = await response.respond().catch(() => ({}));
+      const data = await response.json().catch(() => ({}));
       const reply = String(data.choices?.[0]?.message?.content || "").trim();
       if (response.ok && reply) {
         console.log("AI Support provider success: Groq");
@@ -312,7 +312,7 @@ async function handleAiSupport(request, env, origin) {
           signal: AbortSignal.timeout(18000)
         }
       );
-      const data = await response.respond().catch(() => ({}));
+      const data = await response.json().catch(() => ({}));
       const reply = (data.candidates?.[0]?.content?.parts || [])
         .map((part) => part.text || "")
         .join("")
