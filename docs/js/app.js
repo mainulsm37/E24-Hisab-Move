@@ -5262,13 +5262,15 @@ if(autoRecharge)autoRecharge.addEventListener('click',async()=>{
           showToast("TEST MODE: Demo SMS সফল। ৳১ কাটা হয়েছে।");
         } catch (err) {
           showToast(
-            err.message === "LOW_BALANCE"
+            ["LOW_BALANCE", "LOW_SMS_BALANCE"].includes(err.message)
               ? "ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই"
               : err.message === "RECENT_DUPLICATE"
                 ? "এই নম্বরে একই মেসেজ ১ মিনিটের মধ্যে আবার পাঠানো যাবে না।"
-                : err.message === "DUPLICATE"
+                : ["DUPLICATE", "DUPLICATE_SMS_REQUEST"].includes(err.message)
                   ? "এই SMS ইতিমধ্যে হিসাবভুক্ত হয়েছে।"
-                  : "Test SMS সম্পন্ন হয়নি। কোনো টাকা কাটা হয়নি.",
+                  : err.message === "SMS_BALANCE_CONFLICT"
+                    ? "Wallet আপডেট হচ্ছে। একটু পরে আবার চেষ্টা করুন।"
+                    : "Test SMS সম্পন্ন হয়নি। কোনো টাকা কাটা হয়নি.",
           );
         } finally {
           btn.disabled = false;
