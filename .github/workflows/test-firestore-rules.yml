@@ -1,0 +1,51 @@
+name: Test Firestore Security Rules
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "firestore.rules"
+      - "tests/firestore.rules.test.mjs"
+      - ".github/workflows/test-firestore-rules.yml"
+  pull_request:
+    paths:
+      - "firestore.rules"
+      - "tests/firestore.rules.test.mjs"
+      - ".github/workflows/test-firestore-rules.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firestore-rules-tests
+  cancel-in-progress: true
+
+jobs:
+  rules-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Java for Firestore Emulator
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install Firebase test dependencies
+        run: npm install --no-save firebase-tools firebase @firebase/rules-unit-testing
+
+      - name: Configure Firestore Emulator
+        run: |
+          printf '%s\n' '{"firestore":{"rules":"firestore.rules"},"emulators":{"firestore":{"port":8080,"host":"127.0.0.1"}}}' > firebase.json
+
+      - name: Run Firestore Security Rules tests
+        run: npx firebase emulators:exec --only firestore --project demo-e24-hisab --config firebase.json "node --test tests/firestore.rules.test.mjs"
