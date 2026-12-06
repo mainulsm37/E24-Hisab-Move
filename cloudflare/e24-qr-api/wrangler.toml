@@ -24,3 +24,14 @@ simple = { limit = 30, period = 60 }
 name = "STATEMENT_TOKEN_LIMITER"
 namespace_id = "24120603"
 simple = { limit = 30, period = 60 }
+
+# Public QR account lookup abuse protection.
+[[ratelimits]]
+name = "QR_LOOKUP_IP_LIMITER"
+namespace_id = "24120604"
+simple = { limit = 30, period = 60 }
+
+[[ratelimits]]
+name = "QR_LOOKUP_REFERENCE_LIMITER"
+namespace_id = "24120605"
+simple = { limit = 60, period = 60 }
