@@ -1,0 +1,74 @@
+name: Security Regression Suite
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "cloudflare/shared/**"
+      - "cloudflare/e24-hisab-admin/**"
+      - "cloudflare/e24-qr-api/**"
+      - "cloudflare/ai_support_woker.js"
+      - "docs/js/app.js"
+      - "docs/js/page-13.js"
+      - "app/src/main/assets/js/app.js"
+      - "app/src/main/assets/js/page-13.js"
+      - ".github/workflows/security-regression.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "cloudflare/shared/**"
+      - "cloudflare/e24-hisab-admin/**"
+      - "cloudflare/e24-qr-api/**"
+      - "cloudflare/ai_support_woker.js"
+      - "docs/js/app.js"
+      - "docs/js/page-13.js"
+      - "app/src/main/assets/js/app.js"
+      - "app/src/main/assets/js/page-13.js"
+      - ".github/workflows/security-regression.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e24-security-regression-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  security-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run Admin API, shared rate-limit, and frontend XSS tests
+        working-directory: cloudflare/e24-hisab-admin
+        run: node --test tests/*.test.mjs
+
+      - name: Run QR API payment, withdrawal, and abuse-protection tests
+        working-directory: cloudflare/e24-qr-api
+        run: node --test tests/*.test.mjs
+
+      - name: Check security-sensitive JavaScript syntax
+        run: |
+          node --check cloudflare/shared/rate-limit.js
+          node --check cloudflare/e24-hisab-admin/src/index.js
+          node --check cloudflare/e24-qr-api/src/index.js
+          node --check cloudflare/ai_support_woker.js
+          node --check docs/js/app.js
+          node --check docs/js/page-13.js
+          node --check app/src/main/assets/js/app.js
+          node --check app/src/main/assets/js/page-13.js
+
+      - name: Verify web and Android security-critical files match
+        run: |
+          cmp docs/js/app.js app/src/main/assets/js/app.js
+          cmp docs/js/page-13.js app/src/main/assets/js/page-13.js
