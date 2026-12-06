@@ -14,6 +14,16 @@ const json = (data, status, origin) => new Response(JSON.stringify(data), {
 });
 const fail = (code, status = 400) => Object.assign(new Error(code), { status });
 
+async function enforceRateLimits(env, checks) {
+  const limiters = checks.map(([bindingName, key]) => {
+    const limiter = env[bindingName];
+    if (!limiter || typeof limiter.limit !== "function") throw fail("RATE_LIMITER_UNAVAILABLE", 503);
+    return limiter.limit({ key: String(key || "unknown") });
+  });
+  const results = await Promise.all(limiters);
+  if (results.some(result => !result || result.success !== true)) throw fail("RATE_LIMITED", 429);
+}
+
 function originFor(request, env) {
   const origin = request.headers.get("Origin") || "";
   const allowed = (env.ALLOWED_ORIGINS || DEFAULT_ORIGINS.join(",")).split(",").map(x => x.trim()).filter(Boolean);
@@ -132,11 +142,11 @@ function parseImage(dataUrl) {
   if (dataUrl.length > 600000 || binary.length > 450 * 1024) throw fail("IMAGE_TOO_LARGE");
   return { dataUrl, contentType: "image/" + match[1] };
 }
-async function readBody(request) {
+async function readBody(request, maxBytes = 18 * 1024 * 1024) {
   const length = Number(request.headers.get("Content-Length") || 0);
-  if (length > 18 * 1024 * 1024) throw fail("REQUEST_TOO_LARGE", 413);
+  if (length > maxBytes) throw fail("REQUEST_TOO_LARGE", 413);
   const raw = await request.text();
-  if (new TextEncoder().encode(raw).byteLength > 18 * 1024 * 1024) throw fail("REQUEST_TOO_LARGE", 413);
+  if (new TextEncoder().encode(raw).byteLength > maxBytes) throw fail("REQUEST_TOO_LARGE", 413);
   try { return JSON.parse(raw); } catch (_) { throw fail("INVALID_JSON"); }
 }
 async function saveApplication(request, env, user, token) {
@@ -279,7 +289,7 @@ async function reviewApplication(request, env, user, token, uid) {
 async function createDemoPayment(request, env, token, reference) {
   if (String(env.PAYMENT_MODE || "DEMO").toUpperCase() !== "DEMO") throw fail("LIVE_PAYMENT_PROVIDER_NOT_CONFIGURED", 503);
   if (!/^E24APP-[A-Z0-9]{12}$/.test(reference)) throw fail("QR_ACCOUNT_NOT_FOUND", 404);
-  const body = await readBody(request);
+  const body = await readBody(request, 16 * 1024);
   const amount = Number(body.amount);
   const methods = ["BKASH_DEMO", "NAGAD_DEMO", "BANK_DEMO"];
   if (!Number.isFinite(amount) || amount < 1 || amount > 1000000 || Math.abs(amount * 100 - Math.round(amount * 100)) > 1e-8) throw fail("INVALID_PAYMENT_AMOUNT");
@@ -1246,14 +1256,28 @@ async function handle(request, env) {
     const publicPayment = url.pathname.match(/^\/public\/pay\/([^/]+)\/session$/);
     if (publicPayment && request.method === "POST") {
       const reference = decodeURIComponent(publicPayment[1]);
+      const clientIp = request.headers.get("CF-Connecting-IP");
+      if (!clientIp) throw fail("RATE_LIMITER_UNAVAILABLE", 503);
+      await enforceRateLimits(env, [
+        ["DEMO_PAYMENT_SESSION_IP_LIMITER", clientIp],
+        ["DEMO_PAYMENT_SESSION_REFERENCE_LIMITER", reference]
+      ]);
       const publicToken = await googleToken(env);
       return json(await createDemoPayment(request, env, publicToken, reference), 201, origin);
     }
     const confirmPayment = url.pathname.match(/^\/public\/pay\/session\/([^/]+)\/confirm$/);
     if (confirmPayment && request.method === "POST") {
+      const paymentId = decodeURIComponent(confirmPayment[1]);
+      if (!/^E24PAY-[A-F0-9]{32}$/.test(paymentId)) throw fail("PAYMENT_NOT_FOUND", 404);
+      const clientIp = request.headers.get("CF-Connecting-IP");
+      if (!clientIp) throw fail("RATE_LIMITER_UNAVAILABLE", 503);
+      await enforceRateLimits(env, [
+        ["DEMO_PAYMENT_CONFIRM_IP_LIMITER", clientIp],
+        ["DEMO_PAYMENT_CONFIRM_ID_LIMITER", paymentId]
+      ]);
       const publicToken = await googleToken(env);
-      const confirmBody = await readBody(request);
-      return json(await confirmDemoPayment(env, publicToken, decodeURIComponent(confirmPayment[1]), confirmBody.testOutcome), 200, origin);
+      const confirmBody = await readBody(request, 4 * 1024);
+      return json(await confirmDemoPayment(env, publicToken, paymentId, confirmBody.testOutcome), 200, origin);
     }
     const user = await verifyUser(request, env);
     const token = await googleToken(env);
@@ -1356,5 +1380,5 @@ async function handle(request, env) {
     return json({ success: false, error: status === 500 ? "SERVER_ERROR" : error.message }, status, origin);
   }
 }
-export { confirmDemoPayment, paymentAmountPaisa, calculatePublicStatementBalances };
+export { confirmDemoPayment, paymentAmountPaisa, calculatePublicStatementBalances, enforceRateLimits };
 export default { fetch: handle };
