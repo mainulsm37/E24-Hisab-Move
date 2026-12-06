@@ -1058,6 +1058,18 @@ async function handle(request, env) {
     if (!env.FIREBASE_API_KEY || !env.FIREBASE_PROJECT_ID || !env.FIREBASE_SERVICE_ACCOUNT) throw fail("WORKER_CONFIG_MISSING", 503);
     const publicShortStatement = url.pathname.match(/^\/public\/customer-short-link\/([A-HJ-NP-Z2-9]{6})$/);
     if (publicShortStatement && request.method === "GET") {
+      // Cloudflare edge rate limits: per client IP and per short code.
+      if (!env.STATEMENT_IP_LIMITER || !env.STATEMENT_CODE_LIMITER) {
+        throw fail("STATEMENT_RATE_LIMITER_UNAVAILABLE", 503);
+      }
+      const clientIp = request.headers.get("CF-Connecting-IP") || "unknown";
+      const [ipLimit, codeLimit] = await Promise.all([
+        env.STATEMENT_IP_LIMITER.limit({ key: clientIp }),
+        env.STATEMENT_CODE_LIMITER.limit({ key: publicShortStatement[1] })
+      ]);
+      if (!ipLimit.success || !codeLimit.success) {
+        throw fail("RATE_LIMITED", 429);
+      }
       return json(await getPublicCustomerStatementByCode(env, publicShortStatement[1]), 200, origin);
     }
     const publicStatement = url.pathname.match(/^\/public\/customer-statement\/([^/]+)$/);
