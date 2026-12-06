@@ -366,50 +366,33 @@ async function handleSendEmailOTP(request, env) {
   }
   await ensureVerificationOtpTable(env.E24_HISAB_OTP_DB);
   const now = Math.floor(Date.now() / 1e3);
-  const existing = await env.E24_HISAB_OTP_DB.prepare(
-    "SELECT last_sent_at FROM verification_otps WHERE uid = ? AND channel = 'email'"
-  ).bind(user.uid).first();
-  if (existing && now - Number(existing.last_sent_at) < RESEND_WAIT) {
-    return json({
-      success: false,
-      message: "Please wait before requesting another code.",
-      retryAfter: RESEND_WAIT - (now - Number(existing.last_sent_at))
-    }, 429);
-  }
   const otp = generateOTP();
   const otpHash = await hashOTP(
     `${user.uid}:email:${user.email}:${otp}`
   );
-  await env.E24_HISAB_OTP_DB.prepare(`
+  const reservation = await env.E24_HISAB_OTP_DB.prepare(`
     INSERT INTO verification_otps
-    (
-      uid,
-      channel,
-      destination,
-      otp_hash,
-      created_at,
-      expires_at,
-      attempts,
-      last_sent_at
-    )
+      (uid, channel, destination, otp_hash, created_at, expires_at, attempts, last_sent_at)
     VALUES (?, 'email', ?, ?, ?, ?, 0, ?)
-
-    ON CONFLICT(uid, channel)
-    DO UPDATE SET
+    ON CONFLICT(uid, channel) DO UPDATE SET
       destination = excluded.destination,
       otp_hash = excluded.otp_hash,
       created_at = excluded.created_at,
       expires_at = excluded.expires_at,
       attempts = 0,
       last_sent_at = excluded.last_sent_at
-  `).bind(
-    user.uid,
-    user.email,
-    otpHash,
-    now,
-    now + OTP_TTL,
-    now
-  ).run();
+    WHERE verification_otps.last_sent_at <= excluded.last_sent_at - ?
+    RETURNING last_sent_at
+  `).bind(user.uid, user.email, otpHash, now, now + OTP_TTL, now, RESEND_WAIT).first();
+  if (!reservation) {
+    const existing = await env.E24_HISAB_OTP_DB.prepare(
+      "SELECT last_sent_at FROM verification_otps WHERE uid = ? AND channel = 'email'"
+    ).bind(user.uid).first();
+    const retryAfter = existing
+      ? Math.max(1, RESEND_WAIT - (now - Number(existing.last_sent_at)))
+      : RESEND_WAIT;
+    return json({ success: false, message: "Please wait before requesting another code.", retryAfter }, 429);
+  }
   try {
     await sendBrevoEmailOTP(
       env,
@@ -607,16 +590,11 @@ async function handleSendEmailChangeOTP(request, env) {
     return json({ success: false, message: "This email is already used by another account." }, 409);
   }
   const now = Math.floor(Date.now() / 1e3);
-  const existing = await env.E24_HISAB_OTP_DB.prepare(
-    "SELECT last_sent_at FROM email_change_otps WHERE uid = ?"
-  ).bind(user.uid).first();
-  if (existing && now - Number(existing.last_sent_at) < RESEND_WAIT) {
-    return json({ success: false, message: "Please wait before requesting another code.", retryAfter: RESEND_WAIT - (now - Number(existing.last_sent_at)) }, 429);
-  }
   const otp = generateOTP();
   const otpHash = await hashOTP(`${user.uid}:email-change:${newEmail}:${otp}`);
-  await env.E24_HISAB_OTP_DB.prepare(`
-    INSERT INTO email_change_otps (uid, new_email, otp_hash, created_at, expires_at, attempts, last_sent_at)
+  const reservation = await env.E24_HISAB_OTP_DB.prepare(`
+    INSERT INTO email_change_otps
+      (uid, new_email, otp_hash, created_at, expires_at, attempts, last_sent_at)
     VALUES (?, ?, ?, ?, ?, 0, ?)
     ON CONFLICT(uid) DO UPDATE SET
       new_email = excluded.new_email,
@@ -625,7 +603,18 @@ async function handleSendEmailChangeOTP(request, env) {
       expires_at = excluded.expires_at,
       attempts = 0,
       last_sent_at = excluded.last_sent_at
-  `).bind(user.uid, newEmail, otpHash, now, now + OTP_TTL, now).run();
+    WHERE email_change_otps.last_sent_at <= excluded.last_sent_at - ?
+    RETURNING last_sent_at
+  `).bind(user.uid, newEmail, otpHash, now, now + OTP_TTL, now, RESEND_WAIT).first();
+  if (!reservation) {
+    const existing = await env.E24_HISAB_OTP_DB.prepare(
+      "SELECT last_sent_at FROM email_change_otps WHERE uid = ?"
+    ).bind(user.uid).first();
+    const retryAfter = existing
+      ? Math.max(1, RESEND_WAIT - (now - Number(existing.last_sent_at)))
+      : RESEND_WAIT;
+    return json({ success: false, message: "Please wait before requesting another code.", retryAfter }, 429);
+  }
   try {
     await sendBrevoEmailChangeOTP(env, newEmail, otp);
   } catch (error) {
@@ -991,15 +980,9 @@ async function handlePasswordResetSend(request, env) {
   const user = await getFirebaseUserByEmail(env, email);
   if (!user) return passwordResetGenericResponse();
   const now = Math.floor(Date.now() / 1e3);
-  const existing = await env.E24_HISAB_OTP_DB.prepare(
-    "SELECT last_sent_at FROM password_reset_otps WHERE email = ?"
-  ).bind(email).first();
-  if (existing && now - Number(existing.last_sent_at) < RESEND_WAIT) {
-    return passwordResetGenericResponse();
-  }
   const otp = generateOTP();
   const otpHash = await hashOTP(`${user.uid}:password-reset:${email}:${otp}`);
-  await env.E24_HISAB_OTP_DB.prepare(`
+  const reservation = await env.E24_HISAB_OTP_DB.prepare(`
     INSERT INTO password_reset_otps
       (email, uid, otp_hash, created_at, expires_at, attempts, last_sent_at, reset_token_hash, reset_token_expires_at, verified_at)
     VALUES (?, ?, ?, ?, ?, 0, ?, NULL, NULL, NULL)
@@ -1013,7 +996,10 @@ async function handlePasswordResetSend(request, env) {
       reset_token_hash = NULL,
       reset_token_expires_at = NULL,
       verified_at = NULL
-  `).bind(email, user.uid, otpHash, now, now + OTP_TTL, now).run();
+    WHERE password_reset_otps.last_sent_at <= excluded.last_sent_at - ?
+    RETURNING last_sent_at
+  `).bind(email, user.uid, otpHash, now, now + OTP_TTL, now, RESEND_WAIT).first();
+  if (!reservation) return passwordResetGenericResponse();
   try {
     await sendBrevoPasswordResetOTP(env, email, otp);
   } catch (error) {
