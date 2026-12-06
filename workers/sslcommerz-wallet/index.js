@@ -95,10 +95,11 @@ async function requireUser(request, env) {
     method: "POST", headers: JSON_HEADERS, body: JSON.stringify({ idToken: match[1] })
   });
   if (!response.ok) throw new Error("AUTH_INVALID");
-  const data = await response.json();
+  const data = await response.json().catch(() => ({}));
   const user = data.users && data.users[0];
-  if (!user || !user.localId) throw new Error("AUTH_INVALID");
-  return { uid: user.localId, email: user.email || "", emailVerified: !!user.emailVerified };
+  if (!response.ok || !user || !user.localId || user.disabled === true) throw new Error("AUTH_INVALID");
+  if (user.emailVerified !== true) throw new Error("EMAIL_NOT_VERIFIED");
+  return { uid: user.localId, email: user.email || "", emailVerified: true };
 }
 let cachedAccessToken = null;
 let cachedAccessTokenExpiry = 0;
@@ -521,7 +522,7 @@ export default {
       return json({ error: "NOT_FOUND" }, 404, cors);
     } catch (error) {
       const status = error.message === "AUTH_REQUIRED" ? 401 :
-        error.message === "AUTH_INVALID" ? 403 : 500;
+        ["AUTH_INVALID", "EMAIL_NOT_VERIFIED"].includes(error.message) ? 403 : 500;
       return json({ error: status === 500 ? "SERVER_ERROR" : error.message }, status, cors);
     }
   }
