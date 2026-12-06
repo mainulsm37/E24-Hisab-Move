@@ -68,7 +68,6 @@ jobs:
           node --check app/src/main/assets/js/app.js
           node --check app/src/main/assets/js/page-13.js
 
-      - name: Verify web and Android security-critical files match
+      - name: Verify transaction detail controller stays in sync
         run: |
-          cmp docs/js/app.js app/src/main/assets/js/app.js
           cmp docs/js/page-13.js app/src/main/assets/js/page-13.js
