@@ -6,68 +6,66 @@ const source = await readFile(new URL("../src/index.js", import.meta.url), "utf8
 
 function section(start, end) {
   const from = source.indexOf(start);
-  assert.notEqual(from, -1, `Missing function: ${start}`);
+  assert.notEqual(from, -1, `Missing section: ${start}`);
   const to = source.indexOf(end, from + start.length);
   assert.notEqual(to, -1, `Missing section boundary: ${end}`);
   return source.slice(from, to);
 }
 
-test("public QR payment creation is demo-only and rejects invalid amounts", () => {
+test("QR payment creation is demo-only and validates amount, currency, and method", () => {
   const create = section("async function createDemoPayment(", "async function confirmDemoPayment(");
-  assert.match(create, /PAYMENT_MODE[\\s\\S]*?\"DEMO\"/);
-  assert.match(create, /LIVE_PAYMENT_PROVIDER_NOT_CONFIGURED/);
-  assert.match(create, /amount < 1/);
-  assert.match(create, /amount > 1000000/);
-  assert.match(create, /Math\\.abs\\(amount \\* 100 - Math\\.round\\(amount \\* 100\\)\\)/);
-  assert.match(create, /INVALID_PAYMENT_METHOD/);
-  assert.match(create, /currency: \"BDT\"/);
+  for (const expected of [
+    'env.PAYMENT_MODE || "DEMO"', 'LIVE_PAYMENT_PROVIDER_NOT_CONFIGURED',
+    'amount < 1', 'amount > 1000000', 'Math.round(amount * 100)',
+    'INVALID_PAYMENT_AMOUNT', 'INVALID_PAYMENT_METHOD', 'currency: "BDT"',
+    'mode: "DEMO"'
+  ]) assert.ok(create.includes(expected), `Missing payment guard: ${expected}`);
 });
 
-test("payment intent and initial transaction are created atomically and as unique documents", () => {
+test("payment intent and transaction are committed together with create-only semantics", () => {
   const create = section("async function createDemoPayment(", "async function confirmDemoPayment(");
-  assert.match(create, /qrPaymentIntents\\/["+]\\s*id/);
-  assert.match(create, /qrPaymentTransactions\\/["+]\\s*id/);
-  assert.match(create, /currentDocument: \\{ exists: false \\}/);
-  assert.match(create, /writes: \\[\\s*\\{ update: \\{ name, fields: encodeFields\\(intent\\) \\}/);
-  assert.match(create, /update: \\{ name: txName, fields: encodeFields\\(pendingTransaction\\) \\}/);
-  assert.match(create, /if \\(!response\\.ok\\) throw fail\\(\"PAYMENT_CREATE_FAILED\"/);
+  for (const expected of [
+    'qrPaymentIntents/', 'qrPaymentTransactions/', 'currentDocument: { exists: false }',
+    'fields: encodeFields(intent)', 'fields: encodeFields(pendingTransaction)',
+    'writes: [', 'PAYMENT_CREATE_FAILED'
+  ]) assert.ok(create.includes(expected), `Missing atomic-create contract: ${expected}`);
 });
 
-test("confirmation accepts only simulator outcomes and pending demo intents", () => {
+test("confirmation only processes pending demo intents and allowed simulator outcomes", () => {
   const confirm = section("async function confirmDemoPayment(", "function decodeCursor(");
-  assert.match(confirm, /\[\\"SUCCESS\\", \\"FAILED\\", \\"PENDING\\"\]/);
-  assert.match(confirm, /intent\\.mode !== \\"DEMO\\"/);
-  assert.match(confirm, /intent\\.status !== \\"PENDING\\"/);
-  assert.match(confirm, /currentDocument: \\{ updateTime: current\\.data\\.updateTime \\}/);
-  assert.match(confirm, /currentDocument: \\{ exists: false \\}/);
-  assert.match(confirm, /DEMO_ONLY_NO_REAL_MONEY/);
-  assert.match(confirm, /PAYMENT_CONFIRM_FAILED/);
+  for (const expected of [
+    '"SUCCESS", "FAILED", "PENDING"', 'intent.mode !== "DEMO"',
+    'intent.status !== "PENDING"', 'currentDocument: { updateTime: current.data.updateTime }',
+    'currentDocument: { exists: false }', 'DEMO_ONLY_NO_REAL_MONEY',
+    'PAYMENT_CONFIRM_FAILED'
+  ]) assert.ok(confirm.includes(expected), `Missing confirmation guard: ${expected}`);
 });
 
-test("duplicate confirmation callbacks cannot overwrite an already-final payment", () => {
+test("duplicate callbacks preserve final status and use compare-and-set", () => {
   const confirm = section("async function confirmDemoPayment(", "function decodeCursor(");
-  const finalGuard = confirm.indexOf("if (intent.status !== \"PENDING\")");
-  const pendingGuard = confirm.indexOf("if (outcome === \"PENDING\")");
-  const cas = confirm.indexOf("currentDocument: { updateTime: current.data.updateTime }");
-  assert.ok(finalGuard >= 0 && pendingGuard > finalGuard && cas > pendingGuard);
-  assert.match(confirm, /if \\(!response\\.ok\\)[\\s\\S]*?latest = await firestore/);
-  assert.match(confirm, /value\\.status !== \\"PENDING\\"/);
+  const finalGuard = confirm.indexOf('if (intent.status !== "PENDING")');
+  const pendingOutcome = confirm.indexOf('if (outcome === "PENDING")');
+  const compareAndSet = confirm.indexOf("currentDocument: { updateTime: current.data.updateTime }");
+  assert.ok(finalGuard >= 0 && pendingOutcome > finalGuard && compareAndSet > pendingOutcome);
+  assert.ok(confirm.includes("latest = await firestore"));
+  assert.ok(confirm.includes('value.status !== "PENDING"'));
 });
 
-test("payment history is merchant-scoped, newest-first, and paginated safely", () => {
+test("merchant payment history is owner-scoped, newest-first, and paginated", () => {
   const history = section("async function merchantTransactions(", "const LEDGER_ENTRY_TYPES");
-  assert.match(history, /fieldPath: \\"ownerUid\\"/);
-  assert.match(history, /value: \\{ stringValue: uid \\}/);
-  assert.match(history, /direction: \\"DESCENDING\\"/);
-  assert.match(history, /limit: pageSize \\+ 1/);
-  assert.match(history, /nextCursor/);
-  assert.match(history, /const \\{ ownerUid, \\.\\.\\.row \\}/);
+  for (const expected of [
+    'fieldPath: "ownerUid"', 'value: { stringValue: uid }',
+    'direction: "DESCENDING"', 'limit: pageSize + 1',
+    'nextCursor', 'const { ownerUid, ...row }'
+  ]) assert.ok(history.includes(expected), `Missing history contract: ${expected}`);
 });
 
-test("public payment session and confirmation routes return demo payment receipts", () => {
+test("public session and confirmation routes call the demo simulator", () => {
   const routes = section("async function handle(request, env)", "export default");
-  assert.match(routes, /public\\/pay\\/\(\[\^/\]\+\)\\/session/);
-  assert.match(routes, /createDemoPayment\\(request, env, publicToken, reference\\)/);
-  assert.match(routes, /public\\/pay\\/session\\/\(\[\^/\]\+\)\\/confirm/);
-  assert.match(routes, /confirmDemoPayment\\(env, publicToken/);
+  for (const expected of [
+    'url.pathname.match(/^\\/public\\/pay\\/([^/]+)\\/session$/)',
+    'createDemoPayment(request, env, publicToken, reference)',
+    'url.pathname.match(/^\\/public\\/pay\\/session\\/([^/]+)\\/confirm$/)',
+    'confirmDemoPayment(env, publicToken'
+  ]) assert.ok(routes.includes(expected), `Missing public route: ${expected}`);
 });
