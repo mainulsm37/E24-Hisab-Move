@@ -1,3 +1,5 @@
+import { enforceRateLimits } from "../../shared/rate-limit.js";
+
 const MAIN_UID = "exITNpwyRNaWpoMWpW6BgMcMGbf2";
 const MAIN_EMAIL = "mainul.ru.ac.bd@gmail.com";
 const ORIGIN = "https://mainulru.github.io";
@@ -374,6 +376,11 @@ async function route(request, env) {
     "Vary": "Origin"
   }});
   const url = new URL(request.url);
+  // Public health checks stay lightweight; every other route is protected by an IP quota.
+  if (!(url.pathname === "/health" && request.method === "GET")) {
+    const ipLimit = await enforceRateLimits(env, [{ binding: "ADMIN_API_IP_LIMITER", key: request.headers.get("CF-Connecting-IP") || "unknown" }]);
+    if (!ipLimit.allowed) return reply({ success: false, error: ipLimit.code }, ipLimit.status, allowedOrigin);
+  }
   // Public, unguessable image URLs are used by Firebase/Android to render Big Picture notifications.
     const publicImageMatch = url.pathname.match(/^\/push\/image\/([0-9a-f-]{36})$/i);
   if (publicImageMatch && request.method === "GET") {
@@ -427,6 +434,12 @@ async function route(request, env) {
       return reply({ success: false, error: "WORKER_CONFIG_MISSING" }, 500, allowedOrigin);
     }
     const caller = await verifyCaller(request, env);
+    const userLimit = await enforceRateLimits(env, [{ binding: "ADMIN_API_USER_LIMITER", key: caller.uid }]);
+    if (!userLimit.allowed) return reply({ success: false, error: userLimit.code }, userLimit.status, allowedOrigin);
+    if (["POST", "PUT", "DELETE"].includes(request.method)) {
+      const writeLimit = await enforceRateLimits(env, [{ binding: "ADMIN_API_WRITE_LIMITER", key: caller.uid }]);
+      if (!writeLimit.allowed) return reply({ success: false, error: writeLimit.code }, writeLimit.status, allowedOrigin);
+    }
     const token = await googleToken(env);
 
     // Demo SMS debit is server-side; the browser cannot write wallet fields directly.
