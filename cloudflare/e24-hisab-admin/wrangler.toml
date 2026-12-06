@@ -10,3 +10,19 @@ FIREBASE_API_KEY = "AIzaSyCQbMapGDCxtxukp6ao92Bi8di5qer2gS4"
 # as an encrypted Worker secret in Cloudflare. Never commit their values here.
 
 # Deployment pipeline trigger: retry Admin Worker security update with refreshed credentials.
+
+# Admin API abuse protection: IP, authenticated user, and write-action quotas.
+[[ratelimits]]
+name = "ADMIN_API_IP_LIMITER"
+namespace_id = "24120610"
+simple = { limit = 120, period = 60 }
+
+[[ratelimits]]
+name = "ADMIN_API_USER_LIMITER"
+namespace_id = "24120611"
+simple = { limit = 60, period = 60 }
+
+[[ratelimits]]
+name = "ADMIN_API_WRITE_LIMITER"
+namespace_id = "24120612"
+simple = { limit = 12, period = 60 }
