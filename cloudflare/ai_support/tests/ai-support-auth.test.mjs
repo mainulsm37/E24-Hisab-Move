@@ -88,8 +88,8 @@ test("AI Support fails closed when the user rate limiter is missing", async () =
       FIREBASE_WEB_API_KEY: "test-key",
       AI_SUPPORT_IP_LIMITER: allowedLimiter()
     });
-    assert.equal(response.status, 429);
-    assert.equal((await response.json()).code, "RATE_LIMIT_UNAVAILABLE");
+    assert.equal(response.status, 503);
+    assert.equal((await response.json()).code, "RATE_LIMITER_UNAVAILABLE");
   } finally {
     globalThis.fetch = originalFetch;
   }
