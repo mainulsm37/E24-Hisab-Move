@@ -1,3 +1,5 @@
+import { enforceRateLimits } from "./shared/rate-limit.js";
+
 var __defProp = Object.defineProperty;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
 
@@ -185,7 +187,16 @@ async function handleAiSupport(request, env) {
   const auth = await getAuthenticatedFirebaseUser(request, env);
   if (auth.error) return auth.error;
 
-  const body = await request.json().catch(() => ({}));
+  const userLimit = await enforceRateLimits(env, [{ binding: "AI_SUPPORT_USER_LIMITER", key: auth.user.uid }]);
+  if (!userLimit.allowed) return json({ success: false, code: userLimit.code, message: userLimit.code === "RATE_LIMITED" ? "অনেক বেশি প্রশ্ন পাঠানো হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।" : "AI Support সাময়িকভাবে অনুপলব্ধ।" }, userLimit.status);
+
+  const declaredLength = Number(request.headers.get("Content-Length") || 0);
+  if (declaredLength > 16384) return json({ success: false, message: "অনুরোধটি অনেক বড়।" }, 413);
+  const rawBody = await request.text();
+  if (new TextEncoder().encode(rawBody).length > 16384) return json({ success: false, message: "অনুরোধটি অনেক বড়।" }, 413);
+  let body;
+  try { body = JSON.parse(rawBody || "{}"); }
+  catch { return json({ success: false, message: "অনুরোধের তথ্য সঠিক নয়।" }, 400); }
   const message = String(body.message || "").trim();
   if (!message || message.length > 1000) {
     return json({ success: false, message: "প্রশ্ন ১ থেকে ১০০০ অক্ষরের মধ্যে লিখুন।" }, 400);
@@ -341,6 +352,8 @@ var worker_default = {
       return json({ service: "E24 Hisab AI Support", status: "running" });
     }
     if (request.method === "POST" && url.pathname === "/ai-support") {
+      const ipLimit = await enforceRateLimits(env, [{ binding: "AI_SUPPORT_IP_LIMITER", key: request.headers.get("CF-Connecting-IP") || "unknown" }]);
+      if (!ipLimit.allowed) return json({ success: false, code: ipLimit.code, message: ipLimit.code === "RATE_LIMITED" ? "অনেক বেশি অনুরোধ এসেছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।" : "AI Support সাময়িকভাবে অনুপলব্ধ।" }, ipLimit.status);
       try {
         return await handleAiSupport(request, env);
       } catch (error) {
