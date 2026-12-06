@@ -3,6 +3,7 @@ package com.e24hisab;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.pm.PackageInfo;
+import android.content.pm.ApplicationInfo;
 import androidx.core.content.FileProvider;
 import java.io.BufferedInputStream;
 import java.io.File;
@@ -127,8 +128,9 @@ public class MainActivity extends Activity {
         rootLayout.setBackgroundColor(Color.rgb(8, 122, 53));
 
         webView = new WebView(this);
-        // Keep Chrome DevTools inspection available only in Debug builds.
-        WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
+        // Enable Chrome DevTools inspection only when the app is built as debuggable.
+        boolean isDebuggable = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+        WebView.setWebContentsDebuggingEnabled(isDebuggable);
         // Disable Android system Autofill services (including Google Autofill)
         // for this WebView so saved names, phone numbers and addresses are not suggested.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
