@@ -1142,6 +1142,17 @@ async function handle(request, env) {
     if (url.pathname.startsWith("/public/qr/") && request.method === "GET") {
       const reference = decodeURIComponent(url.pathname.slice("/public/qr/".length));
       if (!/^E24APP-[A-Z0-9]{12}$/.test(reference)) throw fail("QR_ACCOUNT_NOT_FOUND", 404);
+      // Protect public QR account lookups from enumeration and Firestore quota abuse.
+      if (!env.QR_LOOKUP_IP_LIMITER || !env.QR_LOOKUP_REFERENCE_LIMITER) {
+        throw fail("QR_LOOKUP_RATE_LIMITER_UNAVAILABLE", 503);
+      }
+      const clientIp = request.headers.get("CF-Connecting-IP");
+      if (!clientIp) throw fail("QR_LOOKUP_RATE_LIMITER_UNAVAILABLE", 503);
+      const [ipLimit, referenceLimit] = await Promise.all([
+        env.QR_LOOKUP_IP_LIMITER.limit({ key: clientIp }),
+        env.QR_LOOKUP_REFERENCE_LIMITER.limit({ key: reference })
+      ]);
+      if (!ipLimit.success || !referenceLimit.success) throw fail("RATE_LIMITED", 429);
       const publicToken = await googleToken(env);
       const result = await firestore(env, publicToken, "qrAccounts/" + encodeURIComponent(reference), { allow404: true });
       if (result.status === 404) throw fail("QR_ACCOUNT_NOT_FOUND", 404);
