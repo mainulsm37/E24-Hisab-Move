@@ -278,7 +278,7 @@
   function loadAccountQrFallback(){
    if(typeof window.jsQR==="function")return Promise.resolve(window.jsQR);
    if(!accountQrJsQrPromise)accountQrJsQrPromise=new Promise((resolve,reject)=>{
-    const current=[...document.scripts].find(item=>/qr-payment\\.js(?:\\?|$)/.test(item.src));
+    const current=[...document.scripts].find(item=>String(item.src||"").includes("qr-payment.js"));
     const script=document.createElement("script");
     script.src=current?new URL("vendor/jsQR.js",current.src).href:new URL("js/vendor/jsQR.js",location.href).href;
     script.async=true;
