@@ -600,6 +600,8 @@ public class MainActivity extends FragmentActivity {
     private void showBiometricLock() {
         if (!getPreferences(MODE_PRIVATE).getBoolean(PREF_BIOMETRIC_LOCK, false)
                 || rootLayout == null || webView == null) return;
+        if (biometricLockOverlay != null && biometricLockOverlay.getVisibility() == View.VISIBLE
+                && !biometricPromptShowing) return;
         shouldLockOnResume = true;
         if (biometricLockOverlay == null) {
             android.widget.LinearLayout panel = new android.widget.LinearLayout(this);
