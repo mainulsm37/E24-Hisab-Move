@@ -124,7 +124,7 @@ async function getFirebaseAdminAccessToken(env) {
 }
 __name(getFirebaseAdminAccessToken, "getFirebaseAdminAccessToken");
 async function getAuthenticatedFirebaseUser(request, env, origin) {
-  const respond = (data, status = 200) => respond(data, status, origin);
+  const respond = (data, status = 200) => json(data, status, origin);
   const authorization = request.headers.get("Authorization") || "";
   const match = authorization.match(/^Bearer\s+(.+)$/i);
   if (!match) {
@@ -155,7 +155,7 @@ async function getAuthenticatedFirebaseUser(request, env, origin) {
       })
     }
   );
-  const data = await response.respond().catch(() => ({}));
+  const data = await response.json().catch(() => ({}));
   const firebaseUser = data.users?.[0];
   if (!response.ok || !firebaseUser || !firebaseUser.localId || !firebaseUser.email) {
     console.error("Firebase accounts:lookup failed:", {
@@ -344,7 +344,7 @@ var worker_default = {
     const requestOrigin = request.headers.get("Origin") || "";
     const allowedOrigins = ["https://mainulsm37.github.io", "https://mainulru.github.io", "https://appassets.androidplatform.net", "null", "http://localhost", "http://127.0.0.1"];
     const responseOrigin = allowedOrigins.includes(requestOrigin) ? requestOrigin : "https://mainulsm37.github.io";
-    const respond = (data, status = 200) => respond(data, status, responseOrigin);
+    const respond = (data, status = 200) => json(data, status, responseOrigin);
     const url = new URL(request.url);
     if (request.method === "OPTIONS") {
       return new Response(null, {
@@ -362,7 +362,7 @@ var worker_default = {
       const ipLimit = await enforceRateLimits(env, [{ binding: "AI_SUPPORT_IP_LIMITER", key: request.headers.get("CF-Connecting-IP") || "unknown" }]);
       if (!ipLimit.allowed) return respond({ success: false, code: ipLimit.code, message: ipLimit.code === "RATE_LIMITED" ? "অনেক বেশি অনুরোধ এসেছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।" : "AI Support সাময়িকভাবে অনুপলব্ধ।" }, ipLimit.status);
       try {
-        return await handleAiSupport(request, env);
+        return await handleAiSupport(request, env, responseOrigin);
       } catch (error) {
         console.error("E24 AI Support Worker error:", error.message);
         return respond({ success: false, message: "AI Support-এ সাময়িক সমস্যা হয়েছে। পরে আবার চেষ্টা করুন।" }, 500);
