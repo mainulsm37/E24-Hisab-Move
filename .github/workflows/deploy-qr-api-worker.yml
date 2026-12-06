@@ -28,7 +28,7 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Run QR withdrawal regression tests
+      - name: Run QR payment and withdrawal regression tests
         working-directory: cloudflare/e24-qr-api
         run: node --test tests/*.test.mjs
 
