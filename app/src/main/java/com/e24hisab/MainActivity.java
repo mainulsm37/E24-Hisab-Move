@@ -1022,6 +1022,7 @@ public class MainActivity extends FragmentActivity {
             skipNextBackgroundLock = true;
             startActivityForResult(chooser, REQUEST_TRANSACTION_IMAGE);
         } catch (Exception e) {
+            skipNextBackgroundLock = false;
             if (transactionCameraUri != null) {
                 getContentResolver().delete(transactionCameraUri, null, null);
                 transactionCameraUri = null;
@@ -1041,6 +1042,7 @@ public class MainActivity extends FragmentActivity {
             skipNextBackgroundLock = true;
             startActivityForResult(intent, REQUEST_PICK_PHONE);
         } catch (Exception e) {
+            skipNextBackgroundLock = false;
             pendingContactTarget = null;
             if (webView != null) webView.evaluateJavascript("showToast('ফোনবুক খোলা যায়নি')", null);
         }
@@ -1056,6 +1058,7 @@ public class MainActivity extends FragmentActivity {
             skipNextBackgroundLock = true;
             startActivityForResult(intent, REQUEST_SAVE_BACKUP);
         } catch (Exception e) {
+            skipNextBackgroundLock = false;
             pendingBackupJson = null;
             if (webView != null) webView.evaluateJavascript("showToast('Backup সংরক্ষণের জায়গা খোলা যায়নি')", null);
         }
