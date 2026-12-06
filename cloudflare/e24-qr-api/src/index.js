@@ -851,6 +851,50 @@ function withdrawalReservedPaisa(rows) {
 function withdrawalCompletedPaisa(rows) {
   return withdrawalAmountPaisa(rows, "COMPLETED · DEMO");
 }
+async function acquireWithdrawalLock(env, token, uid) {
+  const path = "qrWithdrawalLocks/" + encodeURIComponent(uid);
+  const lockId = crypto.randomUUID();
+  const now = Date.now();
+  const lock = { lockId, ownerUid: uid, expiresAt: now + 120000, createdAt: new Date(now).toISOString() };
+  try {
+    await firestore(env, token, path, {
+      method: "PATCH", createOnly: true, body: { fields: encodeFields(lock) }
+    });
+    return async () => {
+      const current = await firestore(env, token, path, { allow404: true });
+      if (current.status === 404) return;
+      const row = decodeFields(current.data.fields || {});
+      if (row.lockId !== lockId || !current.data.updateTime) return;
+      await firestore(env, token, path, { method: "DELETE", updateTime: current.data.updateTime });
+    };
+  } catch (error) {
+    if (error.status !== 409) throw error;
+  }
+
+  // Recover a lock left behind by a terminated request, using its updateTime
+  // as a compare-and-delete guard so a newer lock cannot be removed.
+  const current = await firestore(env, token, path, { allow404: true });
+  if (current.status === 404) throw fail("WITHDRAWAL_BUSY", 409);
+  const existing = decodeFields(current.data.fields || {});
+  if (!Number.isFinite(Number(existing.expiresAt)) || Number(existing.expiresAt) > now ||
+      !current.data.updateTime) throw fail("WITHDRAWAL_BUSY", 409);
+  await firestore(env, token, path, { method: "DELETE", updateTime: current.data.updateTime });
+  try {
+    await firestore(env, token, path, {
+      method: "PATCH", createOnly: true, body: { fields: encodeFields(lock) }
+    });
+  } catch (error) {
+    if (error.status === 409) throw fail("WITHDRAWAL_BUSY", 409);
+    throw error;
+  }
+  return async () => {
+    const latest = await firestore(env, token, path, { allow404: true });
+    if (latest.status === 404) return;
+    const row = decodeFields(latest.data.fields || {});
+    if (row.lockId !== lockId || !latest.data.updateTime) return;
+    await firestore(env, token, path, { method: "DELETE", updateTime: latest.data.updateTime });
+  };
+}
 async function createDemoWithdrawal(request, env, user, token) {
   if (String(env.PAYMENT_MODE || "DEMO").toUpperCase() !== "DEMO") throw fail("DEMO_WITHDRAWAL_DISABLED", 503);
   const appResult = await firestore(env, token, "qrApplications/" + encodeURIComponent(user.uid), { allow404: true });
@@ -865,24 +909,30 @@ async function createDemoWithdrawal(request, env, user, token) {
       Math.abs(amount * 100 - amountPaisa) > 1e-7) throw fail("INVALID_WITHDRAWAL_AMOUNT");
   if (!["ব্যাংক", "বিকাশ", "নগদ"].includes(method)) throw fail("INVALID_WITHDRAWAL_METHOD");
   if (account.length < 5 || account.length > 80) throw fail("INVALID_WITHDRAWAL_ACCOUNT");
-  const [balance, rows] = await Promise.all([
-    merchantDemoBalance(env, token, user.uid),
-    merchantWithdrawalRequests(env, token, user.uid)
-  ]);
-  const availablePaisa = Math.round(Number(balance.amount || 0) * 100) - withdrawalCompletedPaisa(rows) - withdrawalReservedPaisa(rows);
-  if (amountPaisa > availablePaisa) throw fail("INSUFFICIENT_DEMO_BALANCE", 409);
-  const withdrawalId = "E24WD-" + crypto.randomUUID().replace(/-/g, "").toUpperCase();
-  const now = new Date().toISOString();
-  const record = {
-    withdrawalId, ownerUid: user.uid, businessName: String(app.fields?.businessName || ""),
-    amount: amountPaisa / 100, amountPaisa, currency: "BDT", method, account,
-    status: "PENDING", mode: "DEMO", createdAt: now, updatedAt: now,
-    reviewedAt: null, reviewedBy: null, reviewNote: ""
-  };
-  await firestore(env, token, "qrWithdrawalRequests/" + withdrawalId, {
-    method: "PATCH", createOnly: true, body: { fields: encodeFields(record) }
-  });
-  return { success: true, withdrawal: record, availableAmount: availablePaisa / 100 - record.amount };
+  const releaseLock = await acquireWithdrawalLock(env, token, user.uid);
+  try {
+    const [balance, rows] = await Promise.all([
+      merchantDemoBalance(env, token, user.uid),
+      merchantWithdrawalRequests(env, token, user.uid)
+    ]);
+    const availablePaisa = Math.round(Number(balance.amount || 0) * 100) -
+      withdrawalCompletedPaisa(rows) - withdrawalReservedPaisa(rows);
+    if (amountPaisa > availablePaisa) throw fail("INSUFFICIENT_DEMO_BALANCE", 409);
+    const withdrawalId = "E24WD-" + crypto.randomUUID().replace(/-/g, "").toUpperCase();
+    const now = new Date().toISOString();
+    const record = {
+      withdrawalId, ownerUid: user.uid, businessName: String(app.fields?.businessName || ""),
+      amount: amountPaisa / 100, amountPaisa, currency: "BDT", method, account,
+      status: "PENDING", mode: "DEMO", createdAt: now, updatedAt: now,
+      reviewedAt: null, reviewedBy: null, reviewNote: ""
+    };
+    await firestore(env, token, "qrWithdrawalRequests/" + withdrawalId, {
+      method: "PATCH", createOnly: true, body: { fields: encodeFields(record) }
+    });
+    return { success: true, withdrawal: record, availableAmount: availablePaisa / 100 - record.amount };
+  } finally {
+    await releaseLock().catch(() => {});
+  }
 }
 async function listAdminWithdrawalRequests(env, token) {
   const rows = [];
