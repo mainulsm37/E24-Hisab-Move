@@ -13,14 +13,19 @@
       const result=await response.json().catch(()=>({}));
       if(!response.ok||!result.success)throw new Error("এই লিংকটি পাওয়া যায়নি অথবা বন্ধ করা হয়েছে।");
       const c=result.customer||{},b=result.business||{};
-      set("shop-name",b.name||"E24 Hisab");set("shop-phone",b.phone||"");set("customer-line","গ্রাহক: "+(c.name||"গ্রাহক")+" · "+(c.phone||"মোবাইল নম্বর নেই"));set("balance",money(result.due));
+      set("shop-name",b.name||"E24 Hisab");set("shop-phone",b.phone||"");set("customer-line","গ্রাহক: "+(c.name||"গ্রাহক")+" · "+(c.phone||"মোবাইল নম্বর নেই"));
+      const due=Number(result.due)||0,advance=Number(result.advance)||0;
+      set("balance-label",due>0?"আমার বর্তমান বাকি":advance>0?"আমার অগ্রিম":"হিসাব সমান");
+      set("balance",money(due>0?due:advance));
       const rows=document.getElementById("statement-rows");rows.replaceChildren();
       if(!Array.isArray(result.transactions)||!result.transactions.length){fail("এখনো কোনো লেনদেন নেই।");}
       else result.transactions.forEach(tx=>{
         const tr=document.createElement("tr"),detail=document.createElement("td"),date=document.createElement("span");
         date.className="public-tx-date";date.textContent=[tx.date,tx.time].filter(Boolean).join(", ")||"তারিখ নেই";detail.appendChild(date);
         if(tx.note){const note=document.createElement("small");note.className="public-tx-note";note.textContent=tx.note;detail.appendChild(note);}
-        const due=document.createElement("span");due.className="public-due-badge";due.textContent="বাকি "+money(tx.balance);detail.appendChild(due);
+        const due=document.createElement("span");due.className="public-due-badge";
+        const rowDue=Number(tx.balance)||0,rowAdvance=Number(tx.advance)||0;
+        due.textContent=rowDue>0?"বাকি "+money(rowDue):rowAdvance>0?"অগ্রিম "+money(rowAdvance):"হিসাব সমান";detail.appendChild(due);
         const buy=document.createElement("td");buy.className="public-buy";buy.textContent=Number(tx.buy)>0?money(tx.buy):"—";
         const paid=document.createElement("td");paid.className="public-paid";paid.textContent=Number(tx.paid)>0?money(tx.paid):"—";
         tr.append(detail,buy,paid);rows.appendChild(tr);
