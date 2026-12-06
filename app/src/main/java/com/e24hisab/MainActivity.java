@@ -127,8 +127,8 @@ public class MainActivity extends Activity {
         rootLayout.setBackgroundColor(Color.rgb(8, 122, 53));
 
         webView = new WebView(this);
-        // Chrome DevTools inspection enabled in all builds, including Release.
-        WebView.setWebContentsDebuggingEnabled(true);
+        // Keep Chrome DevTools inspection available only in Debug builds.
+        WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
         // Disable Android system Autofill services (including Google Autofill)
         // for this WebView so saved names, phone numbers and addresses are not suggested.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
