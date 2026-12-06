@@ -114,17 +114,30 @@ jobs:
               "download_url": os.environ["DOWNLOAD_URL"],
               "sha256": os.environ["SHA256"],
           }
-          with open("docs/update.json", "w", encoding="utf-8") as f:
+          with open("/tmp/e24-update.json", "w", encoding="utf-8") as f:
               json.dump(manifest, f, ensure_ascii=False, separators=(",", ":"))
-              f.write("\n")
+              f.write("\\n")
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/update.json
-          # Keep only the staged manifest change; discard no files and do not
-          # restore build-generated changes in this disposable Actions runner.
-          git stash push --keep-index --include-untracked -m "temporary build files before updater manifest commit" || true
-          git commit -m "Publish Android updater manifest $TAG"
-          git fetch origin main
-          git rebase origin/main
-          git push
+
+          # Publish the manifest on the latest main without rebasing a commit
+          # that was created from an older checkout (which can conflict).
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git checkout -B manifest-publish origin/main
+            cp /tmp/e24-update.json docs/update.json
+            git add docs/update.json
+            if git diff --cached --quiet; then
+              echo "Updater manifest is already current."
+              exit 0
+            fi
+            git commit -m "Publish Android updater manifest $TAG"
+            if git push origin HEAD:main; then
+              echo "Updater manifest published: $TAG"
+              exit 0
+            fi
+            echo "Push raced with another main update; retrying ($attempt/5)..."
+          done
+          echo "Unable to publish updater manifest after 5 attempts."
+          exit 1
