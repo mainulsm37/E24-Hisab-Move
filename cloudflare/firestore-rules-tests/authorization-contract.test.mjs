@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const rules = await readFile(new URL("../../../../firestore.rules", import.meta.url), "utf8");
+const rules = await readFile(new URL("../../firestore.rules", import.meta.url), "utf8");
 
 test("browser clients cannot read or write admin role records", () => {
   assert.match(rules, /match \/adminRoles\/\{adminUid\}[\s\S]*?allow read, write: if false;/);
