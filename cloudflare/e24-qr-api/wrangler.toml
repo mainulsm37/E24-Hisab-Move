@@ -35,3 +35,25 @@ simple = { limit = 30, period = 60 }
 name = "QR_LOOKUP_REFERENCE_LIMITER"
 namespace_id = "24120605"
 simple = { limit = 60, period = 60 }
+
+# Public demo payment session creation abuse protection.
+[[ratelimits]]
+name = "DEMO_PAYMENT_SESSION_IP_LIMITER"
+namespace_id = "24120606"
+simple = { limit = 12, period = 60 }
+
+[[ratelimits]]
+name = "DEMO_PAYMENT_SESSION_REFERENCE_LIMITER"
+namespace_id = "24120607"
+simple = { limit = 30, period = 60 }
+
+# Public demo payment confirmation abuse protection.
+[[ratelimits]]
+name = "DEMO_PAYMENT_CONFIRM_IP_LIMITER"
+namespace_id = "24120608"
+simple = { limit = 30, period = 60 }
+
+[[ratelimits]]
+name = "DEMO_PAYMENT_CONFIRM_ID_LIMITER"
+namespace_id = "24120609"
+simple = { limit = 10, period = 60 }
