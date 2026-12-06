@@ -6,6 +6,7 @@ function e24ReadSettings() {
   }
 }
 let e24PendingProfilePhoto = null;
+let e24PendingEmailChangeToken = null;
 window.e24OrgName = "";
 function e24SetProfilePhotoPreview(dataUrl) {
   const preview = document.getElementById("e24-profile-photo-preview");
@@ -188,31 +189,88 @@ async function e24GetReauthenticatedUser() {
 async function e24ChangeEmail() {
   const emailField = document.getElementById("e24-account-new-email");
   const email = (emailField?.value || "").trim().toLowerCase();
-  if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return showToast("সঠিক নতুন Email লিখুন");
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showToast("সঠিক নতুন Email লিখুন");
   const button = document.getElementById("e24-account-change-email");
   if (button) button.disabled = true;
   try {
     const user = await e24GetReauthenticatedUser();
     if (email === String(user.email || "").toLowerCase()) throw new Error("EMAIL_UNCHANGED");
-    await user.updateEmail(email);
-    await firebase.firestore().collection("users").doc(user.uid).set({ email, emailVerified: !!user.emailVerified }, { merge: true });
-    const display = document.getElementById("e24-account-email");
-    if (display) display.textContent = user.email || email;
-    if (emailField) emailField.value = "";
+    const idToken = await user.getIdToken(true);
+    const response = await fetch("https://floral-mouse-c0eae24-hisab-otp.ah0788767.workers.dev/send-email-change-otp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + idToken },
+      body: JSON.stringify({ newEmail: email })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.success) {
+      const error = new Error(result.message || "OTP_SEND_FAILED");
+      error.status = response.status;
+      throw error;
+    }
+    e24PendingEmailChangeToken = idToken;
+    const otpWrap = document.getElementById("e24-account-email-otp-wrap");
+    if (otpWrap) otpWrap.hidden = false;
+    const otpField = document.getElementById("e24-account-email-otp");
+    if (otpField) { otpField.value = ""; otpField.focus(); }
     const current = document.getElementById("e24-account-current-password");
     if (current) current.value = "";
-    showToast("Email পরিবর্তন হয়েছে। নতুন Email যাচাই করুন।");
+    showToast("নতুন Email-এ ৬ সংখ্যার OTP পাঠানো হয়েছে");
   } catch (e) {
-    console.error("E24 admin email update failed:", e);
+    console.error("E24 admin email OTP send failed:", e);
     const messages = {
+      "auth/wrong-password": "বর্তমান Password সঠিক নয়।",
+      "auth/invalid-credential": "বর্তমান Password সঠিক নয়।",
       "auth/requires-recent-login": "পুনরায় লগইন করে আবার চেষ্টা করুন।",
       "auth/email-already-in-use": "এই Email দিয়ে আগে থেকেই অ্যাকাউন্ট আছে।",
-      "auth/invalid-email": "Email address সঠিক নয়।",
       EMAIL_UNCHANGED: "এটি আপনার বর্তমান Email।",
       CURRENT_PASSWORD_REQUIRED: "বর্তমান Password লিখুন।",
       AUTH_REQUIRED: "আগে লগইন করুন।"
     };
-    showToast(messages[e.code || e.message] || "Email পরিবর্তন করা যায়নি।");
+    showToast(messages[e.code || e.message] || e.message || "OTP পাঠানো যায়নি।");
+  } finally { if (button) button.disabled = false; }
+}
+async function e24VerifyEmailChangeOTP() {
+  const email = (document.getElementById("e24-account-new-email")?.value || "").trim().toLowerCase();
+  const otp = (document.getElementById("e24-account-email-otp")?.value || "").trim();
+  if (!e24PendingEmailChangeToken) return showToast("আগে OTP পাঠান।");
+  if (!/^\d{6}$/.test(otp)) return showToast("৬ সংখ্যার OTP লিখুন।");
+  const button = document.getElementById("e24-account-verify-email-otp");
+  if (button) button.disabled = true;
+  try {
+    const response = await fetch("https://floral-mouse-c0eae24-hisab-otp.ah0788767.workers.dev/verify-email-change-otp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + e24PendingEmailChangeToken },
+      body: JSON.stringify({ newEmail: email, otp })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.success) throw new Error(result.message || "OTP_VERIFY_FAILED");
+    // The Worker updates Firebase Auth and Firestore with Admin privileges.
+    // Do not reload the old client session after the server-side email update.
+    const display = document.getElementById("e24-account-email");
+    if (display) display.textContent = result.email || email;
+    const otpWrap = document.getElementById("e24-account-email-otp-wrap");
+    if (otpWrap) otpWrap.hidden = true;
+    ["e24-account-email-otp", "e24-account-new-email", "e24-account-current-password"].forEach(id => {
+      const field = document.getElementById(id); if (field) field.value = "";
+    });
+    e24PendingEmailChangeToken = null;
+    if (result.profileSynced === false) {
+      console.warn("E24 email changed but Firestore profile sync was not confirmed.");
+    }
+    showToast(
+      result.profileSynced === false
+        ? "Email পরিবর্তন হয়েছে, তবে Profile sync হয়নি। Worker logs পরীক্ষা করুন।"
+        : "Email পরিবর্তন ও verification সম্পন্ন। নতুন Email দিয়ে আবার Login করুন।"
+    );
+    // Start a fresh Firebase session; the previous ID token may no longer be valid.
+    try {
+      await firebase.auth().signOut();
+    } catch (signOutError) {
+      console.warn("E24 sign-out after email change failed:", signOutError);
+    }
+  } catch (e) {
+    console.error("E24 admin email OTP verification failed:", e);
+    showToast(e.message || "OTP যাচাই করা যায়নি।");
   } finally { if (button) button.disabled = false; }
 }
 async function e24ChangePassword() {
@@ -329,6 +387,7 @@ async function e24RestoreBackup(e) {
 window.e24SetupSettings = e24SetupSettings;
 window.e24SaveProfile = e24SaveProfile;
 window.e24ChangeEmail = e24ChangeEmail;
+window.e24VerifyEmailChangeOTP = e24VerifyEmailChangeOTP;
 window.e24ChangePassword = e24ChangePassword;
 window.e24ExportBackup = e24ExportBackup;
 window.e24RestoreBackup = e24RestoreBackup;
