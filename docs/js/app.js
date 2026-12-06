@@ -3364,7 +3364,7 @@ window.e24BackFromTransaction = () => {
       transactionAddCustomer = false;
       editingCustomerId = target.id;
       setCustomerEntryType("customer");
-      customerEntryPhoto = target.photo || "";
+      customerEntryPhoto = safeCustomerPhoto(target.photo);
       entryPhoto.value = "";
       entryAvatar.innerHTML = customerEntryPhoto
         ? '<img alt="ছবি" src="' + customerEntryPhoto + '">'
