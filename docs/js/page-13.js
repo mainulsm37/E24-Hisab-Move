@@ -65,19 +65,13 @@
           : t.date || "",
       ),
       time = esc(t.time || "সময় উল্লেখ নেই");
-    const transactionImage =
-      typeof t.image === "string" &&
-      /^data:image\/(?:jpeg|png|webp);base64,/.test(t.image)
-        ? '<img class="e24-tx-detail-picture" src="' +
-          t.image +
-          '" alt="লেনদেনের ছবি">'
-        : "";
+    const transactionImage = safeCustomerPhoto(t.image);
     const detail = clonePage13Part("e24-page13-detail-source");
     detail.querySelector(".e24-page13-date").textContent = parsedDate ? parsedDate.toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric" }) : String(t.date || "");
     detail.querySelector(".e24-page13-time").textContent = String(t.time || "সময় উল্লেখ নেই");
     detail.querySelector(".e24-page13-gave").textContent = gave ? money(gave) : "—";
     detail.querySelector(".e24-page13-got").textContent = got ? money(got) : "—";
-    if (typeof t.image === "string" && /^data:image\/(?:jpeg|png|webp);base64,/.test(t.image)) setPage13Image(detail.querySelector("#e24-tx-detail-picture-slot"), "e24-page13-detail-image-source", t.image, "লেনদেনের ছবি");
+    if (transactionImage) setPage13Image(detail.querySelector("#e24-tx-detail-picture-slot"), "e24-page13-detail-image-source", transactionImage, "লেনদেনের ছবি");
     page.replaceChildren(detail);
     if (!transactionImage && activeDataUid && t.id) {
       const imageDocId =
@@ -90,13 +84,11 @@
         .get()
         .then((snapshot) => {
           const storedImage = snapshot.exists ? snapshot.data()?.image : "";
-          if (
-            typeof storedImage === "string" &&
-            /^data:image\/(?:jpeg|png|webp);base64,/.test(storedImage)
-          ) {
+          const safeStoredImage = safeCustomerPhoto(storedImage);
+          if (safeStoredImage) {
             const slot = document.getElementById("e24-tx-detail-picture-slot");
             if (slot)
-              setPage13Image(slot, "e24-page13-detail-image-source", storedImage, "লেনদেনের ছবি");
+              setPage13Image(slot, "e24-page13-detail-image-source", safeStoredImage, "লেনদেনের ছবি");
           }
         })
         .catch((error) =>
