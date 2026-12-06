@@ -1,3 +1,4 @@
+// Regression checks for the web and Android HTML-rendering paths.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
