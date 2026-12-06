@@ -147,6 +147,7 @@ service cloud.firestore {
             && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['smsRechargeRequests'])
           ) || (
             canManageUser(userId)
+            && smsWalletFieldsUnchangedOrInitialized()
             && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['smsRechargeRequests'])
           );
 
