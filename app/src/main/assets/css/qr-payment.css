@@ -688,3 +688,42 @@ body.e24-qr-liveness-active .e24-qr-wizard{overflow:visible!important}
 .e24-qr-hero{margin-top:12px!important;border-radius:18px!important}
 .e24-qr-hero .e24-qr-primary{background:#b9161b!important}
 @media(max-width:380px){.e24-qr-tp-grid{gap:12px 4px!important}.e24-qr-tp-grid .e24-qr-service-icon{width:42px!important;height:42px!important}}
+
+
+/* QR scanner close button: larger touch target and clear visual hierarchy. */
+#e24-qr-account-scan-close{
+  display:block;
+  width:100%;
+  min-height:52px;
+  margin:14px auto 8px;
+  padding:15px 20px;
+  box-sizing:border-box;
+  border:1px solid #e6b7b7;
+  border-radius:14px;
+  background:linear-gradient(135deg,#fff5f5 0%,#ffe8e8 100%);
+  color:#b51620;
+  font:inherit;
+  font-size:15px;
+  font-weight:800;
+  letter-spacing:.1px;
+  line-height:1.35;
+  box-shadow:0 4px 12px rgba(181,22,32,.10);
+  -webkit-tap-highlight-color:transparent;
+}
+#e24-qr-account-scan-close:active{
+  transform:scale(.985);
+  background:#fce0e0;
+  box-shadow:0 2px 6px rgba(181,22,32,.12);
+}
+#e24-qr-account-scan-close:focus-visible{
+  outline:3px solid rgba(181,22,32,.28);
+  outline-offset:2px;
+}
+@media(prefers-color-scheme:dark){
+  #e24-qr-account-scan-close{
+    border-color:#713b40;
+    background:linear-gradient(135deg,#382326 0%,#48272b 100%);
+    color:#ffb8bd;
+    box-shadow:0 4px 12px rgba(0,0,0,.18);
+  }
+}
