@@ -61,6 +61,7 @@ function e24SetupSettings() {
     language = document.getElementById("e24-settings-language"),
     restore = document.getElementById("e24-restore-file"),
     photoInput = document.getElementById("e24-profile-photo-file");
+  const biometricLock = document.getElementById("e24-settings-biometric-lock");
   if (dark) {
     dark.checked = !!s.dark;
     dark.onchange = () => {
@@ -79,6 +80,23 @@ function e24SetupSettings() {
       v.notifications = notice.checked;
       localStorage.setItem("e24-app-settings", JSON.stringify(v));
       showToast("নোটিফিকেশন পছন্দ সংরক্ষিত হয়েছে");
+    };
+  }
+  if (biometricLock) {
+    const nativeLock = window.AndroidBiometricLock;
+    const supported = !!(nativeLock && nativeLock.isAvailable());
+    biometricLock.disabled = !supported;
+    biometricLock.checked = supported && nativeLock.isEnabled();
+    biometricLock.onchange = () => {
+      if (!supported) {
+        biometricLock.checked = false;
+        showToast("এই ফোনে Fingerprint / Face Unlock সেটআপ নেই।");
+        return;
+      }
+      nativeLock.setEnabled(biometricLock.checked);
+      showToast(biometricLock.checked
+        ? "অ্যাপ থেকে বের হলে Biometric Lock চালু হবে"
+        : "Biometric Lock বন্ধ করা হয়েছে");
     };
   }
   if (language) {
