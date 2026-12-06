@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "cloudflare/e24-hisab-admin/**"
+      - "cloudflare/shared/**"
       - ".github/workflows/deploy-admin-worker.yml"
   workflow_dispatch:
 
@@ -27,6 +28,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+
+      - name: Run Admin API security regression tests
+        working-directory: cloudflare/e24-hisab-admin
+        run: node --test tests/*.test.mjs
 
       - name: Install Wrangler
         run: npm install --global wrangler@4
