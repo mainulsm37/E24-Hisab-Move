@@ -4506,6 +4506,7 @@ window.e24BackFromTransaction = () => {
             email,
             password,
           );
+          // Keep registration details locally until verified profile creation is permitted.
           localStorage.setItem("e24PendingRegistrationMobile:" + c.user.uid, mobile);
           if (referralCode)
             localStorage.setItem("e24PendingReferralCode", referralCode);
