@@ -7,6 +7,8 @@ on:
     paths:
       - "cloudflare/shared/**"
       - "cloudflare/e24-hisab-admin/**"
+      - "cloudflare/e24-hisab-otp/**"
+      - "cloudflare/worker.js"
       - "cloudflare/e24-qr-api/**"
       - "cloudflare/ai_support_woker.js"
       - "docs/js/app.js"
@@ -53,6 +55,9 @@ jobs:
         working-directory: cloudflare/e24-hisab-admin
         run: node --test tests/*.test.mjs
 
+      - name: Run OTP Worker request body protection tests
+        run: node --test cloudflare/e24-hisab-otp/tests/*.test.mjs
+
       - name: Run QR API payment, withdrawal, and abuse-protection tests
         working-directory: cloudflare/e24-qr-api
         run: node --test tests/*.test.mjs
@@ -61,6 +66,7 @@ jobs:
         run: |
           node --check cloudflare/shared/rate-limit.js
           node --check cloudflare/e24-hisab-admin/src/index.js
+          node --check cloudflare/worker.js
           node --check cloudflare/e24-qr-api/src/index.js
           node --check cloudflare/ai_support_woker.js
           node --check docs/js/app.js
