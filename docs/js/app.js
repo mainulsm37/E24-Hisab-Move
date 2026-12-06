@@ -4506,32 +4506,8 @@ window.e24BackFromTransaction = () => {
             email,
             password,
           );
-          await e24Store
-            .collection("users")
-            .doc(c.user.uid)
-            .set(
-              {
-                email: c.user.email || email,
-                mobile: mobile,
-                emailVerified: false,
-                createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-              },
-              { merge: true },
-            );
           if (referralCode)
             localStorage.setItem("e24PendingReferralCode", referralCode);
-          try {
-            await e24ReferralRequest("/referral/setup", {
-              method: "POST",
-              body: { referralCode },
-            });
-            localStorage.removeItem("e24PendingReferralCode");
-          } catch (refErr) {
-            console.warn(
-              "Referral setup will retry after backend deployment:",
-              refErr.message,
-            );
-          }
           e24ShowVerification(c.user);
           await e24SendEmailOtp();
         } catch (err) {
