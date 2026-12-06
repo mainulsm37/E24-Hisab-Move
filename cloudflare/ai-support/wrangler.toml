@@ -1,0 +1,20 @@
+name = "gemeni-api-key"
+main = "../ai_support_woker.js"
+compatibility_date = "2026-11-22"
+
+[vars]
+FIREBASE_WEB_API_KEY = "AIzaSyCQbMapGDCxtxukp6ao92Bi8di5qer2gS4"
+
+[ai]
+binding = "AI"
+
+# AI Support abuse protection: strict per-IP and authenticated-user quotas.
+[[ratelimits]]
+name = "AI_SUPPORT_IP_LIMITER"
+namespace_id = "24120613"
+simple = { limit = 10, period = 60 }
+
+[[ratelimits]]
+name = "AI_SUPPORT_USER_LIMITER"
+namespace_id = "24120614"
+simple = { limit = 20, period = 60 }
