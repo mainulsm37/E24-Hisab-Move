@@ -18,3 +18,9 @@ simple = { limit = 10, period = 60 }
 name = "STATEMENT_CODE_LIMITER"
 namespace_id = "24120602"
 simple = { limit = 30, period = 60 }
+
+# Legacy long-token public statement link abuse protection.
+[[ratelimits]]
+name = "STATEMENT_TOKEN_LIMITER"
+namespace_id = "24120603"
+simple = { limit = 30, period = 60 }
