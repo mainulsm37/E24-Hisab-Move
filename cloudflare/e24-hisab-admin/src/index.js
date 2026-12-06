@@ -748,7 +748,10 @@ async function route(request, env) {
       const requestId = String(body.requestId || "");
       const action = String(body.action || "");
       if (!uid || !requestId || !["approve", "cancel"].includes(action)) throw new Error("INVALID_REQUEST");
-      // Limited Admin may approve or cancel recharge requests, but has no other admin powers.
+      // Limited Admin may approve recharge requests only; cancellation is reserved for Main/Full Admin.
+      if (admin.role === "limited" && action !== "approve") {
+        throw new Error("LIMITED_ADMIN_APPROVE_ONLY");
+      }
 
       const dedicatedPath = "users/" + encodeURIComponent(uid) + "/smsRechargeRequests/" + encodeURIComponent(requestId);
       const dedicatedDoc = await fs(env, token, dedicatedPath, { allow404: true });
