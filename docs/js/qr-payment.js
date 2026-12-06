@@ -267,75 +267,80 @@
  document.addEventListener("input",e=>{if(e.target.matches("#e24-qr-history-search"))renderMerchantPaymentHistory();});
  document.addEventListener("change",e=>{if(e.target.matches("#e24-qr-history-status,#e24-qr-history-from,#e24-qr-history-to"))renderMerchantPaymentHistory();});
  
-  let accountQrStream=null,accountQrFrame=0,accountQrDetector=null,accountQrRecipientRef="";
- function stopAccountQrScanner(){
-  if(accountQrFrame)cancelAnimationFrame(accountQrFrame);
-  accountQrFrame=0;
-  if(accountQrStream){accountQrStream.getTracks().forEach(track=>track.stop());accountQrStream=null;}
-  const video=$("e24-qr-account-scan-video");if(video)video.srcObject=null;
-  const panel=$("e24-qr-account-scan-panel");if(panel)panel.hidden=true;
- }
- function extractE24QrReference(raw){
-  const value=String(raw||"").trim();
-  if(/^E24APP-[A-Z0-9]{12}$/.test(value))return value;
-  try{const url=new URL(value);const ref=url.searchParams.get("ref")||url.searchParams.get("reference")||"";if(/^E24APP-[A-Z0-9]{12}$/.test(ref))return ref;}catch(_){}
-  const match=value.match(/E24APP-[A-Z0-9]{12}/);return match?match[0]:"";
- }
- async function startAccountQrScanner(){
-  const panel=$("e24-qr-account-scan-panel"),video=$("e24-qr-account-scan-video"),status=$("e24-qr-account-scan-status");
-  if(!("BarcodeDetector" in window)){if(status)status.textContent="এই ডিভাইসে QR Scanner সমর্থিত নয়। Chrome-এর আপডেটেড সংস্করণ ব্যবহার করুন।";if(panel)panel.hidden=false;return;}
-  try{
-   stopAccountQrScanner();accountQrDetector=new BarcodeDetector({formats:["qr_code"]});
-   accountQrStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
-   video.srcObject=accountQrStream;await video.play();panel.hidden=false;if(status)status.textContent="অন্য মার্চেন্টের E24 QR ক্যামেরার সামনে ধরুন";
-   const scan=async()=>{if(!accountQrStream)return;try{const codes=await accountQrDetector.detect(video);for(const code of codes){const ref=extractE24QrReference(code.rawValue);if(ref){accountQrRecipientRef=ref;stopAccountQrScanner();const result=$("e24-qr-account-scan-result");if(result)result.hidden=false;$("e24-qr-account-scan-reference").textContent=ref;if(status)status.textContent="QR শনাক্ত হয়েছে";toast("প্রাপকের QR শনাক্ত হয়েছে। টাকার পরিমাণ লিখুন।");return;}}}catch(_){}accountQrFrame=requestAnimationFrame(scan);};
-   accountQrFrame=requestAnimationFrame(scan);
-  }catch(error){stopAccountQrScanner();if(panel)panel.hidden=false;if(status)status.textContent="ক্যামেরা চালু হয়নি। ব্রাউজারের Camera permission দিন।";}
- }
- document.addEventListener("click",e=>{
-  if(e.target.closest("#e24-qr-account-scan-open")){startAccountQrScanner();return;}
-  if(e.target.closest("#e24-qr-account-scan-close")){stopAccountQrScanner();return;}
- });
- $("e24-qr-account-send-form")?.addEventListener("submit",async e=>{
-  e.preventDefault();
-  const form=e.currentTarget,amount=Number(form.elements.amount.value),submit=form.querySelector('button[type="submit"]');
-  if(!accountQrRecipientRef){toast("আগে প্রাপকের QR স্ক্যান করুন");return;}
-  if(!Number.isFinite(amount)||amount<=0){toast("সঠিক টাকার পরিমাণ লিখুন");return;}
-  if(submit)submit.disabled=true;
-  try{
-   const result=await apiRequest("/merchant/demo-transactions",{method:"POST",body:{service:"sendmoney",amount,target:accountQrRecipientRef,recipientQrRef:accountQrRecipientRef}});
-   await Promise.all([loadMerchantBalance(),renderDemoServiceWallet()]);
-   form.reset();accountQrRecipientRef="";$("e24-qr-account-scan-result").hidden=true;
-   toast(result.recipient?"প্রাপকের মার্চেন্ট অ্যাকাউন্টে Demo টাকা পাঠানো হয়েছে।":"Demo টাকা পাঠানো সম্পন্ন হয়েছে। বাস্তব টাকা পাঠানো হয়নি।");
-  }catch(error){toast(apiErrorMessage(error));}
-  finally{if(submit)submit.disabled=false;}
- });
- const qrDemoServiceConfig={
-   addmoney:{name:"অ্যাড মানি",description:"মার্চেন্ট Demo Balance-এ পরীক্ষামূলক ব্যালেন্স যোগ করুন।",targetLabel:"কোন মাধ্যম থেকে যোগ করছেন?",placeholder:"বিকাশ / নগদ / ব্যাংক",amountLabel:"যোগের পরিমাণ (৳)",submit:"Demo Balance যোগ করুন",validate:v=>/^(বিকাশ|নগদ|ব্যাংক|bkash|nagad|bank)$/i.test(v)||v.length>=2},
-   sendmoney:{name:"সেন্ড মানি",description:"প্রাপকের মোবাইল নম্বর দিয়ে মার্চেন্ট Demo Balance থেকে টাকা পাঠানোর পরীক্ষা করুন।",targetLabel:"প্রাপকের মোবাইল নম্বর",placeholder:"01XXXXXXXXX",amountLabel:"পাঠানোর পরিমাণ (৳)",submit:"Demo Send Money",validate:v=>/^01[3-9]\d{8}$/.test(v)},
-   banktransfer:{name:"ব্যাংক ট্রান্সফার",description:"ব্যাংকের নাম ও অ্যাকাউন্ট নম্বর দিয়ে Demo Transfer পরীক্ষা করুন।",targetLabel:"ব্যাংক ও অ্যাকাউন্ট নম্বর",placeholder:"ব্যাংকের নাম - অ্যাকাউন্ট নম্বর",amountLabel:"ট্রান্সফারের পরিমাণ (৳)",submit:"Demo Bank Transfer",validate:v=>v.length>=8},
-   wallettransfer:{name:"ওয়ালেট ট্রান্সফার",description:"প্রাপকের ওয়ালেট মাধ্যম ও নম্বর দিয়ে Demo Transfer পরীক্ষা করুন।",targetLabel:"ওয়ালেট মাধ্যম ও নম্বর",placeholder:"বিকাশ/নগদ - 01XXXXXXXXX",amountLabel:"ট্রান্সফারের পরিমাণ (৳)",submit:"Demo Wallet Transfer",validate:v=>v.length>=11},
-   recharge:{name:"মোবাইল রিচার্জ",description:"মোবাইল নম্বর দিয়ে Demo Recharge পরীক্ষা করুন।",targetLabel:"রিচার্জের মোবাইল নম্বর",placeholder:"01XXXXXXXXX",amountLabel:"রিচার্জের পরিমাণ (৳)",submit:"Demo Recharge",validate:v=>/^01[3-9]\d{8}$/.test(v)},
-   payment:{name:"পেমেন্ট",description:"দোকান/মার্চেন্টের নাম বা পেমেন্ট রেফারেন্স দিয়ে Demo Payment পরীক্ষা করুন।",targetLabel:"মার্চেন্ট / পেমেন্ট রেফারেন্স",placeholder:"দোকানের নাম বা রেফারেন্স",amountLabel:"পেমেন্টের পরিমাণ (৳)",submit:"Demo Payment",validate:v=>v.length>=2},
-   electricity:{name:"বিল পেমেন্ট",description:"বিলার ও কাস্টমার/মিটার নম্বর দিয়ে Demo Bill Payment পরীক্ষা করুন।",targetLabel:"বিলার ও কাস্টমার/মিটার নম্বর",placeholder:"বিলার - কাস্টমার নম্বর",amountLabel:"বিলের পরিমাণ (৳)",submit:"Demo Bill Payment",validate:v=>v.length>=6}
-  };let activeDemoService="";
-async function renderDemoServiceWallet(){
-  const el=$("e24-qr-demo-wallet-balance"),history=$("e24-qr-demo-service-history");
-  if(el)el.textContent=merchantBalanceLoaded?"৳"+merchantDemoBalanceAmount.toLocaleString("bn-BD"):"লোড হচ্ছে…";
-  if(history)history.innerHTML='<div class="e24-qr-empty">লেনদেন লোড হচ্ছে…</div>';
-  try{
-    const result=await apiRequest("/merchant/demo-history");
-    const rows=result.transactions||[];
-    if(history)history.innerHTML=rows.slice(0,12).map(x=>{
-      const incoming=x.direction==="IN",sign=incoming?"+":"−",color=incoming?"#16834a":"#b42318";
-      return '<div class="e24-qr-row"><span><b>'+escape(x.title||"লেনদেন")+'</b><small>'+escape(x.target||x.method||"")+' · '+escape(x.createdAt||"")+'<br>'+escape(x.reference||x.topUpId||x.transactionId||"")+'</small></span><b style="color:'+color+'">'+sign+'৳'+Number(x.amount||0).toLocaleString("bn-BD")+'<small>'+escape(x.status||"")+'</small></b></div>';
-    }).join("")||'<div class="e24-qr-empty">এখনো কোনো Demo Service লেনদেন নেই।</div>';
-    if(el&&merchantBalanceLoaded)el.textContent="৳"+merchantDemoBalanceAmount.toLocaleString("bn-BD");
-  }catch(error){
-    if(history)history.innerHTML='<div class="e24-qr-empty">'+escape(apiErrorMessage(error))+'</div>';
-    if(el)el.textContent="ব্যালেন্স লোড হয়নি";
+  let accountQrStream=null,accountQrFrame=0,accountQrDetector=null,accountQrRecipientRef="",accountQrJsQrPromise=null,accountQrLastDecodeAt=0;
+  function stopAccountQrScanner(){
+   if(accountQrFrame)cancelAnimationFrame(accountQrFrame);
+   accountQrFrame=0;accountQrDetector=null;
+   if(accountQrStream){accountQrStream.getTracks().forEach(track=>track.stop());accountQrStream=null;}
+   const video=$("e24-qr-account-scan-video");if(video)video.srcObject=null;
+   const panel=$("e24-qr-account-scan-panel");if(panel)panel.hidden=true;
   }
-}
+  function loadAccountQrFallback(){
+   if(typeof window.jsQR==="function")return Promise.resolve(window.jsQR);
+   if(!accountQrJsQrPromise)accountQrJsQrPromise=new Promise((resolve,reject)=>{
+    const current=[...document.scripts].find(item=>String(item.src||"").includes("qr-payment.js"));
+    const script=document.createElement("script");
+    script.src=current?new URL("vendor/jsQR.js",current.src).href:new URL("js/vendor/jsQR.js",location.href).href;
+    script.async=true;
+    script.onload=()=>typeof window.jsQR==="function"?resolve(window.jsQR):reject(new Error("QR_FALLBACK_EXPORT_MISSING"));
+    script.onerror=()=>reject(new Error("QR_FALLBACK_LOAD_FAILED"));
+    document.head.appendChild(script);
+   }).catch(error=>{accountQrJsQrPromise=null;throw error;});
+   return accountQrJsQrPromise;
+  }
+  function extractE24QrReference(raw){
+   const value=String(raw||"").trim();
+   if(/^E24APP-[A-Z0-9]{12}$/.test(value))return value;
+   try{const url=new URL(value);const ref=url.searchParams.get("ref")||url.searchParams.get("reference")||"";if(/^E24APP-[A-Z0-9]{12}$/.test(ref))return ref;}catch(_){}
+   const match=value.match(/E24APP-[A-Z0-9]{12}/);return match?match[0]:"";
+  }
+  async function startAccountQrScanner(){
+   const panel=$("e24-qr-account-scan-panel"),video=$("e24-qr-account-scan-video"),status=$("e24-qr-account-scan-status");
+   stopAccountQrScanner();
+   if(!navigator.mediaDevices||typeof navigator.mediaDevices.getUserMedia!=="function"){if(panel)panel.hidden=false;if(status)status.textContent="এই WebView-তে ক্যামেরা চালু করা যাচ্ছে না। Camera permission ও HTTPS সংযোগ পরীক্ষা করুন।";return;}
+   try{
+    let nativeScanner=false;
+    if("BarcodeDetector" in window){
+     try{accountQrDetector=new BarcodeDetector({formats:["qr_code"]});nativeScanner=true;}catch(_){accountQrDetector=null;}
+    }
+    if(!nativeScanner){await loadAccountQrFallback();if(status)status.textContent="বিকল্প QR Scanner প্রস্তুত হচ্ছে…";}
+    accountQrStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:false});
+    video.setAttribute("playsinline","");video.muted=true;video.srcObject=accountQrStream;await video.play();
+    panel.hidden=false;if(status)status.textContent=nativeScanner?"অন্য মার্চেন্টের E24 QR ক্যামেরার সামনে ধরুন":"বিকল্প Scanner চালু হয়েছে। QR কোড ক্যামেরার সামনে ধরুন";
+    const canvas=document.createElement("canvas"),context=canvas.getContext("2d",{willReadFrequently:true});
+    const scan=async()=>{
+     if(!accountQrStream)return;
+     try{
+      let raw="";
+      if(accountQrDetector){
+       const codes=await accountQrDetector.detect(video);
+       if(codes&&codes.length)raw=codes[0].rawValue||"";
+      }else if(typeof window.jsQR==="function"&&video.readyState>=2&&video.videoWidth&&Date.now()-accountQrLastDecodeAt>=180){
+       accountQrLastDecodeAt=Date.now();
+       const scale=Math.min(1,640/video.videoWidth),width=Math.max(1,Math.round(video.videoWidth*scale)),height=Math.max(1,Math.round(video.videoHeight*scale));
+       if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
+       context.drawImage(video,0,0,width,height);
+       const pixels=context.getImageData(0,0,width,height);
+       const decoded=window.jsQR(pixels.data,width,height,{inversionAttempts:"attemptBoth"});
+       if(decoded)raw=decoded.data||"";
+      }
+      const ref=extractE24QrReference(raw);
+      if(ref){
+       accountQrRecipientRef=ref;stopAccountQrScanner();
+       const result=$("e24-qr-account-scan-result");if(result)result.hidden=false;
+       $("e24-qr-account-scan-reference").textContent=ref;
+       if(status)status.textContent="QR শনাক্ত হয়েছে";
+       toast("প্রাপকের QR শনাক্ত হয়েছে। টাকার পরিমাণ লিখুন।");return;
+      }
+     }catch(_){}
+     accountQrFrame=requestAnimationFrame(scan);
+    };
+    accountQrLastDecodeAt=0;accountQrFrame=requestAnimationFrame(scan);
+   }catch(error){
+    stopAccountQrScanner();if(panel)panel.hidden=false;
+    if(status)status.textContent=String(error&&error.message||"").includes("QR_FALLBACK")?"QR Scanner চালু হয়নি। আবার চেষ্টা করুন অথবা ইন্টারনেট সংযোগ পরীক্ষা করুন।":"ক্যামেরা চালু হয়নি। অ্যাপের Camera permission দিন এবং আবার চেষ্টা করুন।";
+   }
+  }
   document.addEventListener("click",e=>{const tile=e.target.closest("[data-qr-service]");if(!tile)return;activeDemoService=tile.dataset.qrService;const cfg=qrDemoServiceConfig[activeDemoService];if(!cfg)return;const title=$("e24-qr-service-title"),desc=$("e24-qr-service-description"),form=$("e24-qr-service-form"),label=$("e24-qr-service-target-label"),amountLabel=$("e24-qr-service-amount-label"),submit=$("e24-qr-service-submit"),target=form?.elements.target;if(title)title.textContent=cfg.name+" · DEMO";if(desc)desc.textContent=cfg.description;if(label){label.childNodes[0].textContent=cfg.targetLabel; if(target)target.placeholder=cfg.placeholder;}if(amountLabel)amountLabel.childNodes[0].textContent=cfg.amountLabel;if(submit)submit.textContent=cfg.submit;if(form){form.hidden=false;form.reset();}const panel=$("e24-qr-service-detail");if(panel){panel.hidden=false;panel.scrollIntoView({behavior:"smooth",block:"nearest"});}renderDemoServiceWallet();});
   $("e24-qr-service-form")?.addEventListener("submit",async e=>{
     e.preventDefault();
