@@ -687,6 +687,11 @@ async function createMerchantDemoTransaction(request, env, user, token) {
     }
     if (recipient.uid === user.uid) throw fail("CANNOT_SEND_TO_SELF");
   }
+  // Read the per-merchant guard BEFORE reading balance. The guard's updateTime
+  // is used as a compare-and-set token in the same commit as the ledger writes.
+  // Any competing send committed after this read makes this request fail safely.
+  const balanceGuardPath = "qrDemoBalanceGuards/" + encodeURIComponent(user.uid);
+  const balanceGuard = await firestore(env, token, balanceGuardPath, { allow404: true });
   const [balance, withdrawals] = await Promise.all([
     merchantDemoBalance(env, token, user.uid), merchantWithdrawalRequests(env, token, user.uid)
   ]);
@@ -701,7 +706,22 @@ async function createMerchantDemoTransaction(request, env, user, token) {
     createdAt: now, demoNotice: "DEMO_ONLY_NO_REAL_MONEY"
   };
   const senderEntry = { ...common, ownerUid: user.uid, direction: "OUT", reference: id };
-  const writes = [{
+  const guardVersion = Number(decodeFields(balanceGuard.data?.fields || {}).version || 0);
+  if (!Number.isSafeInteger(guardVersion) || guardVersion < 0) throw fail("DEMO_BALANCE_GUARD_INVALID", 500);
+  const nextGuard = {
+    uid: user.uid, version: guardVersion + 1,
+    updatedAt: now, lastTransactionId: id
+  };
+  const guardName = "projects/" + env.FIREBASE_PROJECT_ID + "/databases/(default)/documents/" + balanceGuardPath;
+  const guardWrite = {
+    update: { name: guardName, fields: encodeFields(nextGuard) },
+    currentDocument: balanceGuard.status === 404
+      ? { exists: false }
+      : { updateTime: balanceGuard.data.updateTime }
+  };
+  // The guard and ledger entries are committed atomically. Firestore rejects
+  // a stale updateTime/exists precondition, preventing parallel overspending.
+  const writes = [guardWrite, {
     update: { name: "projects/" + env.FIREBASE_PROJECT_ID + "/databases/(default)/documents/qrDemoLedgerEntries/" + id + "_OUT",
       fields: encodeFields(senderEntry) }, currentDocument: { exists: false }
   }];
@@ -720,7 +740,15 @@ async function createMerchantDemoTransaction(request, env, user, token) {
     method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
     body: JSON.stringify({ writes })
   });
-  if (!response.ok) throw fail("DEMO_SERVICE_SAVE_FAILED", 500);
+  if (!response.ok) {
+    const commitError = await response.json().catch(() => ({}));
+    const firestoreStatus = String(commitError.error?.status || "");
+    if (response.status === 409 ||
+        ["FAILED_PRECONDITION", "ALREADY_EXISTS", "ABORTED"].includes(firestoreStatus)) {
+      throw fail("DEMO_BALANCE_CONFLICT", 409);
+    }
+    throw fail("DEMO_SERVICE_SAVE_FAILED", 500);
+  }
   return { success: true, transaction: senderEntry, recipient: recipient ? { businessName: recipient.fields?.businessName || "" } : null };
 }
 async function merchantDemoServiceHistory(env, token, uid) {
