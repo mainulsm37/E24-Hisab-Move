@@ -93,6 +93,8 @@ public class MainActivity extends FragmentActivity {
     private boolean skipNextBackgroundLock = false;
     private boolean shouldLockOnResume = false;
     private boolean biometricPromptShowing = false;
+    private boolean credentialFallbackInProgress = false;
+    private static final int REQUEST_DEVICE_CREDENTIAL = 2407;
     private View biometricLockOverlay;
     private static final String PREF_BIOMETRIC_LOCK = "e24_biometric_lock_enabled";
     private static final String PREF_WAS_BACKGROUND = "e24_was_backgrounded";
@@ -100,7 +102,7 @@ public class MainActivity extends FragmentActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (shouldLockOnResume || getPreferences(MODE_PRIVATE).getBoolean(PREF_WAS_BACKGROUND, false)) {
+        if (!credentialFallbackInProgress && (shouldLockOnResume || getPreferences(MODE_PRIVATE).getBoolean(PREF_WAS_BACKGROUND, false))) {
             shouldLockOnResume = true;
             showBiometricLock();
         }
@@ -645,24 +647,23 @@ public class MainActivity extends FragmentActivity {
             } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 builder.setDeviceCredentialAllowed(true);
             } else {
-                builder.setNegativeButtonText("বন্ধ করুন");
+                builder.setNegativeButtonText("PIN / Password");
             }
             BiometricPrompt prompt = new BiometricPrompt(this, ContextCompat.getMainExecutor(this),
                 new BiometricPrompt.AuthenticationCallback() {
                     @Override
                     public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {
                         biometricPromptShowing = false;
-                        shouldLockOnResume = false;
-                        getPreferences(MODE_PRIVATE).edit().putBoolean(PREF_WAS_BACKGROUND, false).apply();
-                        if (biometricLockOverlay != null) {
-                            rootLayout.removeView(biometricLockOverlay);
-                            biometricLockOverlay = null;
-                        }
+                        completeBiometricUnlock();
                     }
                     @Override
                     public void onAuthenticationError(int errorCode, CharSequence errString) {
                         biometricPromptShowing = false;
-                        if (biometricLockOverlay != null) biometricLockOverlay.setVisibility(View.VISIBLE);
+                        if (errorCode == BiometricPrompt.ERROR_NEGATIVE_BUTTON) {
+                            launchDeviceCredentialFallback();
+                        } else if (biometricLockOverlay != null) {
+                            biometricLockOverlay.setVisibility(View.VISIBLE);
+                        }
                     }
                 });
             biometricPromptShowing = true;
@@ -670,6 +671,38 @@ public class MainActivity extends FragmentActivity {
         } catch (Exception error) {
             biometricPromptShowing = false;
             Log.e("E24Biometric", "Biometric prompt could not start", error);
+        }
+    }
+
+    private void completeBiometricUnlock() {
+        shouldLockOnResume = false;
+        credentialFallbackInProgress = false;
+        getPreferences(MODE_PRIVATE).edit().putBoolean(PREF_WAS_BACKGROUND, false).apply();
+        if (biometricLockOverlay != null && rootLayout != null) {
+            rootLayout.removeView(biometricLockOverlay);
+            biometricLockOverlay = null;
+        }
+    }
+
+    private void launchDeviceCredentialFallback() {
+        try {
+            android.app.KeyguardManager keyguard = (android.app.KeyguardManager)
+                getSystemService(Context.KEYGUARD_SERVICE);
+            if (keyguard == null || !keyguard.isDeviceSecure()) {
+                if (webView != null) webView.evaluateJavascript(
+                    "if(typeof showToast==='function')showToast('ফোনে PIN / Password সেট করা নেই।')", null);
+                return;
+            }
+            Intent credentialIntent = keyguard.createConfirmDeviceCredentialIntent(
+                "E24 Hisab আনলক করুন", "ফোনের PIN / Pattern / Password দিন");
+            if (credentialIntent == null) return;
+            credentialFallbackInProgress = true;
+            skipNextBackgroundLock = true;
+            startActivityForResult(credentialIntent, REQUEST_DEVICE_CREDENTIAL);
+        } catch (Exception error) {
+            credentialFallbackInProgress = false;
+            skipNextBackgroundLock = false;
+            Log.e("E24Biometric", "Device credential fallback unavailable", error);
         }
     }
 
@@ -1046,8 +1079,14 @@ public class MainActivity extends FragmentActivity {
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == REQUEST_TRANSACTION_IMAGE || requestCode == REQUEST_PICK_PHONE
-                || requestCode == REQUEST_SAVE_BACKUP) {
+                || requestCode == REQUEST_SAVE_BACKUP || requestCode == REQUEST_DEVICE_CREDENTIAL) {
             skipNextBackgroundLock = false;
+        }
+        if (requestCode == REQUEST_DEVICE_CREDENTIAL) {
+            credentialFallbackInProgress = false;
+            if (resultCode == RESULT_OK) completeBiometricUnlock();
+            else if (biometricLockOverlay != null) biometricLockOverlay.setVisibility(View.VISIBLE);
+            return;
         }
         if (requestCode == REQUEST_INSTALL_PERMISSION) {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || getPackageManager().canRequestPackageInstalls()) installPendingUpdate();
