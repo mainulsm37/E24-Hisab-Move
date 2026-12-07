@@ -112,6 +112,19 @@ public class MainActivity extends FragmentActivity {
     }
 
     @Override
+    protected void onUserLeaveHint() {
+        // Home / Recents is an explicit user action. Mark the app as backgrounded
+        // here as well as in onStop(), so the lock state is saved before Android
+        // may pause or stop the activity. External pickers remain exempt.
+        if (!skipNextBackgroundLock
+                && getPreferences(MODE_PRIVATE).getBoolean(PREF_BIOMETRIC_LOCK, false)) {
+            shouldLockOnResume = true;
+            getPreferences(MODE_PRIVATE).edit().putBoolean(PREF_WAS_BACKGROUND, true).apply();
+        }
+        super.onUserLeaveHint();
+    }
+
+    @Override
     protected void onStop() {
         if (!skipNextBackgroundLock && !isChangingConfigurations()
                 && getPreferences(MODE_PRIVATE).getBoolean(PREF_BIOMETRIC_LOCK, false)) {
