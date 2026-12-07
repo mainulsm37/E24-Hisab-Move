@@ -100,35 +100,6 @@ function e24SetupSettings() {
         : "Biometric Lock বন্ধ করা হয়েছে");
     };
   }
-  if (appPinSetup) {
-    const getNativeLock = () => window.AndroidBiometricLock || null;
-    const refreshPinLabel = () => {
-      const nativeLock = getNativeLock();
-      try {
-        appPinSetup.textContent = nativeLock && nativeLock.hasPin()
-          ? "App PIN পরিবর্তন করুন"
-          : "৪ সংখ্যার App PIN সেট করুন";
-      } catch (error) {
-        appPinSetup.textContent = "৪ সংখ্যার App PIN সেট করুন";
-      }
-    };
-    refreshPinLabel();
-    appPinSetup.disabled = false;
-    appPinSetup.onclick = () => {
-      const nativeLock = getNativeLock();
-      if (!nativeLock || typeof nativeLock.setupPin !== "function") {
-        showToast("App PIN সেট করতে Android APK-এর সর্বশেষ সংস্করণ ব্যবহার করুন।");
-        return;
-      }
-      try {
-        nativeLock.setupPin();
-        window.setTimeout(refreshPinLabel, 1200);
-      } catch (error) {
-        console.error("App PIN setup bridge failed", error);
-        showToast("PIN সেটআপ চালু হয়নি। অ্যাপটি বন্ধ করে আবার খুলুন।");
-      }
-    };
-  }
   if (language) {
     language.value = "bn";
     language.onchange = () => showToast("বর্তমানে বাংলা ভাষা চালু আছে");
@@ -439,3 +410,31 @@ window.e24VerifyEmailChangeOTP = e24VerifyEmailChangeOTP;
 window.e24ChangePassword = e24ChangePassword;
 window.e24ExportBackup = e24ExportBackup;
 window.e24RestoreBackup = e24RestoreBackup;
+
+
+// Settings is injected dynamically, so handle App PIN clicks by delegation.
+document.addEventListener("click", (event) => {
+  const button = event.target && event.target.closest
+    ? event.target.closest("#e24-app-pin-setup")
+    : null;
+  if (!button) return;
+  event.preventDefault();
+  const nativeLock = window.AndroidBiometricLock;
+  if (!nativeLock || typeof nativeLock.setupPin !== "function") {
+    showToast("App PIN সেট করতে Android APK-এর সর্বশেষ সংস্করণ ব্যবহার করুন।");
+    return;
+  }
+  try {
+    nativeLock.setupPin();
+    window.setTimeout(() => {
+      try {
+        button.textContent = nativeLock.hasPin()
+          ? "App PIN পরিবর্তন করুন"
+          : "৪ সংখ্যার App PIN সেট করুন";
+      } catch (_) {}
+    }, 1200);
+  } catch (error) {
+    console.error("App PIN setup bridge failed", error);
+    showToast("PIN সেটআপ চালু হয়নি। অ্যাপটি বন্ধ করে আবার খুলুন।");
+  }
+});
