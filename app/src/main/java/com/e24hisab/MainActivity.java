@@ -105,6 +105,8 @@ public class MainActivity extends FragmentActivity {
     private static final String PREF_APP_PIN_SALT = "e24_app_pin_salt";
     private static final String PREF_APP_PIN_HASH = "e24_app_pin_hash";
     private static final int APP_PIN_ITERATIONS = 150000;
+    private static final String PREF_PIN_FAILED_ATTEMPTS = "e24_app_pin_failed_attempts";
+    private static final String PREF_PIN_LOCK_UNTIL = "e24_app_pin_lock_until";
 
     @Override
     protected void onResume() {
@@ -645,6 +647,31 @@ public class MainActivity extends FragmentActivity {
         }
     }
 
+    private boolean verifyAppPinWithRateLimit(String pin, android.widget.TextView errorText) {
+        android.content.SharedPreferences prefs = getPreferences(MODE_PRIVATE);
+        long now = System.currentTimeMillis();
+        long lockUntil = prefs.getLong(PREF_PIN_LOCK_UNTIL, 0L);
+        if (now < lockUntil) {
+            long seconds = Math.max(1L, (lockUntil - now + 999L) / 1000L);
+            errorText.setText("নিরাপত্তার জন্য " + seconds + " সেকেন্ড অপেক্ষা করুন।");
+            return false;
+        }
+        if (verifyAppPin(pin)) {
+            prefs.edit().putInt(PREF_PIN_FAILED_ATTEMPTS, 0).putLong(PREF_PIN_LOCK_UNTIL, 0L).apply();
+            return true;
+        }
+        int failures = prefs.getInt(PREF_PIN_FAILED_ATTEMPTS, 0) + 1;
+        if (failures >= 5) {
+            prefs.edit().putInt(PREF_PIN_FAILED_ATTEMPTS, 0)
+                .putLong(PREF_PIN_LOCK_UNTIL, now + 30000L).apply();
+            errorText.setText("৫ বার ভুল PIN হয়েছে। ৩০ সেকেন্ড পর চেষ্টা করুন।");
+        } else {
+            prefs.edit().putInt(PREF_PIN_FAILED_ATTEMPTS, failures).apply();
+            errorText.setText("PIN সঠিক নয়। আবার চেষ্টা করুন। (" + failures + "/5)");
+        }
+        return false;
+    }
+
     private void saveAppPin(String pin) throws Exception {
         byte[] salt = new byte[16];
         new SecureRandom().nextBytes(salt);
@@ -765,10 +792,9 @@ public class MainActivity extends FragmentActivity {
         android.widget.Button unlock = new android.widget.Button(this);
         unlock.setText("PIN দিয়ে প্রবেশ");
         unlock.setOnClickListener(v -> {
-            if (verifyAppPin(pinField.getText().toString())) {
+            if (verifyAppPinWithRateLimit(pinField.getText().toString(), errorText)) {
                 completeBiometricUnlock();
             } else {
-                errorText.setText("PIN সঠিক নয়। আবার চেষ্টা করুন।");
                 pinField.setText("");
             }
         });
