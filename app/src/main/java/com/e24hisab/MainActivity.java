@@ -647,7 +647,7 @@ public class MainActivity extends FragmentActivity {
         }
     }
 
-    private boolean verifyAppPinWithRateLimit(String pin, android.widget.android.widget.TextView errorText) {
+    private boolean verifyAppPinWithRateLimit(String pin, android.widget.TextView errorText) {
         android.content.SharedPreferences prefs = getPreferences(MODE_PRIVATE);
         long now = System.currentTimeMillis();
         long lockUntil = prefs.getLong(PREF_PIN_LOCK_UNTIL, 0L);
@@ -869,7 +869,7 @@ public class MainActivity extends FragmentActivity {
             android.widget.LinearLayout keyRow = new android.widget.LinearLayout(this);
             keyRow.setGravity(Gravity.CENTER);
             for (String key : row) {
-                android.widget.android.widget.TextView keyButton = pinText(key, key.equals("✓") ? 22 : 21,
+                android.widget.TextView keyButton = pinText(key, key.equals("✓") ? 22 : 21,
                     key.equals("✓") ? Color.WHITE : Color.rgb(31, 48, 38), true);
                 keyButton.setBackground(pinShape(key.equals("✓") ? Color.rgb(0, 125, 62) : Color.rgb(246, 249, 247), 18, Color.rgb(232, 239, 234), 1));
                 keyButton.setClickable(true);
@@ -946,13 +946,13 @@ public class MainActivity extends FragmentActivity {
             panel.setGravity(Gravity.CENTER);
             panel.setPadding(32, 32, 32, 32);
             panel.setBackgroundColor(Color.rgb(248, 249, 250));
-            android.widget.android.widget.TextView title = new android.widget.android.widget.TextView(this);
+            android.widget.TextView title = new android.widget.TextView(this);
             title.setText("E24 Hisab লক করা আছে");
             title.setTextColor(Color.rgb(0, 96, 42));
             title.setTextSize(22);
             title.setGravity(Gravity.CENTER);
             title.setTypeface(null, android.graphics.Typeface.BOLD);
-            android.widget.android.widget.TextView subtitle = new android.widget.android.widget.TextView(this);
+            android.widget.TextView subtitle = new android.widget.TextView(this);
             subtitle.setText("Fingerprint / Face Unlock দিয়ে প্রবেশ করুন");
             subtitle.setTextColor(Color.rgb(70, 80, 74));
             subtitle.setTextSize(14);
