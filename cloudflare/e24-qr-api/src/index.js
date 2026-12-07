@@ -678,6 +678,9 @@ async function createMerchantDemoTransaction(request, env, user, token) {
   const amount = Number(body.amount);
   const amountPaisa = Math.round(amount * 100);
   const target = String(body.target || "").trim().slice(0, 120);
+  const rechargeOperators = { GP: "গ্রামীণফোন", ROBI: "রবি", AIRTEL: "এয়ারটেল", BANGLALINK: "বাংলালিংক", TELETALK: "টেলিটক", SKITTO: "স্কিট্টো" };
+  const operator = service === "recharge" ? String(body.operator || "").trim().toUpperCase() : "";
+  if (service === "recharge" && !Object.prototype.hasOwnProperty.call(rechargeOperators, operator)) throw fail("INVALID_RECHARGE_OPERATOR");
   if (!Number.isFinite(amount) || amountPaisa < 100 || amountPaisa > 100000000 ||
       Math.abs(amount * 100 - amountPaisa) > 1e-8) throw fail("INVALID_DEMO_SERVICE_AMOUNT");
   if (target.length < 2) throw fail("INVALID_DEMO_SERVICE_TARGET");
@@ -712,7 +715,7 @@ async function createMerchantDemoTransaction(request, env, user, token) {
   const now = new Date().toISOString();
   const common = {
     transactionId: id, service, title: allowed[service], amount: amountPaisa / 100,
-    amountPaisa, currency: "BDT", target, mode: "DEMO", status: "COMPLETED · DEMO",
+    amountPaisa, currency: "BDT", target, ...(service === "recharge" ? { operator, operatorName: rechargeOperators[operator] } : {}), mode: "DEMO", status: "COMPLETED · DEMO",
     createdAt: now, demoNotice: "DEMO_ONLY_NO_REAL_MONEY"
   };
   const senderEntry = { ...common, ownerUid: user.uid, direction: "OUT", reference: id };
