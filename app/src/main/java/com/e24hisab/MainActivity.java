@@ -719,10 +719,16 @@ public class MainActivity extends FragmentActivity {
             .setPositiveButton("সংরক্ষণ", null)
             .create();
         final android.widget.EditText oldPin = current;
-        dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+        dialog.show();
+        android.widget.Button saveButton = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        if (saveButton == null) {
+            Log.e("E24AppPin", "PIN dialog save button was not created");
+            return;
+        }
+        saveButton.setOnClickListener(v -> {
             String newPin = first.getText().toString();
-            if (hasPin && !verifyAppPin(oldPin.getText().toString())) {
-                oldPin.setError("বর্তমান PIN সঠিক নয়");
+            if (hasPin && (oldPin == null || !verifyAppPin(oldPin.getText().toString()))) {
+                if (oldPin != null) oldPin.setError("বর্তমান PIN সঠিক নয়");
                 return;
             }
             if (!newPin.matches("[0-9]{4}")) {
@@ -743,8 +749,7 @@ public class MainActivity extends FragmentActivity {
                 Log.e("E24AppPin", "Could not save app PIN", error);
                 first.setError("PIN সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।");
             }
-        }));
-        dialog.show();
+        });
     }
 
     private void showPinLock() {
