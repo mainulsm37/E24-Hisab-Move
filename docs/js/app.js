@@ -3307,6 +3307,15 @@ window.e24BackFromTransaction = () => {
     };
     document.getElementById("customer-phonebook").onclick = async () => {
       try {
+        // Use the native Android contact picker inside the APK.
+        if (
+          window.AndroidContacts &&
+          typeof window.AndroidContacts.pickPhoneNumber === "function"
+        ) {
+          window.AndroidContacts.pickPhoneNumber("customer");
+          return;
+        }
+        // Browser fallback for supported mobile browsers.
         if (!navigator.contacts || !navigator.contacts.select) {
           showToast("এই ডিভাইসে ফোনবুক সুবিধা পাওয়া যাচ্ছে না");
           return;
@@ -3321,6 +3330,15 @@ window.e24BackFromTransaction = () => {
       } catch (e) {
         showToast("ফোনবুক থেকে তথ্য নেওয়া যায়নি");
       }
+    };
+    // Callback used by MainActivity after a contact is selected in Android.
+    window.e24SetCustomerPhoneBookContact = (name, phone) => {
+      if (!nameField || !phoneField) return false;
+      nameField.value = String(name || "");
+      phoneField.value = String(phone || "");
+      nameField.dispatchEvent(new Event("input", { bubbles: true }));
+      phoneField.dispatchEvent(new Event("input", { bubbles: true }));
+      return true;
     };
     const resetCustomerEntry = () => {
       setCustomerEntryType("customer");
