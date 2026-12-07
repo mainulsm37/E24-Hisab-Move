@@ -1068,6 +1068,18 @@ public class MainActivity extends FragmentActivity {
             rootLayout.removeView(biometricLockOverlay);
             biometricLockOverlay = null;
         }
+        getWindow().setStatusBarColor(Color.rgb(0, 96, 42));
+        if (statusBarBackground != null) statusBarBackground.setBackgroundColor(Color.rgb(8, 122, 53));
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            android.view.WindowInsetsController controller = getWindow().getInsetsController();
+            if (controller != null) controller.setSystemBarsAppearance(
+                0, android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS);
+        } else {
+            getWindow().getDecorView().setSystemUiVisibility(
+                getWindow().getDecorView().getSystemUiVisibility() & ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+        }
+        if (navigationBarBackground != null) navigationBarBackground.setBackgroundColor(Color.rgb(237, 243, 239));
+        getWindow().setNavigationBarColor(Color.rgb(237, 243, 239));
     }
 
     private void launchDeviceCredentialFallback() {
