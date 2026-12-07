@@ -101,20 +101,32 @@ function e24SetupSettings() {
     };
   }
   if (appPinSetup) {
-    const nativeLock = window.AndroidBiometricLock;
+    const getNativeLock = () => window.AndroidBiometricLock || null;
     const refreshPinLabel = () => {
-      if (nativeLock && nativeLock.hasPin()) appPinSetup.textContent = "App PIN পরিবর্তন করুন";
-      else appPinSetup.textContent = "৪ সংখ্যার App PIN সেট করুন";
+      const nativeLock = getNativeLock();
+      try {
+        appPinSetup.textContent = nativeLock && nativeLock.hasPin()
+          ? "App PIN পরিবর্তন করুন"
+          : "৪ সংখ্যার App PIN সেট করুন";
+      } catch (error) {
+        appPinSetup.textContent = "৪ সংখ্যার App PIN সেট করুন";
+      }
     };
     refreshPinLabel();
-    appPinSetup.disabled = !nativeLock || typeof nativeLock.setupPin !== "function";
+    appPinSetup.disabled = false;
     appPinSetup.onclick = () => {
+      const nativeLock = getNativeLock();
       if (!nativeLock || typeof nativeLock.setupPin !== "function") {
-        showToast("App PIN শুধু Android APK-তে ব্যবহার করা যাবে।");
+        showToast("App PIN সেট করতে Android APK-এর সর্বশেষ সংস্করণ ব্যবহার করুন।");
         return;
       }
-      nativeLock.setupPin();
-      window.setTimeout(refreshPinLabel, 700);
+      try {
+        nativeLock.setupPin();
+        window.setTimeout(refreshPinLabel, 1200);
+      } catch (error) {
+        console.error("App PIN setup bridge failed", error);
+        showToast("PIN সেটআপ চালু হয়নি। অ্যাপটি বন্ধ করে আবার খুলুন।");
+      }
     };
   }
   if (language) {
