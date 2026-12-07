@@ -7,6 +7,37 @@
  const read=()=>{try{return JSON.parse(localStorage.getItem(KEY())||'{"application":null,"transactions":[],"withdrawals":[]}')}catch(_){return {application:null,transactions:[],withdrawals:[]}}};
  const save=data=>localStorage.setItem(KEY(),JSON.stringify(data));
  const escape=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+ let activeDemoService = null;
+ const qrDemoServiceConfig = {
+  addmoney:{name:"অ্যাড মানি",description:"বিকাশ, নগদ বা ব্যাংকের Demo টপ-আপ দিয়ে পরীক্ষামূলক ব্যালেন্স যোগ করুন। বাস্তব টাকা যোগ হবে না।",targetLabel:"টপ-আপ মাধ্যম",placeholder:"বিকাশ / নগদ / ব্যাংক",amountLabel:"যোগ করার পরিমাণ (৳)",submit:"Demo Balance-এ যোগ করুন",validate:value=>/^(bkash|বিকাশ|nagad|নগদ|bank|ব্যাংক)$/i.test(String(value||"").trim())},
+  sendmoney:{name:"সেন্ড মানি",description:"অনুমোদিত E24 মার্চেন্টের মোবাইল নম্বরে Demo টাকা পাঠান।",targetLabel:"প্রাপকের মার্চেন্ট মোবাইল",placeholder:"01XXXXXXXXX",amountLabel:"পাঠানোর পরিমাণ (৳)",submit:"Demo টাকা পাঠান",validate:value=>/^01[3-9][0-9]{8}$/.test(asciiDigits(value).replace(/[^0-9]/g,""))},
+  banktransfer:{name:"ব্যাংক ট্রান্সফার",description:"ব্যাংক অ্যাকাউন্টে পরীক্ষামূলক ট্রান্সফার রেকর্ড করুন। বাস্তব ব্যাংক ট্রান্সফার নয়।",targetLabel:"ব্যাংক ও অ্যাকাউন্ট নম্বর",placeholder:"ব্যাংকের নাম · অ্যাকাউন্ট নম্বর",amountLabel:"ট্রান্সফারের পরিমাণ (৳)",submit:"Demo ট্রান্সফার করুন",validate:value=>String(value||"").trim().length>=8},
+  wallettransfer:{name:"ওয়ালেট ট্রান্সফার",description:"মোবাইল ওয়ালেট নম্বরে পরীক্ষামূলক লেনদেন রেকর্ড করুন।",targetLabel:"প্রাপকের ওয়ালেট নম্বর",placeholder:"01XXXXXXXXX",amountLabel:"ট্রান্সফারের পরিমাণ (৳)",submit:"Demo ট্রান্সফার করুন",validate:value=>/^01[3-9][0-9]{8}$/.test(asciiDigits(value).replace(/[^0-9]/g,""))},
+  recharge:{name:"মোবাইল রিচার্জ",description:"অপারেটর ও মোবাইল নম্বর নির্বাচন করে Merchant Demo Balance থেকে পরীক্ষামূলক রিচার্জ করুন। কোনো বাস্তব মোবাইল ব্যালেন্স রিচার্জ হবে না।",targetLabel:"রিচার্জের মোবাইল নম্বর",placeholder:"01XXXXXXXXX",amountLabel:"রিচার্জের পরিমাণ (৳)",submit:"Demo রিচার্জ করুন",validate:(value,operator)=>/^01[3-9][0-9]{8}$/.test(asciiDigits(value).replace(/[^0-9]/g,""))&&["GP","ROBI","AIRTEL","BANGLALINK","TELETALK","SKITTO"].includes(String(operator||"").toUpperCase())},
+  payment:{name:"পেমেন্ট",description:"পরীক্ষামূলক পেমেন্ট রেকর্ড করুন। বাস্তব টাকা পরিশোধ হবে না।",targetLabel:"পেমেন্টের বিবরণ",placeholder:"প্রতিষ্ঠান বা পেমেন্টের বিবরণ",amountLabel:"পেমেন্টের পরিমাণ (৳)",submit:"Demo পেমেন্ট করুন",validate:value=>String(value||"").trim().length>=2},
+  electricity:{name:"বিল পেমেন্ট",description:"বিদ্যুৎ বা অন্যান্য বিলের পরীক্ষামূলক রেকর্ড তৈরি করুন।",targetLabel:"বিলার ও কাস্টমার/মিটার নম্বর",placeholder:"বিলার · কাস্টমার নম্বর",amountLabel:"বিলের পরিমাণ (৳)",submit:"Demo বিল পরিশোধ করুন",validate:value=>String(value||"").trim().length>=6}
+ };
+ async function renderDemoServiceWallet(){
+  const list=$("e24-qr-demo-service-history");
+  if(list)list.innerHTML='<div class="e24-qr-empty">লেনদেনের তথ্য লোড হচ্ছে…</div>';
+  try{
+   const [balanceResult,historyResult]=await Promise.all([apiRequest("/merchant/balance"),apiRequest("/merchant/demo-history")]);
+   const balance=balanceResult.balance||null;
+   renderMerchantBalance(balance);
+   renderMerchantLiveBalance(balance&&balance.liveLedger||null);
+   const rows=Array.isArray(historyResult.transactions)?historyResult.transactions:[];
+   if(!list)return;
+   if(!rows.length){list.innerHTML='<div class="e24-qr-empty">এখনো কোনো Demo সার্ভিস লেনদেন নেই।</div>';return;}
+   list.innerHTML='<h4>সার্ভিস লেনদেনের ইতিহাস</h4>'+rows.map(row=>{
+    const incoming=row.direction==="IN";
+    const date=row.createdAt?new Date(row.createdAt).toLocaleString("bn-BD",{dateStyle:"short",timeStyle:"short"}):"";
+    const detail=[row.operatorName,row.target].filter(Boolean).join(" · ");
+    return '<article class="e24-qr-row"><span><b>'+escape(row.title||row.service||"Demo সার্ভিস")+'</b><small>'+escape(detail||row.reference||"")+'</small><small>'+escape(date)+' · DEMO</small></span><b class="'+(incoming?"is-success":"")+'">'+(incoming?"+":"−")+'৳'+Number(row.amount||0).toLocaleString("bn-BD")+'</b></article>';
+   }).join("");
+  }catch(error){if(list)list.innerHTML='<div class="e24-qr-empty">'+escape(apiErrorMessage(error))+'</div>';}
+ }
+
  const steps=["NID-এর সামনের ছবি","NID-এর পেছনের ছবি","আপনার লাইভ সেলফি","ব্যবসার ছবি","ব্যবসার তথ্য","আবেদন যাচাই ও জমা"];
  const photoTips=["NID কার্ডটি পুরোটা ফ্রেমের মধ্যে সোজা করে রাখুন। চারপাশের লেখা যেন স্পষ্ট দেখা যায় এবং আলো পর্যাপ্ত থাকে।","NID-এর পেছনের অংশটি পুরোটা ফ্রেমে রাখুন। ঝাপসা বা আলো প্রতিফলিত হয় এমনভাবে ছবি তুলবেন না।","আপনার মুখটি ফ্রেমের মাঝখানে রাখুন। মুখে পর্যাপ্ত আলো রাখুন, মাস্ক বা সানগ্লাস খুলে সরাসরি ক্যামেরার দিকে তাকান।","দোকান বা প্রতিষ্ঠানের সামনের অংশের ছবি তুলুন। দোকানের সাইনবোর্ড ও প্রবেশপথ যেন পরিষ্কার দেখা যায়।"];
  let step=0,stream=null,facing="environment",photos={},submitted=false,livenessClient=null,livenessRunning=false,livenessCaptured=null,livenessFrameCandidate=null,blinkClosed=false,blinkDetected=false,livenessAttempt=0;
@@ -33,7 +64,7 @@
  }
  function apiErrorMessage(error){
   const code=String(error&&error.message||error);
-  const message=({QR_API_NOT_CONFIGURED:"QR সার্ভারের ঠিকানা এখনো সেট করা হয়নি।",AUTH_REQUIRED:"আবেদন করতে আগে লগইন করুন।",EMAIL_NOT_VERIFIED:"আবেদন করতে ইমেইল ভেরিফাই করুন।",APPLICATION_ALREADY_EXISTS:"আপনার আবেদন আগে থেকেই জমা আছে।",INSUFFICIENT_DEMO_BALANCE:"মার্চেন্ট Demo Balance-এ পর্যাপ্ত টাকা নেই।",RECIPIENT_MERCHANT_NOT_FOUND:"এই নম্বরে অনুমোদিত E24 মার্চেন্ট অ্যাকাউন্ট পাওয়া যায়নি।",INVALID_RECIPIENT_MOBILE:"প্রাপকের সঠিক মোবাইল নম্বর দিন।",CANNOT_SEND_TO_SELF:"নিজের মার্চেন্ট অ্যাকাউন্টে টাকা পাঠানো যাবে না।",INVALID_RECHARGE_MOBILE:"সঠিক মোবাইল নম্বর লিখুন।",INVALID_WALLET_RECIPIENT:"ওয়ালেটের সঠিক মোবাইল নম্বর লিখুন।",INVALID_BANK_TRANSFER_TARGET:"ব্যাংকের নাম ও অ্যাকাউন্ট নম্বর সঠিকভাবে লিখুন।",INVALID_BILL_TARGET:"বিলার ও কাস্টমার/মিটার নম্বর সঠিকভাবে লিখুন।",DEMO_SERVICE_SAVE_FAILED:"Demo লেনদেন সংরক্ষণ হয়নি।",INVALID_DEMO_SERVICE:"এই Demo সার্ভিসটি সমর্থিত নয়।",INVALID_WITHDRAWAL_AMOUNT:"উত্তোলনের পরিমাণ সঠিক নয়।",INVALID_WITHDRAWAL_METHOD:"উত্তোলন মাধ্যম সঠিক নয়।",INVALID_WITHDRAWAL_ACCOUNT:"অ্যাকাউন্ট তথ্য সঠিক নয়।",WITHDRAWAL_NOT_PENDING:"এই আবেদনটি আর অপেক্ষমাণ নেই।",DEMO_WITHDRAWAL_DISABLED:"Demo উত্তোলন বন্ধ আছে।",WORKER_CONFIG_MISSING:"QR সার্ভারের কনফিগারেশন অসম্পূর্ণ।",INVALID_NID_NUMBER:"সঠিক NID নম্বর লিখুন।",REQUEST_TOO_LARGE:"ছবিগুলোর মোট আকার বেশি। আবার ছবি তুলুন।",IMAGE_TOO_LARGE:"একটি ছবির আকার বেশি। আবার ছবি তুলুন।"}[code]||"সার্ভারে আবেদন জমা হয়নি ("+code+")");
+  const message=({QR_API_NOT_CONFIGURED:"QR সার্ভারের ঠিকানা এখনো সেট করা হয়নি।",AUTH_REQUIRED:"আবেদন করতে আগে লগইন করুন।",EMAIL_NOT_VERIFIED:"আবেদন করতে ইমেইল ভেরিফাই করুন।",APPLICATION_ALREADY_EXISTS:"আপনার আবেদন আগে থেকেই জমা আছে।",INSUFFICIENT_DEMO_BALANCE:"মার্চেন্ট Demo Balance-এ পর্যাপ্ত টাকা নেই।",RECIPIENT_MERCHANT_NOT_FOUND:"এই নম্বরে অনুমোদিত E24 মার্চেন্ট অ্যাকাউন্ট পাওয়া যায়নি।",INVALID_RECIPIENT_MOBILE:"প্রাপকের সঠিক মোবাইল নম্বর দিন।",CANNOT_SEND_TO_SELF:"নিজের মার্চেন্ট অ্যাকাউন্টে টাকা পাঠানো যাবে না।",INVALID_RECHARGE_OPERATOR:"মোবাইল অপারেটর নির্বাচন করুন.",INVALID_RECHARGE_MOBILE:"সঠিক মোবাইল নম্বর লিখুন।",INVALID_WALLET_RECIPIENT:"ওয়ালেটের সঠিক মোবাইল নম্বর লিখুন।",INVALID_BANK_TRANSFER_TARGET:"ব্যাংকের নাম ও অ্যাকাউন্ট নম্বর সঠিকভাবে লিখুন।",INVALID_BILL_TARGET:"বিলার ও কাস্টমার/মিটার নম্বর সঠিকভাবে লিখুন।",DEMO_SERVICE_SAVE_FAILED:"Demo লেনদেন সংরক্ষণ হয়নি।",INVALID_DEMO_SERVICE:"এই Demo সার্ভিসটি সমর্থিত নয়।",INVALID_WITHDRAWAL_AMOUNT:"উত্তোলনের পরিমাণ সঠিক নয়।",INVALID_WITHDRAWAL_METHOD:"উত্তোলন মাধ্যম সঠিক নয়।",INVALID_WITHDRAWAL_ACCOUNT:"অ্যাকাউন্ট তথ্য সঠিক নয়।",WITHDRAWAL_NOT_PENDING:"এই আবেদনটি আর অপেক্ষমাণ নেই।",DEMO_WITHDRAWAL_DISABLED:"Demo উত্তোলন বন্ধ আছে।",WORKER_CONFIG_MISSING:"QR সার্ভারের কনফিগারেশন অসম্পূর্ণ।",INVALID_NID_NUMBER:"সঠিক NID নম্বর লিখুন।",REQUEST_TOO_LARGE:"ছবিগুলোর মোট আকার বেশি। আবার ছবি তুলুন।",IMAGE_TOO_LARGE:"একটি ছবির আকার বেশি। আবার ছবি তুলুন।"}[code]||"সার্ভারে আবেদন জমা হয়নি ("+code+")");
   const diagnostic=typeof window.e24FormatApiDiagnostic==="function"?window.e24FormatApiDiagnostic(error):"";
   return diagnostic?message+" · "+diagnostic:message;
  }
@@ -341,11 +372,11 @@
     if(status)status.textContent=String(error&&error.message||"").includes("QR_FALLBACK")?"QR Scanner চালু হয়নি। আবার চেষ্টা করুন অথবা ইন্টারনেট সংযোগ পরীক্ষা করুন।":"ক্যামেরা চালু হয়নি। অ্যাপের Camera permission দিন এবং আবার চেষ্টা করুন।";
    }
   }
-  document.addEventListener("click",e=>{const tile=e.target.closest("[data-qr-service]");if(!tile)return;activeDemoService=tile.dataset.qrService;const cfg=qrDemoServiceConfig[activeDemoService];if(!cfg)return;const title=$("e24-qr-service-title"),desc=$("e24-qr-service-description"),form=$("e24-qr-service-form"),label=$("e24-qr-service-target-label"),amountLabel=$("e24-qr-service-amount-label"),submit=$("e24-qr-service-submit"),target=form?.elements.target;if(title)title.textContent=cfg.name+" · DEMO";if(desc)desc.textContent=cfg.description;if(label){label.childNodes[0].textContent=cfg.targetLabel; if(target)target.placeholder=cfg.placeholder;}if(amountLabel)amountLabel.childNodes[0].textContent=cfg.amountLabel;if(submit)submit.textContent=cfg.submit;if(form){form.hidden=false;form.reset();}const panel=$("e24-qr-service-detail");if(panel){panel.hidden=false;panel.scrollIntoView({behavior:"smooth",block:"nearest"});}renderDemoServiceWallet();});
+  document.addEventListener("click",e=>{const tile=e.target.closest("[data-qr-service]");if(!tile)return;activeDemoService=tile.dataset.qrService;const cfg=qrDemoServiceConfig[activeDemoService];if(!cfg)return;const title=$("e24-qr-service-title"),desc=$("e24-qr-service-description"),form=$("e24-qr-service-form"),label=$("e24-qr-service-target-label"),amountLabel=$("e24-qr-service-amount-label"),submit=$("e24-qr-service-submit"),target=form?.elements.target,operatorLabel=$("e24-qr-service-operator-label"),operator=form?.elements.operator;if(title)title.textContent=cfg.name+" · DEMO";if(desc)desc.textContent=cfg.description;if(label){label.childNodes[0].textContent=cfg.targetLabel;if(target){target.placeholder=cfg.placeholder;target.maxLength=["recharge","wallettransfer","sendmoney"].includes(activeDemoService)?11:120;}}if(amountLabel)amountLabel.childNodes[0].textContent=cfg.amountLabel;if(operatorLabel)operatorLabel.hidden=activeDemoService!=="recharge";if(submit)submit.textContent=cfg.submit;if(form){form.hidden=false;form.reset();}if(operator)operator.required=activeDemoService==="recharge";const panel=$("e24-qr-service-detail");if(panel){panel.hidden=false;panel.scrollIntoView({behavior:"smooth",block:"nearest"});}renderDemoServiceWallet();});
   $("e24-qr-service-form")?.addEventListener("submit",async e=>{
     e.preventDefault();
-    const f=e.currentTarget,cfg=qrDemoServiceConfig[activeDemoService],amount=Number(f.elements.amount.value),target=String(f.elements.target.value||"").trim();
-    if(!cfg||!Number.isFinite(amount)||amount<=0||!cfg.validate(target)){toast("এই সার্ভিসের জন্য সঠিক তথ্য দিন");f.elements.target.focus();return;}
+    const f=e.currentTarget,cfg=qrDemoServiceConfig[activeDemoService],amount=Number(f.elements.amount.value),rawTarget=String(f.elements.target.value||"").trim(),target=["recharge","wallettransfer","sendmoney"].includes(activeDemoService)?asciiDigits(rawTarget).replace(/[^0-9]/g,""):rawTarget,operator=String(f.elements.operator?.value||"").trim().toUpperCase();
+    if(!cfg||!Number.isFinite(amount)||amount<=0||!cfg.validate(target,operator)){toast(activeDemoService==="recharge"?"অপারেটর, সঠিক মোবাইল নম্বর ও রিচার্জের পরিমাণ দিন":"এই সার্ভিসের জন্য সঠিক তথ্য দিন");f.elements.target.focus();return;}
     const submit=f.querySelector('button[type="submit"]');if(submit)submit.disabled=true;
     try{
       if(activeDemoService==="addmoney"){
@@ -355,7 +386,7 @@
         f.reset();
         toast("মার্চেন্ট Demo Balance-এ ৳"+amount.toLocaleString("bn-BD")+" যোগ হয়েছে। বাস্তব টাকা লেনদেন হয়নি।");
       }else{
-        const result=await apiRequest("/merchant/demo-transactions",{method:"POST",body:{service:activeDemoService,amount,target}});
+        const result=await apiRequest("/merchant/demo-transactions",{method:"POST",body:{service:activeDemoService,amount,target,...(activeDemoService==="recharge"?{operator}:{})}});
         await Promise.all([loadMerchantBalance(),renderDemoServiceWallet()]);
         f.reset();
         toast(activeDemoService==="sendmoney"&&result.recipient
