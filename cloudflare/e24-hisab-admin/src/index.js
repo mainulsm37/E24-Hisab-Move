@@ -3,7 +3,7 @@ import { enforceRateLimits } from "../../shared/rate-limit.js";
 export async function readJsonBody(request, maxBytes = 16 * 1024) {
   const declaredLength = request.headers.get("Content-Length");
   if (declaredLength !== null) {
-    if (!/^\\d+$/.test(declaredLength) || Number(declaredLength) > maxBytes) {
+    if (!/^\d+$/.test(declaredLength) || Number(declaredLength) > maxBytes) {
       throw new Error("REQUEST_BODY_TOO_LARGE");
     }
   }
