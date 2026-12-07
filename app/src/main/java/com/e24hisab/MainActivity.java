@@ -15,6 +15,10 @@ import java.io.FileOutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.security.MessageDigest;
+import java.security.SecureRandom;
+import javax.crypto.SecretKeyFactory;
+import javax.crypto.spec.PBEKeySpec;
+import android.util.Base64;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import org.json.JSONArray;
@@ -98,13 +102,16 @@ public class MainActivity extends FragmentActivity {
     private View biometricLockOverlay;
     private static final String PREF_BIOMETRIC_LOCK = "e24_biometric_lock_enabled";
     private static final String PREF_WAS_BACKGROUND = "e24_was_backgrounded";
+    private static final String PREF_APP_PIN_SALT = "e24_app_pin_salt";
+    private static final String PREF_APP_PIN_HASH = "e24_app_pin_hash";
+    private static final int APP_PIN_ITERATIONS = 150000;
 
     @Override
     protected void onResume() {
         super.onResume();
         if (!credentialFallbackInProgress && (shouldLockOnResume || getPreferences(MODE_PRIVATE).getBoolean(PREF_WAS_BACKGROUND, false))) {
             shouldLockOnResume = true;
-            showBiometricLock();
+            showPinLock();
         }
         if (updateCheckStarted && System.currentTimeMillis() - lastUpdateCheckAt > 60000L) {
             checkForAppUpdate(false);
@@ -117,7 +124,7 @@ public class MainActivity extends FragmentActivity {
         // here as well as in onStop(), so the lock state is saved before Android
         // may pause or stop the activity. External pickers remain exempt.
         if (!skipNextBackgroundLock
-                && getPreferences(MODE_PRIVATE).getBoolean(PREF_BIOMETRIC_LOCK, false)) {
+                && hasAppPin()) {
             shouldLockOnResume = true;
             getPreferences(MODE_PRIVATE).edit().putBoolean(PREF_WAS_BACKGROUND, true).apply();
         }
@@ -127,7 +134,7 @@ public class MainActivity extends FragmentActivity {
     @Override
     protected void onStop() {
         if (!skipNextBackgroundLock && !isChangingConfigurations()
-                && getPreferences(MODE_PRIVATE).getBoolean(PREF_BIOMETRIC_LOCK, false)) {
+                && hasAppPin()) {
             shouldLockOnResume = true;
             getPreferences(MODE_PRIVATE).edit().putBoolean(PREF_WAS_BACKGROUND, true).apply();
         }
@@ -352,6 +359,11 @@ public class MainActivity extends FragmentActivity {
         boolean restored = savedInstanceState != null && webView.restoreState(savedInstanceState) != null;
         if (!restored) {
             webView.loadUrl("https://appassets.androidplatform.net/index.html");
+        }
+        // A saved local App PIN protects every fresh app launch, independently of Firebase Remember Me.
+        if (hasAppPin()) {
+            shouldLockOnResume = true;
+            showPinLock();
         }
     }
 
@@ -603,6 +615,184 @@ public class MainActivity extends FragmentActivity {
     }
 
 
+
+    private boolean hasAppPin() {
+        android.content.SharedPreferences prefs = getPreferences(MODE_PRIVATE);
+        return prefs.contains(PREF_APP_PIN_SALT) && prefs.contains(PREF_APP_PIN_HASH);
+    }
+
+    private byte[] hashAppPin(String pin, byte[] salt) throws Exception {
+        PBEKeySpec spec = new PBEKeySpec(pin.toCharArray(), salt, APP_PIN_ITERATIONS, 256);
+        try {
+            return SecretKeyFactory.getInstance("PBKDF2WithHmacSHA1")
+                .generateSecret(spec).getEncoded();
+        } finally {
+            spec.clearPassword();
+        }
+    }
+
+    private boolean verifyAppPin(String pin) {
+        if (pin == null || !pin.matches("[0-9]{4}")) return false;
+        try {
+            android.content.SharedPreferences prefs = getPreferences(MODE_PRIVATE);
+            byte[] salt = Base64.decode(prefs.getString(PREF_APP_PIN_SALT, ""), Base64.NO_WRAP);
+            byte[] expected = Base64.decode(prefs.getString(PREF_APP_PIN_HASH, ""), Base64.NO_WRAP);
+            byte[] actual = hashAppPin(pin, salt);
+            return MessageDigest.isEqual(expected, actual);
+        } catch (Exception error) {
+            Log.e("E24AppPin", "PIN verification failed", error);
+            return false;
+        }
+    }
+
+    private void saveAppPin(String pin) throws Exception {
+        byte[] salt = new byte[16];
+        new SecureRandom().nextBytes(salt);
+        byte[] hash = hashAppPin(pin, salt);
+        getPreferences(MODE_PRIVATE).edit()
+            .putString(PREF_APP_PIN_SALT, Base64.encodeToString(salt, Base64.NO_WRAP))
+            .putString(PREF_APP_PIN_HASH, Base64.encodeToString(hash, Base64.NO_WRAP))
+            .putBoolean(PREF_WAS_BACKGROUND, false)
+            .putBoolean(PREF_BIOMETRIC_LOCK, isBiometricLockAvailable())
+            .apply();
+        shouldLockOnResume = false;
+    }
+
+    private void setupAppPin() {
+        boolean hasPin = hasAppPin();
+        android.widget.LinearLayout form = new android.widget.LinearLayout(this);
+        form.setOrientation(android.widget.LinearLayout.VERTICAL);
+        form.setPadding(24, 12, 24, 4);
+        android.widget.EditText current = null;
+        if (hasPin) {
+            current = new android.widget.EditText(this);
+            current.setHint("বর্তমান ৪ সংখ্যার PIN");
+            current.setInputType(android.text.InputType.TYPE_CLASS_NUMBER
+                | android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+            current.setFilters(new android.text.InputFilter[] { new android.text.InputFilter.LengthFilter(4) });
+            form.addView(current);
+        }
+        android.widget.EditText first = new android.widget.EditText(this);
+        first.setHint("নতুন ৪ সংখ্যার PIN");
+        first.setInputType(android.text.InputType.TYPE_CLASS_NUMBER
+            | android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+        first.setFilters(new android.text.InputFilter[] { new android.text.InputFilter.LengthFilter(4) });
+        form.addView(first);
+        android.widget.EditText confirm = new android.widget.EditText(this);
+        confirm.setHint("নতুন PIN আবার লিখুন");
+        confirm.setInputType(android.text.InputType.TYPE_CLASS_NUMBER
+            | android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+        confirm.setFilters(new android.text.InputFilter[] { new android.text.InputFilter.LengthFilter(4) });
+        form.addView(confirm);
+        AlertDialog dialog = new AlertDialog.Builder(this)
+            .setTitle(hasPin ? "App PIN পরিবর্তন" : "App PIN সেট করুন")
+            .setMessage("প্রতি বার E24 Hisab খুললে এই PIN অথবা Fingerprint / Face দিয়ে প্রবেশ করবেন।")
+            .setView(form)
+            .setNegativeButton("বাতিল", null)
+            .setPositiveButton("সংরক্ষণ", null)
+            .create();
+        final android.widget.EditText oldPin = current;
+        dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String newPin = first.getText().toString();
+            if (hasPin && !verifyAppPin(oldPin.getText().toString())) {
+                oldPin.setError("বর্তমান PIN সঠিক নয়");
+                return;
+            }
+            if (!newPin.matches("[0-9]{4}")) {
+                first.setError("৪ সংখ্যার PIN দিন");
+                return;
+            }
+            if (!newPin.equals(confirm.getText().toString())) {
+                confirm.setError("দুইটি PIN মেলেনি");
+                return;
+            }
+            try {
+                saveAppPin(newPin);
+                dialog.dismiss();
+                new AlertDialog.Builder(this)
+                    .setMessage("App PIN সংরক্ষণ হয়েছে। পরের বার অ্যাপ খুললে PIN অথবা Fingerprint চাইবে।")
+                    .setPositiveButton("ঠিক আছে", null).show();
+            } catch (Exception error) {
+                Log.e("E24AppPin", "Could not save app PIN", error);
+                first.setError("PIN সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।");
+            }
+        }));
+        dialog.show();
+    }
+
+    private void showPinLock() {
+        if (!hasAppPin() || rootLayout == null || webView == null) return;
+        if (biometricLockOverlay != null && biometricLockOverlay.getVisibility() == View.VISIBLE) return;
+        shouldLockOnResume = true;
+        android.widget.LinearLayout panel = new android.widget.LinearLayout(this);
+        panel.setOrientation(android.widget.LinearLayout.VERTICAL);
+        panel.setGravity(Gravity.CENTER);
+        panel.setPadding(32, 32, 32, 32);
+        panel.setBackgroundColor(Color.rgb(248, 249, 250));
+        android.widget.TextView logo = new android.widget.TextView(this);
+        logo.setText("E24 HISAB");
+        logo.setTextColor(Color.rgb(0, 96, 42));
+        logo.setTextSize(17);
+        logo.setTypeface(null, android.graphics.Typeface.BOLD);
+        logo.setGravity(Gravity.CENTER);
+        android.widget.TextView title = new android.widget.TextView(this);
+        title.setText("আপনার App PIN দিন");
+        title.setTextColor(Color.rgb(25, 35, 29));
+        title.setTextSize(22);
+        title.setGravity(Gravity.CENTER);
+        title.setTypeface(null, android.graphics.Typeface.BOLD);
+        title.setPadding(0, 14, 0, 8);
+        android.widget.TextView subtitle = new android.widget.TextView(this);
+        subtitle.setText("অথবা Fingerprint / Face ব্যবহার করুন");
+        subtitle.setTextColor(Color.rgb(80, 90, 84));
+        subtitle.setTextSize(14);
+        subtitle.setGravity(Gravity.CENTER);
+        subtitle.setPadding(0, 0, 0, 18);
+        android.widget.EditText pinField = new android.widget.EditText(this);
+        pinField.setHint("••••");
+        pinField.setGravity(Gravity.CENTER);
+        pinField.setTextSize(24);
+        pinField.setLetterSpacing(0.35f);
+        pinField.setInputType(android.text.InputType.TYPE_CLASS_NUMBER
+            | android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+        pinField.setFilters(new android.text.InputFilter[] { new android.text.InputFilter.LengthFilter(4) });
+        pinField.setSingleLine(true);
+        android.widget.TextView errorText = new android.widget.TextView(this);
+        errorText.setTextColor(Color.rgb(190, 35, 35));
+        errorText.setTextSize(13);
+        errorText.setGravity(Gravity.CENTER);
+        errorText.setPadding(0, 8, 0, 8);
+        android.widget.Button unlock = new android.widget.Button(this);
+        unlock.setText("PIN দিয়ে প্রবেশ");
+        unlock.setOnClickListener(v -> {
+            if (verifyAppPin(pinField.getText().toString())) {
+                completeBiometricUnlock();
+            } else {
+                errorText.setText("PIN সঠিক নয়। আবার চেষ্টা করুন।");
+                pinField.setText("");
+            }
+        });
+        panel.addView(logo);
+        panel.addView(title);
+        panel.addView(subtitle);
+        panel.addView(pinField, new android.widget.LinearLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT));
+        panel.addView(errorText);
+        panel.addView(unlock);
+        if (isBiometricLockAvailable()
+                && getPreferences(MODE_PRIVATE).getBoolean(PREF_BIOMETRIC_LOCK, false)) {
+            android.widget.Button fingerprint = new android.widget.Button(this);
+            fingerprint.setText("Fingerprint / Face দিয়ে প্রবেশ");
+            fingerprint.setOnClickListener(v -> authenticateForAppUnlock());
+            panel.addView(fingerprint);
+        }
+        biometricLockOverlay = panel;
+        rootLayout.addView(biometricLockOverlay, new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        biometricLockOverlay.setVisibility(View.VISIBLE);
+        pinField.requestFocus();
+    }
+
     private boolean isBiometricLockAvailable() {
         try {
             return BiometricManager.from(this).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK)
@@ -736,6 +926,8 @@ public class MainActivity extends FragmentActivity {
         private final MainActivity activity;
         AndroidBiometricLockBridge(MainActivity activity) { this.activity = activity; }
         @JavascriptInterface public boolean isAvailable() { return activity.isBiometricLockAvailable(); }
+        @JavascriptInterface public boolean hasPin() { return activity.hasAppPin(); }
+        @JavascriptInterface public void setupPin() { activity.runOnUiThread(activity::setupAppPin); }
         @JavascriptInterface public boolean isEnabled() {
             return activity.getPreferences(MODE_PRIVATE).getBoolean(PREF_BIOMETRIC_LOCK, false);
         }
