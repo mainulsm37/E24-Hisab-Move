@@ -2476,6 +2476,15 @@ window.e24BackFromTransaction = () => {
       phonebook.dataset.bound = "1";
       phonebook.onclick = async () => {
         try {
+          // Use the native Android contact picker inside the APK.
+          if (
+            window.AndroidContacts &&
+            typeof window.AndroidContacts.pickPhoneNumber === "function"
+          ) {
+            window.AndroidContacts.pickPhoneNumber("supplier");
+            return;
+          }
+          // Browser fallback for supported mobile browsers.
           if (!navigator.contacts || !navigator.contacts.select) {
             showToast("এই ডিভাইসে ফোনবুক সুবিধা পাওয়া যাচ্ছে না");
             return;
@@ -2484,14 +2493,25 @@ window.e24BackFromTransaction = () => {
             multiple: false,
           });
           if (contacts && contacts[0]) {
-            document.getElementById("supplier-name").value =
-              (contacts[0].name || [])[0] || "";
-            document.getElementById("supplier-phone").value =
-              (contacts[0].tel || [])[0] || "";
+            window.e24SetSupplierPhoneBookContact(
+              (contacts[0].name || [])[0] || "",
+              (contacts[0].tel || [])[0] || "",
+            );
           }
         } catch (e) {
           showToast("ফোনবুক থেকে তথ্য নেওয়া যায়নি");
         }
+      };
+      // Android MainActivity returns the selected supplier contact here.
+      window.e24SetSupplierPhoneBookContact = (name, phone) => {
+        const nameField = document.getElementById("supplier-name");
+        const phoneField = document.getElementById("supplier-phone");
+        if (!nameField || !phoneField) return false;
+        nameField.value = String(name || "");
+        phoneField.value = String(phone || "");
+        nameField.dispatchEvent(new Event("input", { bubbles: true }));
+        phoneField.dispatchEvent(new Event("input", { bubbles: true }));
+        return true;
       };
     }
   })();
