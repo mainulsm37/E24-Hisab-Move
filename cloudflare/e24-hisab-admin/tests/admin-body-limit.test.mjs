@@ -53,3 +53,21 @@ test("Admin API maps oversized request bodies to HTTP 413", async () => {
   );
   assert.ok(source.includes('message === "REQUEST_BODY_TOO_LARGE" ? 413'));
 });
+
+test("accepts a valid numeric Content-Length header", async () => {
+  const request = new Request("https://admin.example.test/action", {
+    method: "POST",
+    headers: { "Content-Length": "11", "Content-Type": "application/json" },
+    body: '{"ok":true}'
+  });
+  assert.deepEqual(await readJsonBody(request, 1024), { ok: true });
+});
+
+test("rejects a non-numeric Content-Length header", async () => {
+  const request = new Request("https://admin.example.test/action", {
+    method: "POST",
+    headers: { "Content-Length": "unknown" },
+    body: "{}"
+  });
+  await assert.rejects(readJsonBody(request, 1024), { message: "REQUEST_BODY_TOO_LARGE" });
+});
