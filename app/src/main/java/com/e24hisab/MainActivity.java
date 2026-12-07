@@ -796,135 +796,182 @@ public class MainActivity extends FragmentActivity {
         if (biometricLockOverlay != null && biometricLockOverlay.getVisibility() == View.VISIBLE) return;
         shouldLockOnResume = true;
 
-        android.widget.LinearLayout screen = new android.widget.LinearLayout(this);
-        screen.setOrientation(android.widget.LinearLayout.VERTICAL);
-        screen.setGravity(Gravity.CENTER_HORIZONTAL);
-        screen.setPadding(pinDp(26), pinDp(42), pinDp(26), pinDp(24));
-        screen.setBackgroundColor(Color.rgb(0, 105, 52));
+        // Match the clean, warm login layout from the user's Nagad reference,
+        // while keeping E24 Hisab branding and the existing PIN security flow.
+        final int ink = Color.rgb(45, 43, 42);
+        final int muted = Color.rgb(126, 119, 115);
+        final int green = Color.rgb(0, 125, 62);
+        final int red = Color.rgb(238, 45, 49);
+        final int paper = Color.rgb(251, 249, 246);
+
+        getWindow().setStatusBarColor(Color.rgb(250, 226, 218));
+        if (statusBarBackground != null) statusBarBackground.setBackgroundColor(Color.rgb(250, 226, 218));
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            android.view.WindowInsetsController controller = getWindow().getInsetsController();
+            if (controller != null) controller.setSystemBarsAppearance(
+                android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS,
+                android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS);
+        } else {
+            getWindow().getDecorView().setSystemUiVisibility(
+                getWindow().getDecorView().getSystemUiVisibility() | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+        }
+        if (navigationBarBackground != null) navigationBarBackground.setBackgroundColor(paper);
+        getWindow().setNavigationBarColor(paper);
+
+        android.widget.FrameLayout screen = new android.widget.FrameLayout(this);
+        android.graphics.drawable.GradientDrawable backdrop =
+            new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                new int[] { Color.rgb(250, 218, 211), Color.rgb(255, 248, 239), paper });
+        screen.setBackground(backdrop);
+
+        android.widget.LinearLayout content = new android.widget.LinearLayout(this);
+        content.setOrientation(android.widget.LinearLayout.VERTICAL);
+        content.setPadding(pinDp(24), pinDp(24), pinDp(24), pinDp(18));
+        android.widget.FrameLayout.LayoutParams contentParams = new android.widget.FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT);
+        screen.addView(content, contentParams);
 
         android.widget.LinearLayout brand = new android.widget.LinearLayout(this);
-        brand.setGravity(Gravity.CENTER);
         brand.setOrientation(android.widget.LinearLayout.HORIZONTAL);
-        android.widget.TextView mark = pinText("E", 22, Color.rgb(0, 105, 52), true);
-        mark.setBackground(pinShape(Color.WHITE, 14, Color.TRANSPARENT, 0));
-        brand.addView(mark, new android.widget.LinearLayout.LayoutParams(pinDp(42), pinDp(42)));
-        android.widget.TextView brandName = pinText("E24 HISAB", 19, Color.WHITE, true);
-        brandName.setPadding(pinDp(10), 0, 0, 0);
-        brand.addView(brandName);
-        screen.addView(brand);
+        brand.setGravity(Gravity.CENTER_VERTICAL);
+        brand.setPadding(0, pinDp(42), 0, pinDp(34));
+        android.widget.TextView brandMark = pinText("E24", 24, Color.WHITE, true);
+        brandMark.setBackground(pinShape(red, 15, Color.TRANSPARENT, 0));
+        brand.addView(brandMark, new android.widget.LinearLayout.LayoutParams(pinDp(66), pinDp(58)));
+        android.widget.LinearLayout brandWords = new android.widget.LinearLayout(this);
+        brandWords.setOrientation(android.widget.LinearLayout.VERTICAL);
+        brandWords.setPadding(pinDp(12), 0, 0, 0);
+        android.widget.TextView brandName = pinText("E24 HISAB", 25, red, true);
+        brandName.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        brandWords.addView(brandName);
+        android.widget.TextView brandTag = pinText("আপনার হিসাব, আপনার নিয়ন্ত্রণে", 12, ink, false);
+        brandTag.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        brandWords.addView(brandTag);
+        brand.addView(brandWords);
+        content.addView(brand);
 
-        android.widget.TextView secure = pinText("আপনার হিসাব এখন সুরক্ষিত", 13, Color.rgb(220, 242, 228), false);
-        secure.setPadding(0, pinDp(12), 0, pinDp(28));
-        screen.addView(secure);
+        android.widget.TextView accountTitle = pinText("E24 Hisab অ্যাকাউন্ট", 19, ink, true);
+        accountTitle.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        android.widget.LinearLayout.LayoutParams titleParams = new android.widget.LinearLayout.LayoutParams(-1, -2);
+        titleParams.topMargin = pinDp(8);
+        content.addView(accountTitle, titleParams);
 
-        android.widget.LinearLayout card = new android.widget.LinearLayout(this);
-        card.setOrientation(android.widget.LinearLayout.VERTICAL);
-        card.setGravity(Gravity.CENTER_HORIZONTAL);
-        card.setPadding(pinDp(22), pinDp(24), pinDp(22), pinDp(18));
-        card.setBackground(pinShape(Color.WHITE, 26, Color.TRANSPARENT, 0));
-        card.setElevation(pinDp(8));
-        android.widget.LinearLayout.LayoutParams cardParams = new android.widget.LinearLayout.LayoutParams(-1, -2);
-        cardParams.bottomMargin = pinDp(20);
+        android.widget.TextView accountSubtitle = pinText("আপনার ৪ সংখ্যার App PIN লিখুন", 14, muted, false);
+        accountSubtitle.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        accountSubtitle.setPadding(0, pinDp(7), 0, pinDp(16));
+        content.addView(accountSubtitle);
 
-        android.widget.TextView title = pinText("PIN দিয়ে আনলক করুন", 21, Color.rgb(29, 43, 35), true);
-        card.addView(title);
-        android.widget.TextView subtitle = pinText("আপনার ৪ সংখ্যার গোপন PIN লিখুন", 13, Color.rgb(112, 124, 116), false);
-        subtitle.setPadding(0, pinDp(7), 0, pinDp(20));
-        card.addView(subtitle);
+        android.widget.FrameLayout pinField = new android.widget.FrameLayout(this);
+        pinField.setBackground(pinShape(Color.WHITE, 17, Color.rgb(226, 218, 211), 1));
+        android.widget.TextView lockIcon = pinText("▣", 24, Color.rgb(133, 135, 133), true);
+        android.widget.FrameLayout.LayoutParams lockParams = new android.widget.FrameLayout.LayoutParams(
+            pinDp(54), FrameLayout.LayoutParams.MATCH_PARENT, Gravity.START | Gravity.CENTER_VERTICAL);
+        pinField.addView(lockIcon, lockParams);
 
-        android.widget.TextView errorText = pinText("", 12, Color.rgb(190, 35, 35), false);
-        errorText.setPadding(0, pinDp(4), 0, pinDp(8));
-        android.widget.EditText hiddenPin = new android.widget.EditText(this);
-        hiddenPin.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD);
-        hiddenPin.setFilters(new android.text.InputFilter[] { new android.text.InputFilter.LengthFilter(4) });
-        hiddenPin.setSingleLine(true);
-        hiddenPin.setVisibility(View.GONE);
-        card.addView(hiddenPin);
+        android.widget.EditText pinInput = new android.widget.EditText(this);
+        pinInput.setSingleLine(true);
+        pinInput.setTextSize(25);
+        pinInput.setTextColor(ink);
+        pinInput.setHintTextColor(Color.rgb(185, 177, 170));
+        pinInput.setHint("●   ●   ●   ●");
+        pinInput.setGravity(Gravity.CENTER);
+        pinInput.setInputType(android.text.InputType.TYPE_CLASS_NUMBER
+            | android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+        pinInput.setTransformationMethod(android.text.method.PasswordTransformationMethod.getInstance());
+        pinInput.setFilters(new android.text.InputFilter[] { new android.text.InputFilter.LengthFilter(4) });
+        pinInput.setBackgroundColor(Color.TRANSPARENT);
+        pinInput.setPadding(pinDp(48), 0, pinDp(16), 0);
+        android.widget.FrameLayout.LayoutParams inputParams = new android.widget.FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT);
+        pinField.addView(pinInput, inputParams);
+        android.widget.LinearLayout.LayoutParams pinFieldParams = new android.widget.LinearLayout.LayoutParams(
+            -1, pinDp(78));
+        pinFieldParams.bottomMargin = pinDp(14);
+        content.addView(pinField, pinFieldParams);
 
-        android.widget.TextView[] dots = new android.widget.TextView[4];
-        android.widget.LinearLayout dotRow = new android.widget.LinearLayout(this);
-        dotRow.setGravity(Gravity.CENTER);
-        for (int i = 0; i < 4; i++) {
-            dots[i] = pinText("○", 25, Color.rgb(0, 125, 62), true);
-            android.widget.LinearLayout.LayoutParams dotParams = new android.widget.LinearLayout.LayoutParams(pinDp(42), pinDp(44));
-            dotParams.setMargins(pinDp(5), 0, pinDp(5), pinDp(10));
-            dotRow.addView(dots[i], dotParams);
-        }
-        card.addView(dotRow);
+        android.widget.TextView errorText = pinText(" ", 13, Color.rgb(190, 35, 35), false);
+        errorText.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        errorText.setMinHeight(pinDp(26));
+        content.addView(errorText);
 
-        Runnable refreshDots = () -> {
-            String value = hiddenPin.getText().toString();
-            for (int i = 0; i < dots.length; i++) {
-                dots[i].setText(i < value.length() ? "●" : "○");
-                dots[i].setTextColor(i < value.length() ? Color.rgb(0, 125, 62) : Color.rgb(177, 190, 181));
-            }
-        };
-        errorText.setText(" ");
-        card.addView(errorText);
+        android.widget.LinearLayout actions = new android.widget.LinearLayout(this);
+        actions.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        actions.setGravity(Gravity.CENTER_VERTICAL);
+        android.widget.Button login = new android.widget.Button(this);
+        login.setText("লগ ইন");
+        login.setAllCaps(false);
+        login.setTextSize(18);
+        login.setTypeface(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD);
+        login.setTextColor(Color.WHITE);
+        login.setEnabled(false);
+        login.setBackground(pinShape(Color.rgb(218, 213, 207), 17, Color.TRANSPARENT, 0));
+        android.widget.LinearLayout.LayoutParams loginParams = new android.widget.LinearLayout.LayoutParams(0, pinDp(76), 1f);
+        loginParams.rightMargin = pinDp(14);
+        actions.addView(login, loginParams);
 
-        android.widget.LinearLayout keypad = new android.widget.LinearLayout(this);
-        keypad.setOrientation(android.widget.LinearLayout.VERTICAL);
-        String[][] keys = {{"1","2","3"},{"4","5","6"},{"7","8","9"},{"⌫","0","✓"}};
-        for (String[] row : keys) {
-            android.widget.LinearLayout keyRow = new android.widget.LinearLayout(this);
-            keyRow.setGravity(Gravity.CENTER);
-            for (String key : row) {
-                android.widget.TextView keyButton = pinText(key, key.equals("✓") ? 22 : 21,
-                    key.equals("✓") ? Color.WHITE : Color.rgb(31, 48, 38), true);
-                keyButton.setBackground(pinShape(key.equals("✓") ? Color.rgb(0, 125, 62) : Color.rgb(246, 249, 247), 18, Color.rgb(232, 239, 234), 1));
-                keyButton.setClickable(true);
-                keyButton.setFocusable(true);
-                android.widget.LinearLayout.LayoutParams keyParams = new android.widget.LinearLayout.LayoutParams(0, pinDp(52), 1);
-                keyParams.setMargins(pinDp(5), pinDp(4), pinDp(5), pinDp(4));
-                keyRow.addView(keyButton, keyParams);
-                keyButton.setOnClickListener(v -> {
-                    String value = hiddenPin.getText().toString();
-                    if ("⌫".equals(key)) {
-                        if (!value.isEmpty()) hiddenPin.setText(value.substring(0, value.length() - 1));
-                    } else if ("✓".equals(key)) {
-                        if (verifyAppPinWithRateLimit(hiddenPin.getText().toString(), errorText)) {
-                            completeBiometricUnlock();
-                        } else {
-                            hiddenPin.setText("");
-                            refreshDots.run();
-                        }
-                    } else if (value.length() < 4) {
-                        hiddenPin.setText(value + key);
-                        if (hiddenPin.length() == 4) {
-                            if (verifyAppPinWithRateLimit(hiddenPin.getText().toString(), errorText)) {
-                                completeBiometricUnlock();
-                            } else {
-                                hiddenPin.setText("");
-                            }
-                        }
-                        refreshDots.run();
-                    }
-                });
-            }
-            keypad.addView(keyRow);
-        }
-        card.addView(keypad);
-        screen.addView(card, cardParams);
-
-        if (isBiometricLockAvailable() && getPreferences(MODE_PRIVATE).getBoolean(PREF_BIOMETRIC_LOCK, false)) {
-            android.widget.Button biometric = new android.widget.Button(this);
-            biometric.setText("◎   Fingerprint / Face দিয়ে প্রবেশ");
-            biometric.setAllCaps(false);
-            biometric.setTextColor(Color.WHITE);
-            biometric.setTextSize(14);
-            biometric.setBackground(pinShape(Color.rgb(0, 85, 42), 16, Color.rgb(117, 190, 145), 1));
+        android.widget.TextView biometric = pinText("◎", 35, Color.WHITE, true);
+        biometric.setBackground(pinShape(red, 17, Color.TRANSPARENT, 0));
+        biometric.setClickable(true);
+        biometric.setFocusable(true);
+        android.widget.LinearLayout.LayoutParams biometricParams = new android.widget.LinearLayout.LayoutParams(pinDp(76), pinDp(76));
+        actions.addView(biometric, biometricParams);
+        if (!isBiometricLockAvailable()
+                || !getPreferences(MODE_PRIVATE).getBoolean(PREF_BIOMETRIC_LOCK, false)) {
+            biometric.setVisibility(View.GONE);
+            loginParams.rightMargin = 0;
+        } else {
             biometric.setOnClickListener(v -> authenticateForAppUnlock());
-            screen.addView(biometric, new android.widget.LinearLayout.LayoutParams(-1, pinDp(52)));
+            biometric.setContentDescription("Fingerprint বা Face Unlock");
         }
-        android.widget.TextView footer = pinText("আপনার PIN কারও সাথে শেয়ার করবেন না", 12, Color.rgb(213, 237, 222), false);
-        footer.setPadding(0, pinDp(20), 0, 0);
-        screen.addView(footer);
+        content.addView(actions);
+
+        Runnable updateLoginState = () -> {
+            boolean ready = pinInput.getText() != null && pinInput.getText().length() == 4;
+            login.setEnabled(ready);
+            login.setBackground(pinShape(ready ? green : Color.rgb(226, 220, 214), 17, Color.TRANSPARENT, 0));
+            login.setTextColor(ready ? Color.WHITE : Color.rgb(145, 138, 132));
+        };
+        pinInput.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                errorText.setText(" ");
+                updateLoginState.run();
+            }
+            @Override public void afterTextChanged(android.text.Editable e) { }
+        });
+        login.setOnClickListener(v -> {
+            String entered = pinInput.getText() == null ? "" : pinInput.getText().toString();
+            if (verifyAppPinWithRateLimit(entered, errorText)) {
+                android.view.inputmethod.InputMethodManager imm =
+                    (android.view.inputmethod.InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+                if (imm != null) imm.hideSoftInputFromWindow(pinInput.getWindowToken(), 0);
+                completeBiometricUnlock();
+            } else {
+                pinInput.setText("");
+                pinInput.requestFocus();
+            }
+        });
+
+        android.widget.TextView safeNote = pinText("আপনার PIN গোপন রাখুন। কারও সঙ্গে শেয়ার করবেন না।", 12, muted, false);
+        safeNote.setGravity(Gravity.CENTER);
+        safeNote.setPadding(0, pinDp(20), 0, 0);
+        content.addView(safeNote);
+
+        android.widget.TextView footer = pinText("E24 HISAB  •  নিরাপদ লগইন", 12, muted, false);
+        footer.setGravity(Gravity.CENTER);
+        android.widget.FrameLayout.LayoutParams footerParams = new android.widget.FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, pinDp(48), Gravity.BOTTOM);
+        footerParams.leftMargin = pinDp(24);
+        footerParams.rightMargin = pinDp(24);
+        footerParams.bottomMargin = pinDp(12);
+        screen.addView(footer, footerParams);
 
         biometricLockOverlay = screen;
         rootLayout.addView(biometricLockOverlay, new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         biometricLockOverlay.setVisibility(View.VISIBLE);
-        refreshDots.run();
+        updateLoginState.run();
     }
 
     private boolean isBiometricLockAvailable() {
