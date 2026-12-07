@@ -62,6 +62,7 @@ function e24SetupSettings() {
     restore = document.getElementById("e24-restore-file"),
     photoInput = document.getElementById("e24-profile-photo-file");
   const biometricLock = document.getElementById("e24-settings-biometric-lock");
+  const appPinSetup = document.getElementById("e24-app-pin-setup");
   if (dark) {
     dark.checked = !!s.dark;
     dark.onchange = () => {
@@ -97,6 +98,23 @@ function e24SetupSettings() {
       showToast(biometricLock.checked
         ? "অ্যাপ থেকে বের হলে Biometric Lock চালু হবে"
         : "Biometric Lock বন্ধ করা হয়েছে");
+    };
+  }
+  if (appPinSetup) {
+    const nativeLock = window.AndroidBiometricLock;
+    const refreshPinLabel = () => {
+      if (nativeLock && nativeLock.hasPin()) appPinSetup.textContent = "App PIN পরিবর্তন করুন";
+      else appPinSetup.textContent = "৪ সংখ্যার App PIN সেট করুন";
+    };
+    refreshPinLabel();
+    appPinSetup.disabled = !nativeLock || typeof nativeLock.setupPin !== "function";
+    appPinSetup.onclick = () => {
+      if (!nativeLock || typeof nativeLock.setupPin !== "function") {
+        showToast("App PIN শুধু Android APK-তে ব্যবহার করা যাবে।");
+        return;
+      }
+      nativeLock.setupPin();
+      window.setTimeout(refreshPinLabel, 700);
     };
   }
   if (language) {
