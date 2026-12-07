@@ -647,7 +647,7 @@ public class MainActivity extends FragmentActivity {
         }
     }
 
-    private boolean verifyAppPinWithRateLimit(String pin, android.widget.TextView errorText) {
+    private boolean verifyAppPinWithRateLimit(String pin, android.widget.android.widget.TextView errorText) {
         android.content.SharedPreferences prefs = getPreferences(MODE_PRIVATE);
         long now = System.currentTimeMillis();
         long lockUntil = prefs.getLong(PREF_PIN_LOCK_UNTIL, 0L);
@@ -697,8 +697,8 @@ public class MainActivity extends FragmentActivity {
         return shape;
     }
 
-    private TextView pinText(String value, int size, int color, boolean bold) {
-        TextView view = new TextView(this);
+    private android.widget.TextView pinText(String value, int size, int color, boolean bold) {
+        android.widget.TextView view = new android.widget.TextView(this);
         view.setText(value);
         view.setTextSize(size);
         view.setTextColor(color);
@@ -714,7 +714,7 @@ public class MainActivity extends FragmentActivity {
         form.setPadding(pinDp(22), pinDp(12), pinDp(22), pinDp(8));
         form.setBackgroundColor(Color.WHITE);
 
-        TextView intro = pinText("আপনার E24 Hisab অ্যাকাউন্ট সুরক্ষিত রাখতে ৪ সংখ্যার PIN ব্যবহার করুন।", 14, Color.rgb(95, 108, 100), false);
+        android.widget.TextView intro = pinText("আপনার E24 Hisab অ্যাকাউন্ট সুরক্ষিত রাখতে ৪ সংখ্যার PIN ব্যবহার করুন।", 14, Color.rgb(95, 108, 100), false);
         intro.setGravity(Gravity.START);
         intro.setPadding(0, 0, 0, pinDp(14));
         form.addView(intro);
@@ -805,15 +805,15 @@ public class MainActivity extends FragmentActivity {
         android.widget.LinearLayout brand = new android.widget.LinearLayout(this);
         brand.setGravity(Gravity.CENTER);
         brand.setOrientation(android.widget.LinearLayout.HORIZONTAL);
-        TextView mark = pinText("E", 22, Color.rgb(0, 105, 52), true);
+        android.widget.TextView mark = pinText("E", 22, Color.rgb(0, 105, 52), true);
         mark.setBackground(pinShape(Color.WHITE, 14, Color.TRANSPARENT, 0));
         brand.addView(mark, new android.widget.LinearLayout.LayoutParams(pinDp(42), pinDp(42)));
-        TextView brandName = pinText("E24 HISAB", 19, Color.WHITE, true);
+        android.widget.TextView brandName = pinText("E24 HISAB", 19, Color.WHITE, true);
         brandName.setPadding(pinDp(10), 0, 0, 0);
         brand.addView(brandName);
         screen.addView(brand);
 
-        TextView secure = pinText("আপনার হিসাব এখন সুরক্ষিত", 13, Color.rgb(220, 242, 228), false);
+        android.widget.TextView secure = pinText("আপনার হিসাব এখন সুরক্ষিত", 13, Color.rgb(220, 242, 228), false);
         secure.setPadding(0, pinDp(12), 0, pinDp(28));
         screen.addView(secure);
 
@@ -826,13 +826,13 @@ public class MainActivity extends FragmentActivity {
         android.widget.LinearLayout.LayoutParams cardParams = new android.widget.LinearLayout.LayoutParams(-1, -2);
         cardParams.bottomMargin = pinDp(20);
 
-        TextView title = pinText("PIN দিয়ে আনলক করুন", 21, Color.rgb(29, 43, 35), true);
+        android.widget.TextView title = pinText("PIN দিয়ে আনলক করুন", 21, Color.rgb(29, 43, 35), true);
         card.addView(title);
-        TextView subtitle = pinText("আপনার ৪ সংখ্যার গোপন PIN লিখুন", 13, Color.rgb(112, 124, 116), false);
+        android.widget.TextView subtitle = pinText("আপনার ৪ সংখ্যার গোপন PIN লিখুন", 13, Color.rgb(112, 124, 116), false);
         subtitle.setPadding(0, pinDp(7), 0, pinDp(20));
         card.addView(subtitle);
 
-        TextView errorText = pinText("", 12, Color.rgb(190, 35, 35), false);
+        android.widget.TextView errorText = pinText("", 12, Color.rgb(190, 35, 35), false);
         errorText.setPadding(0, pinDp(4), 0, pinDp(8));
         android.widget.EditText hiddenPin = new android.widget.EditText(this);
         hiddenPin.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD);
@@ -841,7 +841,7 @@ public class MainActivity extends FragmentActivity {
         hiddenPin.setVisibility(View.GONE);
         card.addView(hiddenPin);
 
-        TextView[] dots = new TextView[4];
+        android.widget.TextView[] dots = new android.widget.TextView[4];
         android.widget.LinearLayout dotRow = new android.widget.LinearLayout(this);
         dotRow.setGravity(Gravity.CENTER);
         for (int i = 0; i < 4; i++) {
@@ -869,7 +869,7 @@ public class MainActivity extends FragmentActivity {
             android.widget.LinearLayout keyRow = new android.widget.LinearLayout(this);
             keyRow.setGravity(Gravity.CENTER);
             for (String key : row) {
-                android.widget.TextView keyButton = pinText(key, key.equals("✓") ? 22 : 21,
+                android.widget.android.widget.TextView keyButton = pinText(key, key.equals("✓") ? 22 : 21,
                     key.equals("✓") ? Color.WHITE : Color.rgb(31, 48, 38), true);
                 keyButton.setBackground(pinShape(key.equals("✓") ? Color.rgb(0, 125, 62) : Color.rgb(246, 249, 247), 18, Color.rgb(232, 239, 234), 1));
                 keyButton.setClickable(true);
@@ -916,7 +916,7 @@ public class MainActivity extends FragmentActivity {
             biometric.setOnClickListener(v -> authenticateForAppUnlock());
             screen.addView(biometric, new android.widget.LinearLayout.LayoutParams(-1, pinDp(52)));
         }
-        TextView footer = pinText("আপনার PIN কারও সাথে শেয়ার করবেন না", 12, Color.rgb(213, 237, 222), false);
+        android.widget.TextView footer = pinText("আপনার PIN কারও সাথে শেয়ার করবেন না", 12, Color.rgb(213, 237, 222), false);
         footer.setPadding(0, pinDp(20), 0, 0);
         screen.addView(footer);
 
@@ -946,13 +946,13 @@ public class MainActivity extends FragmentActivity {
             panel.setGravity(Gravity.CENTER);
             panel.setPadding(32, 32, 32, 32);
             panel.setBackgroundColor(Color.rgb(248, 249, 250));
-            android.widget.TextView title = new android.widget.TextView(this);
+            android.widget.android.widget.TextView title = new android.widget.android.widget.TextView(this);
             title.setText("E24 Hisab লক করা আছে");
             title.setTextColor(Color.rgb(0, 96, 42));
             title.setTextSize(22);
             title.setGravity(Gravity.CENTER);
             title.setTypeface(null, android.graphics.Typeface.BOLD);
-            android.widget.TextView subtitle = new android.widget.TextView(this);
+            android.widget.android.widget.TextView subtitle = new android.widget.android.widget.TextView(this);
             subtitle.setText("Fingerprint / Face Unlock দিয়ে প্রবেশ করুন");
             subtitle.setTextColor(Color.rgb(70, 80, 74));
             subtitle.setTextSize(14);
