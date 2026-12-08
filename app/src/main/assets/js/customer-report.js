@@ -139,14 +139,25 @@
     };
 
     const share = async (text) => {
+      const title = (String(window.e24OrgName || "").trim() || "E24 Hisab") + " রিপোর্ট";
+
+      // Android WebView does not consistently expose navigator.share; use the native chooser.
+      if (window.AndroidShare && typeof window.AndroidShare.shareText === "function") {
+        try {
+          window.AndroidShare.shareText(title, text);
+          return;
+        } catch (_) {}
+      }
+
       if (navigator.share) {
         try {
-          await navigator.share({ title: (String(window.e24OrgName || "").trim() || "E24 Hisab") + " রিপোর্ট", text });
+          await navigator.share({ title, text });
           return;
         } catch (error) {
           if (error && error.name === "AbortError") return;
         }
       }
+
       if (navigator.clipboard && navigator.clipboard.writeText) {
         try {
           await navigator.clipboard.writeText(text);
