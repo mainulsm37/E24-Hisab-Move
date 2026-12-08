@@ -442,6 +442,7 @@ public class MainActivity extends FragmentActivity {
     private void installAppJavascriptInterfaces() {
         if (webView == null) return;
         webView.addJavascriptInterface(new AndroidPrintBridge(this, webView), "AndroidPrint");
+        webView.addJavascriptInterface(new AndroidShareBridge(this), "AndroidShare");
         webView.addJavascriptInterface(new AndroidContactsBridge(this), "AndroidContacts");
         webView.addJavascriptInterface(new AndroidBackupBridge(this), "AndroidBackup");
         webView.addJavascriptInterface(new AndroidNavBarBridge(this), "AndroidNavBar");
@@ -1658,6 +1659,25 @@ public class MainActivity extends FragmentActivity {
         @JavascriptInterface
         public void pickPhoneNumber(String target) {
             activity.runOnUiThread(() -> activity.openPhoneBook(target));
+        }
+    }
+
+    public static class AndroidShareBridge {
+        private final Activity activity;
+        AndroidShareBridge(Activity activity) { this.activity = activity; }
+
+        @JavascriptInterface
+        public void shareText(String title, String text) {
+            final String safeTitle = title == null || title.trim().isEmpty() ? "E24 Hisab" : title;
+            final String safeText = text == null ? "" : text;
+            activity.runOnUiThread(() -> {
+                Intent sendIntent = new Intent(Intent.ACTION_SEND);
+                sendIntent.setType("text/plain");
+                sendIntent.putExtra(Intent.EXTRA_SUBJECT, safeTitle);
+                sendIntent.putExtra(Intent.EXTRA_TITLE, safeTitle);
+                sendIntent.putExtra(Intent.EXTRA_TEXT, safeText);
+                activity.startActivity(Intent.createChooser(sendIntent, "শেয়ার করুন"));
+            });
         }
     }
 
