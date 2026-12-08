@@ -1667,17 +1667,25 @@ public class MainActivity extends FragmentActivity {
         AndroidShareBridge(Activity activity) { this.activity = activity; }
 
         @JavascriptInterface
-        public void shareText(String title, String text) {
-            final String safeTitle = title == null || title.trim().isEmpty() ? "E24 Hisab" : title;
+        public void copyText(String text, String message) {
             final String safeText = text == null ? "" : text;
+            final String safeMessage = message == null || message.trim().isEmpty() ? "কপি হয়েছে" : message;
             activity.runOnUiThread(() -> {
-                Intent sendIntent = new Intent(Intent.ACTION_SEND);
-                sendIntent.setType("text/plain");
-                sendIntent.putExtra(Intent.EXTRA_SUBJECT, safeTitle);
-                sendIntent.putExtra(Intent.EXTRA_TITLE, safeTitle);
-                sendIntent.putExtra(Intent.EXTRA_TEXT, safeText);
-                activity.startActivity(Intent.createChooser(sendIntent, "শেয়ার করুন"));
+                try {
+                    android.content.ClipboardManager clipboard =
+                        (android.content.ClipboardManager) activity.getSystemService(Activity.CLIPBOARD_SERVICE);
+                    if (clipboard == null) throw new IllegalStateException("Clipboard unavailable");
+                    clipboard.setPrimaryClip(android.content.ClipData.newPlainText("E24 Hisab", safeText));
+                    android.widget.Toast.makeText(activity, safeMessage, android.widget.Toast.LENGTH_SHORT).show();
+                } catch (Exception error) {
+                    android.widget.Toast.makeText(activity, "কপি করা যায়নি", android.widget.Toast.LENGTH_SHORT).show();
+                }
             });
+        }
+
+        @JavascriptInterface
+        public void shareText(String title, String text) {
+            shareToApp("share", title, text, "");
         }
 
         @JavascriptInterface
@@ -1687,6 +1695,11 @@ public class MainActivity extends FragmentActivity {
             final String safeText = text == null ? "" : text;
             final String safePhone = phone == null ? "" : phone.replaceAll("[^0-9+]", "");
             activity.runOnUiThread(() -> {
+                Intent sendIntent = new Intent(Intent.ACTION_SEND);
+                sendIntent.setType("text/plain");
+                sendIntent.putExtra(Intent.EXTRA_SUBJECT, safeTitle);
+                sendIntent.putExtra(Intent.EXTRA_TITLE, safeTitle);
+                sendIntent.putExtra(Intent.EXTRA_TEXT, safeText);
                 try {
                     if ("sms".equals(safeTarget)) {
                         Intent smsIntent = new Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:" + safePhone));
@@ -1694,20 +1707,24 @@ public class MainActivity extends FragmentActivity {
                         activity.startActivity(smsIntent);
                         return;
                     }
-                    Intent sendIntent = new Intent(Intent.ACTION_SEND);
-                    sendIntent.setType("text/plain");
-                    sendIntent.putExtra(Intent.EXTRA_SUBJECT, safeTitle);
-                    sendIntent.putExtra(Intent.EXTRA_TITLE, safeTitle);
-                    sendIntent.putExtra(Intent.EXTRA_TEXT, safeText);
                     if ("whatsapp".equals(safeTarget)) sendIntent.setPackage("com.whatsapp");
                     else if ("messenger".equals(safeTarget)) sendIntent.setPackage("com.facebook.orca");
-                    activity.startActivity(sendIntent);
+                    if ("share".equals(safeTarget)) {
+                        activity.startActivity(Intent.createChooser(sendIntent, "শেয়ার করুন"));
+                    } else {
+                        try {
+                            activity.startActivity(sendIntent);
+                        } catch (Exception noTargetApp) {
+                            // If the requested app is unavailable, show Android's chooser instead.
+                            activity.startActivity(Intent.createChooser(
+                                new Intent(Intent.ACTION_SEND).setType("text/plain")
+                                    .putExtra(Intent.EXTRA_TEXT, safeText),
+                                "অন্য অ্যাপে শেয়ার করুন"
+                            ));
+                        }
+                    }
                 } catch (Exception error) {
-                    Intent fallback = new Intent(Intent.ACTION_SEND);
-                    fallback.setType("text/plain");
-                    fallback.putExtra(Intent.EXTRA_TEXT, safeText);
-                    try { activity.startActivity(Intent.createChooser(fallback, "শেয়ার করুন")); }
-                    catch (Exception ignored) { }
+                    android.widget.Toast.makeText(activity, "শেয়ার অপশন খোলা যায়নি", android.widget.Toast.LENGTH_SHORT).show();
                 }
             });
         }
