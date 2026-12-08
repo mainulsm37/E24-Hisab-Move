@@ -1702,17 +1702,11 @@ public class MainActivity extends FragmentActivity {
                 sendIntent.putExtra(Intent.EXTRA_TEXT, safeText);
                 try {
                     if ("sms".equals(safeTarget)) {
-                        Intent smsIntent = new Intent(Intent.ACTION_SENDTO, Uri.fromParts("smsto", safePhone, null));
+                        Uri smsUri = Uri.parse("smsto:" + safePhone + "?body=" + Uri.encode(safeText));
+                        Intent smsIntent = new Intent(Intent.ACTION_SENDTO, smsUri);
                         smsIntent.putExtra("sms_body", safeText);
                         smsIntent.putExtra(Intent.EXTRA_TEXT, safeText);
-                        try {
-                            activity.startActivity(smsIntent);
-                        } catch (Exception noSmsApp) {
-                            Intent fallbackSms = new Intent(Intent.ACTION_SEND);
-                            fallbackSms.setType("text/plain");
-                            fallbackSms.putExtra(Intent.EXTRA_TEXT, safeText);
-                            activity.startActivity(Intent.createChooser(fallbackSms, "SMS বা অন্য অ্যাপে শেয়ার করুন"));
-                        }
+                        activity.startActivity(smsIntent);
                         return;
                     }
                     if ("whatsapp".equals(safeTarget)) sendIntent.setPackage("com.whatsapp");
