@@ -759,9 +759,15 @@ function printLedger() {
     actions.style.cssText = "display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px";
     const encoded = encodeURIComponent(shareText);
     const copy = (message) => {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(shareText).then(() => showToast(message)).catch(() => showToast("কপি করা যায়নি"));
-      } else showToast("এই ডিভাইসে কপি সুবিধা পাওয়া যাচ্ছে না");
+      try {
+        if (window.AndroidShare && typeof window.AndroidShare.copyText === "function") {
+          window.AndroidShare.copyText(shareText, message);
+          return;
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(shareText).then(() => showToast(message)).catch(() => showToast("কপি করা যায়নি"));
+        } else showToast("এই ডিভাইসে কপি সুবিধা পাওয়া যাচ্ছে না");
+      } catch (_) { showToast("কপি করা যায়নি"); }
     };
     const makeShare = (label, color, background, svg, callback) => {
       const button = document.createElement("button");
@@ -781,17 +787,23 @@ function printLedger() {
     actions.append(
       makeShare("মেসেজ", "#536579", "#edf1f5", iconSvg('<rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>'), () => copy("মেসেজ কপি হয়েছে")),
       makeShare("SMS", "#1877f2", "#eaf2ff", iconSvg('<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/>'), () => {
-        if (window.AndroidShare && typeof window.AndroidShare.shareToApp === "function") window.AndroidShare.shareToApp("sms", "লেনদেনের তথ্য", shareText, String(item.phone || ""));
-        else window.location.href = "sms:" + String(item.phone || "") + "?body=" + encoded;
+        try {
+          if (window.AndroidShare && typeof window.AndroidShare.shareToApp === "function") window.AndroidShare.shareToApp("sms", "লেনদেনের তথ্য", shareText, String(item.phone || ""));
+          else window.location.href = "sms:" + String(item.phone || "") + "?body=" + encoded;
+        } catch (_) { showToast("SMS অ্যাপ খোলা যায়নি"); }
       }),
       makeShare("WhatsApp", "#20a464", "#e8f8ef", iconSvg('<path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.7A8.5 8.5 0 1 1 20.5 11.5z"/><path d="M8.5 8.5c.5 3 2 4.5 5 5.5l1.5-1.5 2 1c-.3 2-1.5 2.5-3 2.5-3.5-.5-6.5-3.5-7-7 0-1.5.5-2.7 2.5-3l1 2z"/>'), () => {
-        if (window.AndroidShare && typeof window.AndroidShare.shareToApp === "function") window.AndroidShare.shareToApp("whatsapp", "লেনদেনের তথ্য", shareText, "");
-        else window.location.href = "https://wa.me/?text=" + encoded;
+        try {
+          if (window.AndroidShare && typeof window.AndroidShare.shareToApp === "function") window.AndroidShare.shareToApp("whatsapp", "লেনদেনের তথ্য", shareText, "");
+          else window.location.href = "https://wa.me/?text=" + encoded;
+        } catch (_) { showToast("WhatsApp শেয়ার খোলা যায়নি"); }
       }),
       makeShare("Messenger", "#0866ff", "#eaf1ff", iconSvg('<path d="M12 3C6.9 3 3 6.7 3 11.3c0 2.6 1.3 4.9 3.4 6.4V21l3.1-1.7c.8.2 1.6.3 2.5.3 5.1 0 9-3.7 9-8.3S17.1 3 12 3z"/><path d="m7.5 13.5 3-3 2.3 1.8 3.7-3-3 3-2.3-1.8z"/>'), () => {
-        if (window.AndroidShare && typeof window.AndroidShare.shareToApp === "function") window.AndroidShare.shareToApp("messenger", "লেনদেনের তথ্য", shareText, "");
-        else if (navigator.share) navigator.share({ title: "লেনদেনের তথ্য", text: shareText }).catch(() => {});
-        else copy("লেনদেনের তথ্য কপি হয়েছে");
+        try {
+          if (window.AndroidShare && typeof window.AndroidShare.shareToApp === "function") window.AndroidShare.shareToApp("messenger", "লেনদেনের তথ্য", shareText, "");
+          else if (navigator.share) navigator.share({ title: "লেনদেনের তথ্য", text: shareText }).catch(() => showToast("Messenger শেয়ার খোলা যায়নি"));
+          else copy("লেনদেনের তথ্য কপি হয়েছে");
+        } catch (_) { showToast("Messenger শেয়ার খোলা যায়নি"); }
       })
     );
     shareSection.append(shareTitle, actions);
