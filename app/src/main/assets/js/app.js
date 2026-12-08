@@ -780,12 +780,18 @@ function printLedger() {
     const iconSvg = (paths) => '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
     actions.append(
       makeShare("মেসেজ", "#536579", "#edf1f5", iconSvg('<rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>'), () => copy("মেসেজ কপি হয়েছে")),
-      makeShare("SMS", "#1877f2", "#eaf2ff", iconSvg('<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/>'), () => { window.location.href = "sms:?body=" + encoded; }),
-      makeShare("WhatsApp", "#20a464", "#e8f8ef", iconSvg('<path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.7A8.5 8.5 0 1 1 20.5 11.5z"/><path d="M8.5 8.5c.5 3 2 4.5 5 5.5l1.5-1.5 2 1c-.3 2-1.5 2.5-3 2.5-3.5-.5-6.5-3.5-7-7 0-1.5.5-2.7 2.5-3l1 2z"/>'), () => window.open("https://wa.me/?text=" + encoded, "_blank")),
+      makeShare("SMS", "#1877f2", "#eaf2ff", iconSvg('<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/>'), () => {
+        if (window.AndroidShare && typeof window.AndroidShare.shareToApp === "function") window.AndroidShare.shareToApp("sms", "লেনদেনের তথ্য", shareText, String(item.phone || ""));
+        else window.location.href = "sms:" + String(item.phone || "") + "?body=" + encoded;
+      }),
+      makeShare("WhatsApp", "#20a464", "#e8f8ef", iconSvg('<path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.7A8.5 8.5 0 1 1 20.5 11.5z"/><path d="M8.5 8.5c.5 3 2 4.5 5 5.5l1.5-1.5 2 1c-.3 2-1.5 2.5-3 2.5-3.5-.5-6.5-3.5-7-7 0-1.5.5-2.7 2.5-3l1 2z"/>'), () => {
+        if (window.AndroidShare && typeof window.AndroidShare.shareToApp === "function") window.AndroidShare.shareToApp("whatsapp", "লেনদেনের তথ্য", shareText, "");
+        else window.location.href = "https://wa.me/?text=" + encoded;
+      }),
       makeShare("Messenger", "#0866ff", "#eaf1ff", iconSvg('<path d="M12 3C6.9 3 3 6.7 3 11.3c0 2.6 1.3 4.9 3.4 6.4V21l3.1-1.7c.8.2 1.6.3 2.5.3 5.1 0 9-3.7 9-8.3S17.1 3 12 3z"/><path d="m7.5 13.5 3-3 2.3 1.8 3.7-3-3 3-2.3-1.8z"/>'), () => {
-        const messengerUrl = "fb-messenger://share?link=" + encodeURIComponent("https://mainulsm37.github.io/E24-Hisab-Move/");
-        window.location.href = messengerUrl;
-        setTimeout(() => window.open("https://www.facebook.com/messages/", "_blank"), 700);
+        if (window.AndroidShare && typeof window.AndroidShare.shareToApp === "function") window.AndroidShare.shareToApp("messenger", "লেনদেনের তথ্য", shareText, "");
+        else if (navigator.share) navigator.share({ title: "লেনদেনের তথ্য", text: shareText }).catch(() => {});
+        else copy("লেনদেনের তথ্য কপি হয়েছে");
       })
     );
     shareSection.append(shareTitle, actions);
