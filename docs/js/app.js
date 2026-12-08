@@ -686,13 +686,14 @@ function printLedger() {
     const receivedLabel = String(item.receivedLabel || paidInput?.placeholder || "নিলাম");
     const moneyText = (value) => "৳ " + Number(value || 0).toLocaleString("en-IN");
     const shareText = [
-      (String(window.e24OrgName || document.getElementById("e24-settings-organization")?.value || "").trim() || "E24 Hisab") + " — লেনদেনটি রেকর্ড করা হয়েছে।",
+      (String(window.e24OrgName || document.getElementById("e24-settings-organization")?.value || "").trim() || "E24 Hisab"),
+      "লেনদেনের বিবরণ: " + String(item.title || "লেনদেন রেকর্ড"),
       String(item.partyLabel || "গ্রাহক") + ": " + String(item.name || "—"),
       "মোবাইল: " + String(item.phone || "—"),
-      "পূর্বের পাওনা: " + moneyText(item.previousDue),
-      givenLabel + ": " + moneyText(given),
-      receivedLabel + ": " + moneyText(received),
-      "বর্তমান " + (isSupplier && Number(item.currentDue) < 0 ? "অগ্রিম জমা" : "পাওনা") + ": " + moneyText(Math.abs(Number(item.currentDue) || 0)),
+      "পূর্বের বকেয়া: " + moneyText(item.previousDue),
+      "মোট বিক্রি: " + moneyText(item.given != null ? item.given : (isReceipt ? 0 : (item.amount || given))),
+      "জমা: " + moneyText(item.received != null ? item.received : received),
+      "বর্তমান বকেয়া: " + moneyText(Math.abs(Number(item.currentDue) || 0)),
       "তারিখ: " + String(item.date || new Date().toLocaleDateString("bn-BD"))
     ].join("\n");
 
