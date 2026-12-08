@@ -115,8 +115,10 @@
   function makeShareText(customer, rows, totalGave, totalGot) {
     const name = customer && customer.name ? customer.name : "গ্রাহক";
     const due = totalGave - totalGot;
+    const organizationName = String(window.e24OrgName || "").trim() || "E24 Hisab";
     return [
       "লেনদেনের রিপোর্ট",
+      "প্রতিষ্ঠান: " + organizationName,
       "গ্রাহক: " + name,
       "মোট বিক্রি করলাম: " + totalGave.toLocaleString("bn-BD") + " টাকা",
       "মোট জমা নিলাম: " + totalGot.toLocaleString("bn-BD") + " টাকা",
