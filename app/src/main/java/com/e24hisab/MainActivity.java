@@ -1701,12 +1701,7 @@ public class MainActivity extends FragmentActivity {
                     sendIntent.putExtra(Intent.EXTRA_TEXT, safeText);
                     if ("whatsapp".equals(safeTarget)) sendIntent.setPackage("com.whatsapp");
                     else if ("messenger".equals(safeTarget)) sendIntent.setPackage("com.facebook.orca");
-                    if (sendIntent.resolveActivity(activity.getPackageManager()) != null) {
-                        activity.startActivity(sendIntent);
-                    } else {
-                        sendIntent.setPackage(null);
-                        activity.startActivity(Intent.createChooser(sendIntent, "শেয়ার করুন"));
-                    }
+                    activity.startActivity(sendIntent);
                 } catch (Exception error) {
                     Intent fallback = new Intent(Intent.ACTION_SEND);
                     fallback.setType("text/plain");
