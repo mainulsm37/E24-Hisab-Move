@@ -826,13 +826,23 @@ public class MainActivity extends FragmentActivity {
                 new int[] { Color.rgb(250, 218, 211), Color.rgb(255, 248, 239), paper });
         screen.setBackground(backdrop);
 
+        // Keep the lock screen usable on short displays and when the keyboard is open.
+        // The content can scroll on compact phones while remaining vertically balanced on tall screens.
+        android.widget.ScrollView lockScroll = new android.widget.ScrollView(this);
+        lockScroll.setFillViewport(true);
+        lockScroll.setClipToPadding(false);
+        lockScroll.setVerticalScrollBarEnabled(false);
+        android.widget.FrameLayout.LayoutParams scrollParams = new android.widget.FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT);
+        screen.addView(lockScroll, scrollParams);
+
         android.widget.LinearLayout content = new android.widget.LinearLayout(this);
         content.setOrientation(android.widget.LinearLayout.VERTICAL);
         content.setGravity(Gravity.CENTER_VERTICAL);
-        content.setPadding(pinDp(22), pinDp(12), pinDp(22), pinDp(56));
-        android.widget.FrameLayout.LayoutParams contentParams = new android.widget.FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT);
-        screen.addView(content, contentParams);
+        content.setPadding(pinDp(20), pinDp(10), pinDp(20), pinDp(54));
+        lockScroll.addView(content, new android.widget.ScrollView.LayoutParams(
+            android.widget.ScrollView.LayoutParams.MATCH_PARENT,
+            android.widget.ScrollView.LayoutParams.MATCH_PARENT));
 
         android.widget.LinearLayout brand = new android.widget.LinearLayout(this);
         brand.setOrientation(android.widget.LinearLayout.HORIZONTAL);
@@ -908,15 +918,15 @@ public class MainActivity extends FragmentActivity {
         login.setTextColor(Color.WHITE);
         login.setEnabled(false);
         login.setBackground(pinShape(Color.rgb(218, 213, 207), 17, Color.TRANSPARENT, 0));
-        android.widget.LinearLayout.LayoutParams loginParams = new android.widget.LinearLayout.LayoutParams(0, pinDp(60), 1f);
-        loginParams.rightMargin = pinDp(14);
+        android.widget.LinearLayout.LayoutParams loginParams = new android.widget.LinearLayout.LayoutParams(0, pinDp(56), 1f);
+        loginParams.rightMargin = pinDp(12);
         actions.addView(login, loginParams);
 
         android.widget.TextView biometric = pinText("◎", 28, Color.WHITE, true);
         biometric.setBackground(pinShape(red, 17, Color.TRANSPARENT, 0));
         biometric.setClickable(true);
         biometric.setFocusable(true);
-        android.widget.LinearLayout.LayoutParams biometricParams = new android.widget.LinearLayout.LayoutParams(pinDp(76), pinDp(76));
+        android.widget.LinearLayout.LayoutParams biometricParams = new android.widget.LinearLayout.LayoutParams(pinDp(64), pinDp(64));
         actions.addView(biometric, biometricParams);
         if (!isBiometricLockAvailable()
                 || !getPreferences(MODE_PRIVATE).getBoolean(PREF_BIOMETRIC_LOCK, false)) {
@@ -925,6 +935,8 @@ public class MainActivity extends FragmentActivity {
         } else {
             biometric.setOnClickListener(v -> authenticateForAppUnlock());
             biometric.setContentDescription("Fingerprint বা Face Unlock");
+            biometric.setText("☝");
+            biometric.setTextSize(25);
         }
         content.addView(actions);
 
