@@ -764,9 +764,21 @@ function printLedger() {
           window.AndroidShare.copyText(shareText, message);
           return;
         }
+        const fallbackCopy = () => {
+          const field = document.createElement("textarea");
+          field.value = shareText;
+          field.setAttribute("readonly", "");
+          field.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0";
+          document.body.appendChild(field);
+          field.select();
+          let copied = false;
+          try { copied = document.execCommand("copy"); } catch (_) {}
+          field.remove();
+          showToast(copied ? message : "কপি করা যায়নি");
+        };
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(shareText).then(() => showToast(message)).catch(() => showToast("কপি করা যায়নি"));
-        } else showToast("এই ডিভাইসে কপি সুবিধা পাওয়া যাচ্ছে না");
+          navigator.clipboard.writeText(shareText).then(() => showToast(message)).catch(fallbackCopy);
+        } else fallbackCopy();
       } catch (_) { showToast("কপি করা যায়নি"); }
     };
     const makeShare = (label, color, background, svg, callback) => {
