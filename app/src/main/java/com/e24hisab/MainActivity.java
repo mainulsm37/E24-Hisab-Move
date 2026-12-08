@@ -1679,6 +1679,43 @@ public class MainActivity extends FragmentActivity {
                 activity.startActivity(Intent.createChooser(sendIntent, "শেয়ার করুন"));
             });
         }
+
+        @JavascriptInterface
+        public void shareToApp(String target, String title, String text, String phone) {
+            final String safeTarget = target == null ? "" : target.trim().toLowerCase(java.util.Locale.ROOT);
+            final String safeTitle = title == null || title.trim().isEmpty() ? "E24 Hisab" : title;
+            final String safeText = text == null ? "" : text;
+            final String safePhone = phone == null ? "" : phone.replaceAll("[^0-9+]", "");
+            activity.runOnUiThread(() -> {
+                try {
+                    if ("sms".equals(safeTarget)) {
+                        Intent smsIntent = new Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:" + safePhone));
+                        smsIntent.putExtra("sms_body", safeText);
+                        activity.startActivity(smsIntent);
+                        return;
+                    }
+                    Intent sendIntent = new Intent(Intent.ACTION_SEND);
+                    sendIntent.setType("text/plain");
+                    sendIntent.putExtra(Intent.EXTRA_SUBJECT, safeTitle);
+                    sendIntent.putExtra(Intent.EXTRA_TITLE, safeTitle);
+                    sendIntent.putExtra(Intent.EXTRA_TEXT, safeText);
+                    if ("whatsapp".equals(safeTarget)) sendIntent.setPackage("com.whatsapp");
+                    else if ("messenger".equals(safeTarget)) sendIntent.setPackage("com.facebook.orca");
+                    if (sendIntent.resolveActivity(activity.getPackageManager()) != null) {
+                        activity.startActivity(sendIntent);
+                    } else {
+                        sendIntent.setPackage(null);
+                        activity.startActivity(Intent.createChooser(sendIntent, "শেয়ার করুন"));
+                    }
+                } catch (Exception error) {
+                    Intent fallback = new Intent(Intent.ACTION_SEND);
+                    fallback.setType("text/plain");
+                    fallback.putExtra(Intent.EXTRA_TEXT, safeText);
+                    try { activity.startActivity(Intent.createChooser(fallback, "শেয়ার করুন")); }
+                    catch (Exception ignored) { }
+                }
+            });
+        }
     }
 
     public static class AndroidPrintBridge {
