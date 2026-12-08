@@ -689,7 +689,6 @@ function printLedger() {
       (String(window.e24OrgName || document.getElementById("e24-settings-organization")?.value || "").trim() || "E24 Hisab"),
       "লেনদেনের বিবরণ: " + String(item.title || "লেনদেন রেকর্ড"),
       String(item.partyLabel || "গ্রাহক") + ": " + String(item.name || "—"),
-      "মোবাইল: " + String(item.phone || "—"),
       "পূর্বের বকেয়া: " + moneyText(item.previousDue),
       "মোট বিক্রি: " + moneyText(item.given != null ? item.given : (isReceipt ? 0 : (item.amount || given))),
       "জমা: " + moneyText(item.received != null ? item.received : received),
