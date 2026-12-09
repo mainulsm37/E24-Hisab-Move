@@ -792,6 +792,46 @@ public class MainActivity extends FragmentActivity {
         dialog.show();
     }
 
+    private class FingerprintSensorView extends View {
+        private final android.graphics.Paint stroke = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        FingerprintSensorView(Context context) {
+            super(context);
+            stroke.setColor(Color.rgb(0, 125, 62));
+            stroke.setStyle(android.graphics.Paint.Style.STROKE);
+            stroke.setStrokeCap(android.graphics.Paint.Cap.ROUND);
+            stroke.setStrokeJoin(android.graphics.Paint.Join.ROUND);
+            stroke.setStrokeWidth(pinDp(2.4f));
+        }
+        @Override protected void onDraw(android.graphics.Canvas canvas) {
+            super.onDraw(canvas);
+            float cx = getWidth() / 2f, cy = getHeight() / 2f;
+            float unit = Math.min(getWidth(), getHeight()) / 100f;
+            canvas.save();
+            canvas.translate(cx - 50f * unit, cy - 50f * unit);
+            canvas.scale(unit, unit);
+            android.graphics.Path p = new android.graphics.Path();
+            p.moveTo(29, 43); p.cubicTo(29, 14, 71, 14, 71, 43);
+            canvas.drawPath(p, stroke);
+            p.reset(); p.moveTo(21, 48); p.cubicTo(19, 10, 81, 10, 79, 48);
+            canvas.drawPath(p, stroke);
+            p.reset(); p.moveTo(37, 43); p.cubicTo(37, 32, 63, 32, 63, 43);
+            canvas.drawPath(p, stroke);
+            p.reset(); p.moveTo(29, 52); p.cubicTo(29, 68, 25, 77, 20, 84);
+            canvas.drawPath(p, stroke);
+            p.reset(); p.moveTo(39, 51); p.cubicTo(39, 66, 35, 79, 31, 87);
+            canvas.drawPath(p, stroke);
+            p.reset(); p.moveTo(50, 50); p.cubicTo(50, 67, 48, 80, 45, 89);
+            canvas.drawPath(p, stroke);
+            p.reset(); p.moveTo(61, 51); p.cubicTo(61, 66, 65, 79, 69, 87);
+            canvas.drawPath(p, stroke);
+            p.reset(); p.moveTo(71, 52); p.cubicTo(71, 68, 75, 77, 80, 84);
+            canvas.drawPath(p, stroke);
+            p.reset(); p.moveTo(50, 59); p.cubicTo(50, 70, 52, 80, 55, 89);
+            canvas.drawPath(p, stroke);
+            canvas.restore();
+        }
+    }
+
     private void showPinLock() {
         if (!hasAppPin() || rootLayout == null || webView == null) return;
         if (biometricLockOverlay != null && biometricLockOverlay.getVisibility() == View.VISIBLE) return;
@@ -874,6 +914,59 @@ public class MainActivity extends FragmentActivity {
         accountSubtitle.setPadding(0, pinDp(5), 0, pinDp(12));
         content.addView(accountSubtitle);
 
+        final boolean biometricReady = isBiometricLockAvailable()
+            && getPreferences(MODE_PRIVATE).getBoolean(PREF_BIOMETRIC_LOCK, false);
+        if (biometricReady) {
+            android.widget.LinearLayout fingerprintBlock = new android.widget.LinearLayout(this);
+            fingerprintBlock.setOrientation(android.widget.LinearLayout.VERTICAL);
+            fingerprintBlock.setGravity(Gravity.CENTER);
+            android.widget.LinearLayout.LayoutParams blockParams =
+                new android.widget.LinearLayout.LayoutParams(-1, -2);
+            blockParams.topMargin = pinDp(2);
+            blockParams.bottomMargin = pinDp(16);
+            content.addView(fingerprintBlock, blockParams);
+
+            android.widget.FrameLayout sensorWrap = new android.widget.FrameLayout(this);
+            android.graphics.drawable.GradientDrawable sensorBackground =
+                new android.graphics.drawable.GradientDrawable();
+            sensorBackground.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+            sensorBackground.setColor(Color.WHITE);
+            sensorBackground.setStroke(pinDp(2), Color.rgb(190, 226, 205));
+            sensorWrap.setBackground(sensorBackground);
+            sensorWrap.setElevation(pinDp(5));
+            sensorWrap.setClickable(true);
+            sensorWrap.setFocusable(true);
+            sensorWrap.setContentDescription("ফিঙ্গারপ্রিন্ট দিয়ে আনলক করুন");
+            FingerprintSensorView sensorIcon = new FingerprintSensorView(this);
+            sensorWrap.addView(sensorIcon, new android.widget.FrameLayout.LayoutParams(
+                pinDp(76), pinDp(76), Gravity.CENTER));
+            android.widget.FrameLayout.LayoutParams sensorParams =
+                new android.widget.FrameLayout.LayoutParams(pinDp(112), pinDp(112), Gravity.CENTER);
+            fingerprintBlock.addView(sensorWrap, sensorParams);
+
+            android.widget.TextView fingerprintTitle =
+                pinText("ফিঙ্গারপ্রিন্ট দিয়ে আনলক করুন", 14, green, true);
+            fingerprintTitle.setGravity(Gravity.CENTER);
+            android.widget.LinearLayout.LayoutParams fpTitleParams =
+                new android.widget.LinearLayout.LayoutParams(-1, -2);
+            fpTitleParams.topMargin = pinDp(12);
+            fingerprintBlock.addView(fingerprintTitle, fpTitleParams);
+            android.widget.TextView fingerprintHint =
+                pinText("সেন্সরে আঙুল স্পর্শ করুন", 11, muted, false);
+            fingerprintHint.setGravity(Gravity.CENTER);
+            fingerprintBlock.addView(fingerprintHint);
+
+            android.view.animation.ScaleAnimation pulse = new android.view.animation.ScaleAnimation(
+                1f, 1.055f, 1f, 1.055f,
+                android.view.animation.Animation.RELATIVE_TO_SELF, 0.5f,
+                android.view.animation.Animation.RELATIVE_TO_SELF, 0.5f);
+            pulse.setDuration(1100);
+            pulse.setRepeatMode(android.view.animation.Animation.REVERSE);
+            pulse.setRepeatCount(android.view.animation.Animation.INFINITE);
+            sensorWrap.startAnimation(pulse);
+            sensorWrap.setOnClickListener(v -> authenticateForAppUnlock());
+        }
+
         android.widget.FrameLayout pinField = new android.widget.FrameLayout(this);
         pinField.setBackground(pinShape(Color.WHITE, 17, Color.rgb(226, 218, 211), 1));
         android.widget.TextView lockIcon = pinText("▣", 20, Color.rgb(133, 135, 133), true);
@@ -922,22 +1015,7 @@ public class MainActivity extends FragmentActivity {
         loginParams.rightMargin = pinDp(12);
         actions.addView(login, loginParams);
 
-        android.widget.TextView biometric = pinText("◎", 28, Color.WHITE, true);
-        biometric.setBackground(pinShape(red, 17, Color.TRANSPARENT, 0));
-        biometric.setClickable(true);
-        biometric.setFocusable(true);
-        android.widget.LinearLayout.LayoutParams biometricParams = new android.widget.LinearLayout.LayoutParams(pinDp(64), pinDp(64));
-        actions.addView(biometric, biometricParams);
-        if (!isBiometricLockAvailable()
-                || !getPreferences(MODE_PRIVATE).getBoolean(PREF_BIOMETRIC_LOCK, false)) {
-            biometric.setVisibility(View.GONE);
-            loginParams.rightMargin = 0;
-        } else {
-            biometric.setOnClickListener(v -> authenticateForAppUnlock());
-            biometric.setContentDescription("Fingerprint বা Face Unlock");
-            biometric.setText("☝");
-            biometric.setTextSize(25);
-        }
+        loginParams.rightMargin = 0;
         content.addView(actions);
 
         Runnable updateLoginState = () -> {
