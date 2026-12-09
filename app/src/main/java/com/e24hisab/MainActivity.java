@@ -97,6 +97,7 @@ public class MainActivity extends FragmentActivity {
     private boolean skipNextBackgroundLock = false;
     private boolean shouldLockOnResume = false;
     private boolean biometricPromptShowing = false;
+    private BiometricPrompt activeBiometricPrompt;
     private boolean credentialFallbackInProgress = false;
     private static final int REQUEST_DEVICE_CREDENTIAL = 2407;
     private View biometricLockOverlay;
@@ -1144,6 +1145,7 @@ public class MainActivity extends FragmentActivity {
                         }
                     }
                 });
+            activeBiometricPrompt = prompt;
             biometricPromptShowing = true;
             prompt.authenticate(builder.build());
         } catch (Exception error) {
@@ -1197,6 +1199,15 @@ public class MainActivity extends FragmentActivity {
     }
 
     private void setBiometricLockEnabled(boolean enabled) {
+        if (!enabled) {
+            // Turning the Settings checkbox off must also dismiss any system prompt
+            // that was already opened; otherwise Android can keep showing fingerprint UI.
+            if (activeBiometricPrompt != null) {
+                try { activeBiometricPrompt.cancelAuthentication(); } catch (Exception ignored) { }
+                activeBiometricPrompt = null;
+            }
+            biometricPromptShowing = false;
+        }
         if (enabled && !isBiometricLockAvailable()) {
             if (webView != null) webView.post(() -> webView.evaluateJavascript(
                 "if(typeof showToast==='function')showToast('এই ফোনে Biometric Unlock সেটআপ নেই। আগে Fingerprint বা Face Unlock সেট করুন।')", null));
