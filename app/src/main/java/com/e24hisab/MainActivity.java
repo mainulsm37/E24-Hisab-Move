@@ -1064,6 +1064,18 @@ public class MainActivity extends FragmentActivity {
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         biometricLockOverlay.setVisibility(View.VISIBLE);
         updateLoginState.run();
+
+        // Start the system biometric prompt automatically when the lock screen appears.
+        // Side-mounted fingerprint readers can then be used without tapping the on-screen icon.
+        if (biometricReady) {
+            biometricLockOverlay.postDelayed(() -> {
+                if (biometricLockOverlay != null
+                        && biometricLockOverlay.getVisibility() == View.VISIBLE
+                        && shouldLockOnResume && !isFinishing()) {
+                    authenticateForAppUnlock();
+                }
+            }, 350L);
+        }
     }
 
     private boolean isBiometricLockAvailable() {
