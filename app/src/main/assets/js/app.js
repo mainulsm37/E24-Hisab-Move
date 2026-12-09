@@ -1236,7 +1236,7 @@ function printLedger() {
         document.getElementById("customer-submit-label").textContent =
           "সংরক্ষণ";
         const customerModal = document.getElementById("page-14");
-        customerModal.classList.add("show");
+        switchPage("14");
         customerModal.setAttribute("aria-hidden", "false");
         setTimeout(
           () => document.getElementById("new-customer-name").focus(),
@@ -1710,7 +1710,7 @@ function printLedger() {
         document.getElementById("customer-submit-label").textContent =
           "সংরক্ষণ";
         const customerModal = document.getElementById("page-14");
-        customerModal.classList.add("show");
+        switchPage("14");
         customerModal.setAttribute("aria-hidden", "false");
         setTimeout(
           () => document.getElementById("new-customer-name").focus(),
