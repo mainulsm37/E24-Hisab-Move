@@ -468,13 +468,7 @@
 .supplier-detail-delete:active {
   background: #feecec;
 }
-@media (prefers-color-scheme: dark) {
-  .supplier-detail-delete {
-    background: #351f23;
-    border-color: #704047;
-    color: #ff9b9b;
-  }
-}
+
 
 .supplier-history-more {
   display: block;
@@ -554,28 +548,7 @@
   font-size: 12px;
   padding: 22px !important;
 }
-@media (prefers-color-scheme: dark) {
-  .supplier-detail-due {
-    background: #142d43;
-    border-color: #244766;
-    color: #9dccf5;
-  }
-  .supplier-detail-due small {
-    color: #b4cce0;
-  }
-  .supplier-detail-avatar {
-    background: #18354d;
-    color: #9dccf5;
-  }
-  .is-purchase .supplier-history-icon {
-    background: #18354d;
-    color: #9dccf5;
-  }
-  .is-payment .supplier-history-icon {
-    background: #173b2b;
-    color: #8dd5a7;
-  }
-}
+
 
 /* Purchase page uses the same blue palette as supplier management. */
 .purchase-page-shell {
@@ -610,33 +583,7 @@
   background: #245d91;
   border-color: #245d91;
 }
-@media (prefers-color-scheme: dark) {
-  .purchase-page-shell {
-    background: #172b3a;
-    border-color: #31516b;
-    color: #dcebf7;
-  }
-  .purchase-page-top {
-    background: #245d91;
-  }
-  .purchase-page-shell .form-label {
-    color: #b9d5ec;
-  }
-  .purchase-page-shell .form-input {
-    background: #1b3549;
-    border-color: #426783;
-    color: #e3eff8;
-  }
-  .purchase-supplier-label,
-  .purchase-total-box {
-    background: #203e56;
-    border-color: #365a76;
-    color: #dcebf7;
-  }
-  .purchase-supplier-label strong {
-    color: #e3eff8;
-  }
-}
+
 /* Supplier page: align its outer edges and inner content with the other app pages on Web and Android. */
 #page-9 {
   display: flex;
