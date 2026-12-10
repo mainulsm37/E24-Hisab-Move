@@ -1250,6 +1250,15 @@ public class MainActivity extends FragmentActivity {
             return activity.getPreferences(MODE_PRIVATE).getBoolean(PREF_BIOMETRIC_LOCK, false);
         }
         @JavascriptInterface public void setEnabled(boolean enabled) {
+            if (!enabled) {
+                // Persist OFF immediately on the JavaScript bridge thread. Do not
+                // leave a window where Android can recreate the biometric control
+                // before the UI-thread cleanup has run.
+                activity.getPreferences(MODE_PRIVATE).edit()
+                    .putBoolean(PREF_BIOMETRIC_LOCK, false)
+                    .putBoolean(PREF_WAS_BACKGROUND, false)
+                    .commit();
+            }
             activity.runOnUiThread(() -> activity.setBiometricLockEnabled(enabled));
         }
     }
