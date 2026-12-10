@@ -6048,7 +6048,7 @@ body.e24-long-page #page-10 .purchase-page-content {
   line-height: 1.2;
 }
 
-/* Footer navigation: no item background, hover highlight, or press animation. */
+/* Footer navigation: disable hover/focus/press visual effects. */
 .bottom-nav .nav-item,
 .bottom-nav .nav-item:hover,
 .bottom-nav .nav-item:focus,
@@ -6058,21 +6058,31 @@ body.e24-long-page #page-10 .purchase-page-content {
   background: transparent !important;
   box-shadow: none !important;
   outline: none !important;
-  transform: none !important;
   filter: none !important;
+  animation: none !important;
+  transition: none !important;
   -webkit-tap-highlight-color: transparent !important;
+}
+.bottom-nav .nav-item:not(.active):hover,
+.bottom-nav .nav-item:not(.active):focus,
+.bottom-nav .nav-item:not(.active):focus-visible,
+.bottom-nav .nav-item:not(.active):active {
+  color: inherit !important;
 }
 .bottom-nav .nav-item.active {
   color: var(--primary-green, #07864f);
 }
-.bottom-nav .nav-item.active i,
+.bottom-nav .nav-item i,
+.bottom-nav .nav-item span,
 .bottom-nav .nav-item:hover i,
-.bottom-nav .nav-item:active i {
+.bottom-nav .nav-item:active i,
+.bottom-nav .nav-item:focus i {
   transform: none !important;
+  animation: none !important;
+  transition: none !important;
 }
 
-
-/* QR Payment footer alignment: move the complete menu content slightly lower. */
+/* Keep the existing footer menu vertical alignment without hover movement. */
 .bottom-nav .nav-item {
   transform: translateY(3px) !important;
 }
