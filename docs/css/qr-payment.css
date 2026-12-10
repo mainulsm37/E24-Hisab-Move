@@ -725,7 +725,6 @@ body.e24-qr-liveness-active .e24-qr-wizard{overflow:visible!important}
   .e24-qr-payment-main>b,.e24-qr-payment-side>b,.e24-qr-receipt-card dd
 ),
 .phone-screen.e24-dark .e24-qr-apply-page :is(h2,h3,h4,p,label,strong,b,small,span) {
-  color: #f1f5f2 !important;
 }
 .phone-screen.e24-dark .e24-qr-page :is(
   .e24-qr-hero p,.e24-qr-wallet-heading p,.e24-qr-wallet-note,
@@ -982,7 +981,6 @@ body.e24-qr-liveness-active .e24-qr-wizard{overflow:visible!important}
   .e24-qr-payment-main,
   .e24-qr-payment-side
 ) {
-  color: var(--qr-dark-text);
 }
 .phone-screen.e24-dark #page-15 :is(
   .e24-qr-wallet-heading p,
