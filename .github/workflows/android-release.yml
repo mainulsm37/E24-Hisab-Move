@@ -18,7 +18,7 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
 
@@ -87,9 +87,10 @@ jobs:
           E24_RELEASE_KEY_PASSWORD: ${{ secrets.E24_RELEASE_KEY_PASSWORD }}
         run: gradle assembleRelease --no-daemon -Pe24VersionName=${{ steps.app_version.outputs.version_name }} -Pe24VersionCode=${{ steps.app_version.outputs.version_code }}
 
-      - name: Validate APK package, ZIP integrity, and release signature
+      - name: Validate APK package, ZIP integrity, alignment, manifest, and signature
         env:
           RELEASE_VERSION: ${{ steps.app_version.outputs.version_name }}
+          RELEASE_VERSION_CODE: ${{ steps.app_version.outputs.version_code }}
         run: |
           APK="app/build/outputs/apk/release/app-release.apk"
           BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
@@ -98,12 +99,30 @@ jobs:
           "$BUILD_TOOLS/zipalign" -c -v 4 "$APK"
           "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK"
           BADGING="$("$BUILD_TOOLS/aapt" dump badging "$APK")"
+          echo "$BADGING"
           echo "$BADGING" | grep -F "name='com.e24hisab'"
+          echo "$BADGING" | grep -F "versionCode='$RELEASE_VERSION_CODE'"
           echo "$BADGING" | grep -F "versionName='$RELEASE_VERSION'"
           echo "$BADGING" | grep -F "sdkVersion:'23'"
           echo "APK archive, alignment, manifest, and signature validation passed."
-      # Emulator boot is unreliable on GitHub-hosted runners and adds several minutes.
-      # Keep deterministic APK archive, alignment, manifest, and signature checks above.
+
+      - name: Install and launch APK on Android 15 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_2
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: true
+          script: |
+            adb install -r app/build/outputs/apk/release/app-release.apk
+            adb shell pm path com.e24hisab
+            adb shell monkey -p com.e24hisab 1
+            sleep 8
+            adb shell pidof com.e24hisab
+
       - name: Publish APK to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
@@ -138,8 +157,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          # Publish the manifest on the latest main without rebasing a commit
-          # that was created from an older checkout (which can conflict).
           for attempt in 1 2 3 4 5; do
             git fetch origin main
             git checkout -B manifest-publish origin/main
