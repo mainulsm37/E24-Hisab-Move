@@ -836,79 +836,201 @@ body.e24-qr-liveness-active .e24-qr-wizard{overflow:visible!important}
 }
 
 
-/* QR page card/background correction — final override after dark-mode.css. */
-.phone-screen.e24-dark #page-15 .e24-qr-page,
-.phone-screen.e24-dark #page-15 .e24-qr-apply-page {
+
+/* ===== QR PAYMENT DARK MODE — FINAL, VERIFIED DOM SCOPE (WEB + ANDROID) ===== */
+/* #page-15 is itself .e24-qr-page; do not select a descendant .e24-qr-page. */
+.phone-screen.e24-dark #page-15 {
   --qr-dark-bg: #151d18;
   --qr-dark-card: #202c24;
   --qr-dark-raised: #26352b;
   --qr-dark-border: #3b4c40;
   --qr-dark-text: #f1f5f2;
   --qr-dark-muted: #aab9ae;
+  --qr-dark-green: #35b66a;
   background: var(--qr-dark-bg) !important;
   color: var(--qr-dark-text) !important;
 }
-.phone-screen.e24-dark #page-15 .e24-qr-page :is(
-  .e24-qr-services,.e24-qr-service-grid,.e24-qr-service-detail,
-  .e24-qr-demo-service,.e24-qr-hero,.e24-qr-balance-card,
-  .e24-qr-live-balance-card,.e24-qr-wallet-card,.e24-qr-status,
-  .e24-qr-section,.e24-qr-issued-account,.e24-qr-review,
-  .e24-qr-review-summary,.e24-qr-receipt-panel,.e24-qr-receipt-card,
-  .e24-qr-wizard,.e24-qr-apply-intro,.e24-qr-apply-header,
-  .e24-qr-step-instruction,.e24-qr-selfie-guide,.e24-qr-liveness-status,
-  .e24-qr-demo-wallet,.e24-qr-two-steps>div,.e24-qr-wallet,
-  .e24-qr-row,.e24-qr-history-row,.e24-qr-payment-row,
-  .e24-qr-live-balance-grid>div,.e24-qr-live-available-block,
-  .e24-qr-live-net-block,.e24-qr-promo-code,.e24-qr-promo-art,
-  .e24-qr-disclaimer,.e24-qr-privacy,.e24-qr-service-notice,
-  .e24-qr-secondary,.e24-qr-history-export button,
-  .e24-qr-receipt-share,.e24-qr-camera-controls .e24-qr-secondary
+.phone-screen.e24-dark #page-15 .e24-qr-apply-page {
+  background: var(--qr-dark-bg) !important;
+  color: var(--qr-dark-text) !important;
+}
+
+/* Main QR surfaces, all eight service tiles, balances and payment methods. */
+.phone-screen.e24-dark #page-15 :is(
+  .e24-qr-shortcuts button,
+  .e24-qr-tp-services,
+  .e24-qr-service-detail,
+  .e24-qr-demo-service,
+  .e24-qr-hero,
+  .e24-qr-balance-card,
+  .e24-qr-live-balance-card,
+  .e24-qr-wallet-card,
+  .e24-qr-status,
+  .e24-qr-section,
+  .e24-qr-issued-account,
+  .e24-qr-receipt-panel,
+  .e24-qr-receipt-card,
+  .e24-qr-receipt-demo,
+  .e24-qr-apply-intro,
+  .e24-qr-apply-header,
+  .e24-qr-wizard,
+  .e24-qr-review,
+  .e24-qr-review-summary
 ) {
-  background-color: var(--qr-dark-card) !important;
+  background: var(--qr-dark-card) !important;
   border-color: var(--qr-dark-border) !important;
   color: var(--qr-dark-text) !important;
   box-shadow: none;
 }
-.phone-screen.e24-dark #page-15 .e24-qr-page :is(
-  .e24-qr-service-grid,.e24-qr-tp-services
-) { background: var(--qr-dark-card) !important; }
-.phone-screen.e24-dark #page-15 .e24-qr-page :is(
-  .e24-qr-shortcuts button,.e24-qr-tp-grid .e24-qr-service,
-  .e24-qr-section input,.e24-qr-section select,.e24-qr-section textarea,
-  .e24-qr-business-fields input,.e24-qr-business-fields select,
-  .e24-qr-business-fields textarea,.e24-qr-history-tools input,
-  .e24-qr-history-tools select
+
+/* Give each of the eight service choices its own visible dark card. */
+.phone-screen.e24-dark #page-15 .e24-qr-tp-grid > .e24-qr-service {
+  background: var(--qr-dark-raised) !important;
+  border: 1px solid var(--qr-dark-border) !important;
+  border-radius: 14px !important;
+  color: var(--qr-dark-text) !important;
+  box-shadow: none !important;
+}
+.phone-screen.e24-dark #page-15 .e24-qr-tp-grid > .e24-qr-service b {
+  color: var(--qr-dark-text) !important;
+}
+
+/* Demo/Live balance inner panels and metrics. */
+.phone-screen.e24-dark #page-15 :is(
+  .e24-qr-balance-tag,
+  .e24-qr-live-hero,
+  .e24-qr-live-net-block,
+  .e24-qr-live-available-block,
+  .e24-qr-live-balance-grid > div,
+  .e24-qr-live-available-block,
+  .e24-qr-demo-wallet
 ) {
-  background-color: var(--qr-dark-raised) !important;
+  background: var(--qr-dark-raised) !important;
   border-color: var(--qr-dark-border) !important;
   color: var(--qr-dark-text) !important;
 }
-.phone-screen.e24-dark #page-15 .e24-qr-page :is(
-  h2,h3,h4,p,label,strong,b,small,span,em,td,th,dt,dd,
-  .e24-qr-tp-grid .e24-qr-service b
-) { color: var(--qr-dark-text) !important; }
-.phone-screen.e24-dark #page-15 .e24-qr-page :is(
-  .e24-qr-wallet-heading p,.e24-qr-wallet-note,.e24-qr-empty,
-  .e24-qr-row small,.e24-qr-payment-main>small,.e24-qr-history-info>small,
-  .e24-qr-privacy,.e24-qr-receipt-help,.e24-qr-live-balance-note,
-  .e24-qr-live-balance-grid>div>small,.e24-qr-live-section-label,
-  #e24-qr-live-balance-status
-) { color: var(--qr-dark-muted) !important; }
-.phone-screen.e24-dark #page-15 .e24-qr-page .e24-qr-primary {
-  background: #35b66a !important;
-  border-color: #35b66a !important;
-  color: #092012 !important;
+.phone-screen.e24-dark #page-15 .e24-qr-live-available-block > strong {
+  color: #79d49a !important;
 }
-.phone-screen.e24-dark #page-15 .e24-qr-page .e24-qr-promo-art {
+
+/* Payment method cards and history/receipt rows. */
+.phone-screen.e24-dark #page-15 :is(
+  .e24-qr-wallet,
+  .e24-qr-two-steps > div,
+  .e24-qr-row,
+  .e24-qr-payment-row,
+  .e24-qr-history-row,
+  .e24-qr-receipt-card dl div,
+  .e24-qr-receipt-divider,
+  .e24-qr-history-export button,
+  .e24-qr-receipt-share,
+  .e24-qr-secondary
+) {
+  background: var(--qr-dark-raised) !important;
+  border-color: var(--qr-dark-border) !important;
+  color: var(--qr-dark-text) !important;
+}
+
+/* Application, form, camera guidance and small inner panels. */
+.phone-screen.e24-dark #page-15 :is(
+  .e24-qr-step-instruction,
+  .e24-qr-selfie-guide,
+  .e24-qr-liveness-status,
+  .e24-qr-live-demo,
+  .e24-qr-demo-wallet,
+  .e24-qr-service-notice,
+  .e24-qr-privacy,
+  .e24-qr-disclaimer,
+  .e24-qr-progress-track,
+  .e24-qr-promo-code
+) {
+  background: var(--qr-dark-raised) !important;
+  border-color: var(--qr-dark-border) !important;
+  color: var(--qr-dark-text) !important;
+}
+.phone-screen.e24-dark #page-15 .e24-qr-promo-art {
   background: linear-gradient(120deg,#29372d,#202c24) !important;
 }
-.phone-screen.e24-dark #page-15 .e24-qr-page .e24-qr-camera-frame,
-.phone-screen.e24-dark #page-15 .e24-qr-page .e24-qr-camera-frame .e24-qr-live-demo {
+.phone-screen.e24-dark #page-15 .e24-qr-camera-frame,
+.phone-screen.e24-dark #page-15 .e24-qr-camera-frame .e24-qr-live-demo {
   background: #101b14 !important;
   color: var(--qr-dark-text) !important;
 }
-.phone-screen.e24-dark #page-15 .e24-qr-page #e24-qr-account-scan-close {
+
+/* Every editable field in QR account, history, withdraw and demo service forms. */
+.phone-screen.e24-dark #page-15 :is(
+  input:not([type="file"]),
+  select,
+  textarea
+) {
+  background: var(--qr-dark-raised) !important;
+  border-color: var(--qr-dark-border) !important;
+  color: var(--qr-dark-text) !important;
+  caret-color: var(--qr-dark-text);
+  color-scheme: dark;
+}
+.phone-screen.e24-dark #page-15 :is(input,textarea)::placeholder {
+  color: var(--qr-dark-muted) !important;
+  opacity: 1;
+}
+
+/* Readable typography; keep semantic green/red/gold accents intentional. */
+.phone-screen.e24-dark #page-15 :is(
+  h2,h3,h4,p,label,strong,b,small,span,em,td,th,dt,dd,
+  .e24-qr-history-info,
+  .e24-qr-history-side,
+  .e24-qr-payment-main,
+  .e24-qr-payment-side
+) {
+  color: var(--qr-dark-text);
+}
+.phone-screen.e24-dark #page-15 :is(
+  .e24-qr-wallet-heading p,
+  .e24-qr-wallet-note,
+  .e24-qr-empty,
+  .e24-qr-row small,
+  .e24-qr-payment-main > small,
+  .e24-qr-history-info > small,
+  .e24-qr-privacy,
+  .e24-qr-disclaimer,
+  .e24-qr-receipt-help,
+  .e24-qr-live-balance-note,
+  .e24-qr-live-balance-grid > div > small,
+  .e24-qr-live-section-label,
+  #e24-qr-live-balance-status
+) {
+  color: var(--qr-dark-muted) !important;
+}
+.phone-screen.e24-dark #page-15 :is(
+  .e24-qr-eyebrow,
+  .e24-qr-wallet-heading > i,
+  .e24-qr-status > i,
+  .e24-qr-live-balance-heading > span,
+  .e24-qr-live-balance-heading > b
+) {
+  color: #79d49a !important;
+}
+.phone-screen.e24-dark #page-15 .e24-qr-step-instruction b,
+.phone-screen.e24-dark #page-15 .e24-qr-selfie-guide b {
+  color: #79d49a !important;
+}
+
+/* Primary actions remain clear and accessible in dark mode. */
+.phone-screen.e24-dark #page-15 .e24-qr-primary {
+  background: var(--qr-dark-green) !important;
+  border-color: var(--qr-dark-green) !important;
+  color: #092012 !important;
+}
+.phone-screen.e24-dark #page-15 #e24-qr-account-scan-close {
   background: linear-gradient(135deg,#382326,#48272b) !important;
   border-color: #713b40 !important;
   color: #ffb8bd !important;
+}
+.phone-screen.e24-dark #page-15 .e24-qr-progress-track span {
+  background: var(--qr-dark-green) !important;
+}
+.phone-screen.e24-dark #page-15 .e24-qr-camera-controls .e24-qr-capture {
+  background: #d91670 !important;
+  border-color: #f8dce9 !important;
+  color: #fff !important;
 }
