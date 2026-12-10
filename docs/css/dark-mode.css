@@ -655,68 +655,65 @@
 
 /* ===== OTHER / SHARED PAGE DARK MODE ===== */
 
-@media (prefers-color-scheme: dark) {
-  .customer-receivable-card {
+.phone-screen.e24-dark .customer-receivable-card {
     background: linear-gradient(120deg, #193b2a, #203b2d) !important;
     border-color: #356b4b !important;
     color: #e1f5e8 !important;
   }
-  .customer-receivable-heading,
-  .customer-receivable-amount {
+.phone-screen.e24-dark .customer-receivable-heading,
+.phone-screen.e24-dark .customer-receivable-amount {
     color: #8ee0ad !important;
   }
-  .customer-receivable-note {
+.phone-screen.e24-dark .customer-receivable-note {
     color: #b1d4bd !important;
   }
-  .customer-receivable-icon,
-  .customer-receivable-tag {
+.phone-screen.e24-dark .customer-receivable-icon,
+.phone-screen.e24-dark .customer-receivable-tag {
     background: #28563a !important;
     color: #a9e8bd !important;
   }
-}
 
-@media (prefers-color-scheme: dark) {
-  #e24-customer-header-menu {
+
+.phone-screen.e24-dark #e24-customer-header-menu {
     background: #1b1d1c;
     border-color: #424744;
   }
-  #e24-customer-header-menu button {
+.phone-screen.e24-dark #e24-customer-header-menu button {
     color: #f1f5f2;
   }
-  #e24-customer-header-menu button:active {
+.phone-screen.e24-dark #e24-customer-header-menu button:active {
     background: #303532;
   }
-  #e24-customer-header-menu button.e24-menu-delete {
+.phone-screen.e24-dark #e24-customer-header-menu button.e24-menu-delete {
     color: #ff7777;
   }
-}
-@media (prefers-color-scheme: dark) {
-  .e24-ref-tx-header,
-  .e24-ref-action,
-  .e24-ref-amount {
+
+.phone-screen.e24-dark .e24-ref-tx-header,
+.phone-screen.e24-dark .e24-ref-action,
+.phone-screen.e24-dark .e24-ref-amount {
     background: #1b1d1c;
     border-color: #424744;
     color: #f1f5f2;
   }
-  .e24-ref-back,
-  .e24-ref-menu,
-  .e24-ref-customer strong,
-  .e24-ref-amount label,
-  .e24-ref-qr {
+.phone-screen.e24-dark .e24-ref-back,
+.phone-screen.e24-dark .e24-ref-menu,
+.phone-screen.e24-dark .e24-ref-customer strong,
+.phone-screen.e24-dark .e24-ref-amount label,
+.phone-screen.e24-dark .e24-ref-qr {
     color: #f1f5f2;
   }
-  .e24-ref-customer small,
-  .e24-ref-balance small,
-  .e24-ref-remaining {
+.phone-screen.e24-dark .e24-ref-customer small,
+.phone-screen.e24-dark .e24-ref-balance small,
+.phone-screen.e24-dark .e24-ref-remaining {
     color: #b5beb8;
   }
-  .e24-ref-amount input {
+.phone-screen.e24-dark .e24-ref-amount input {
     color: #fff !important;
   }
-  .e24-ref-qr {
+.phone-screen.e24-dark .e24-ref-qr {
     border-color: #424744;
   }
-}
+
 .e24-dark .e24-demo-payment {
   background: #172b20;
   border-color: #39734d;
@@ -767,148 +764,295 @@
   border-color: #718579;
 }
 
-@media (prefers-color-scheme: dark) {
-  .e24-tx-detail {
+.phone-screen.e24-dark .e24-tx-detail {
     background: #2b3830;
     border-color: #526258;
   }
-  .e24-tx-detail-grid {
+.phone-screen.e24-dark .e24-tx-detail-grid {
     background: #2b3830;
     border-color: #526258;
   }
-  .e24-tx-detail-column {
+.phone-screen.e24-dark .e24-tx-detail-column {
     border-color: #526258;
   }
-  .e24-tx-detail-head {
+.phone-screen.e24-dark .e24-tx-detail-head {
     background: #254332;
     color: #d9f5e2;
   }
-  .e24-tx-detail-date,
-  .e24-tx-detail-text,
-  .e24-tx-detail-amount,
-  .e24-tx-edit-form label {
+.phone-screen.e24-dark .e24-tx-detail-date,
+.phone-screen.e24-dark .e24-tx-detail-text,
+.phone-screen.e24-dark .e24-tx-detail-amount,
+.phone-screen.e24-dark .e24-tx-edit-form label {
     color: #e6eee8;
   }
-  .e24-tx-detail-time {
+.phone-screen.e24-dark .e24-tx-detail-time {
     color: #b8c7bd;
   }
-  .e24-tx-detail-picture {
+.phone-screen.e24-dark .e24-tx-detail-picture {
     border-color: #526258;
   }
-  .e24-tx-edit-form input,
-  .e24-tx-edit-form textarea {
+.phone-screen.e24-dark .e24-tx-edit-form input,
+.phone-screen.e24-dark .e24-tx-edit-form textarea {
     background: #1c2921;
     border-color: #526258;
     color: #f1f5f2;
   }
-}
 
-@media (prefers-color-scheme: dark) {
-  #supplier-form-view,
-  #supplier-form-view .supplier-form-content,
-  #supplier-form-view .supplier-form-actions {
+
+.phone-screen.e24-dark #supplier-form-view,
+.phone-screen.e24-dark #supplier-form-view .supplier-form-content,
+.phone-screen.e24-dark #supplier-form-view .supplier-form-actions {
     background: #fff;
     color: #1e293b;
   }
-  #supplier-form-view .supplier-form-header {
+.phone-screen.e24-dark #supplier-form-view .supplier-form-header {
     background: #fff;
     color: #1a1a1a;
     border-bottom-color: #f0f0f0;
   }
-  #supplier-form-view .supplier-form-header button,
-  #supplier-form-view .supplier-form-header-title strong {
+.phone-screen.e24-dark #supplier-form-view .supplier-form-header button,
+.phone-screen.e24-dark #supplier-form-view .supplier-form-header-title strong {
     color: #1a1a1a;
   }
-  #supplier-form-view .supplier-form-content .supplier-entry-input {
+.phone-screen.e24-dark #supplier-form-view .supplier-form-content .supplier-entry-input {
     background: #fff;
     border-color: #cbd5e1;
     color: #1e293b;
   }
-  #supplier-form-view .supplier-phonebook-button {
+.phone-screen.e24-dark #supplier-form-view .supplier-phonebook-button {
     background: #f1f3f5;
     color: #1a1a1a;
   }
-  #supplier-form-view .supplier-form-entry-option {
+.phone-screen.e24-dark #supplier-form-view .supplier-form-entry-option {
     background: #fff;
     border-color: #e2e8f0;
     color: #475569;
   }
-  #supplier-form-view .supplier-form-entry-option.active {
+.phone-screen.e24-dark #supplier-form-view .supplier-form-entry-option.active {
     background: #fff;
     border-color: #8b1528;
     color: #8b1528;
   }
-  #supplier-form-view .supplier-form-actions button {
+.phone-screen.e24-dark #supplier-form-view .supplier-form-actions button {
     background: #8b1528;
   }
-}
 
-@media (prefers-color-scheme: dark) {
-  #supplier-form-view,
-  #supplier-form-view .supplier-form-content,
-  #supplier-form-view .supplier-form-actions {
+
+.phone-screen.e24-dark #supplier-form-view,
+.phone-screen.e24-dark #supplier-form-view .supplier-form-content,
+.phone-screen.e24-dark #supplier-form-view .supplier-form-actions {
     background: #172b3b;
     color: #dcebf7;
   }
-  #supplier-form-view .supplier-form-header {
+.phone-screen.e24-dark #supplier-form-view .supplier-form-header {
     background: #245d91;
     color: #fff;
   }
-  #supplier-form-view .supplier-form-header button,
-  #supplier-form-view .supplier-form-header-title strong {
+.phone-screen.e24-dark #supplier-form-view .supplier-form-header button,
+.phone-screen.e24-dark #supplier-form-view .supplier-form-header-title strong {
     color: #fff;
   }
-  #supplier-form-view .supplier-form-content .supplier-entry-input {
+.phone-screen.e24-dark #supplier-form-view .supplier-form-content .supplier-entry-input {
     background: #1b3345;
     border-color: #35536b;
     color: #dcebf7;
   }
-  #supplier-form-view
+.phone-screen.e24-dark #supplier-form-view
     .supplier-form-content
     .supplier-entry-input::placeholder {
     color: #9bb6ca;
   }
-  #supplier-form-view .supplier-phonebook-button {
+.phone-screen.e24-dark #supplier-form-view .supplier-phonebook-button {
     background: #203c52;
     border-color: #35536b;
     color: #dcebf7;
   }
-  #supplier-form-view .supplier-form-entry-option {
+.phone-screen.e24-dark #supplier-form-view .supplier-form-entry-option {
     background: #1b3345;
     border-color: #35536b;
     color: #dcebf7;
   }
-  #supplier-form-view .supplier-form-entry-option.active {
+.phone-screen.e24-dark #supplier-form-view .supplier-form-entry-option.active {
     background: #203c52;
     border-color: #6b9dc2;
     color: #dcebf7;
   }
-  #supplier-form-view .supplier-form-entry-top .supplier-form-avatar {
+.phone-screen.e24-dark #supplier-form-view .supplier-form-entry-top .supplier-form-avatar {
     background: #203c52;
     color: #dcebf7;
   }
-  #supplier-form-view .supplier-form-entry-top .supplier-form-camera {
+.phone-screen.e24-dark #supplier-form-view .supplier-form-entry-top .supplier-form-camera {
     background: #1b3345;
     border-color: #35536b;
     color: #dcebf7;
   }
-  #supplier-form-view .supplier-form-actions button {
+.phone-screen.e24-dark #supplier-form-view .supplier-form-actions button {
     background: #245d91;
     color: #fff;
   }
-}
 
-@media (prefers-color-scheme: dark) {
-  #supplier-form-view .supplier-form-header {
+
+.phone-screen.e24-dark #supplier-form-view .supplier-form-header {
     background: #245d91;
     color: #fff;
   }
-  #supplier-form-view .supplier-form-header button,
-  #supplier-form-view .supplier-form-header-title strong,
-  #supplier-form-view .supplier-form-header-icon {
+.phone-screen.e24-dark #supplier-form-view .supplier-form-header button,
+.phone-screen.e24-dark #supplier-form-view .supplier-form-header-title strong,
+.phone-screen.e24-dark #supplier-form-view .supplier-form-header-icon {
     color: #fff;
   }
-  #supplier-form-view .supplier-form-header-title small {
+.phone-screen.e24-dark #supplier-form-view .supplier-form-header-title small {
     color: rgba(255, 255, 255, 0.84);
   }
+
+
+
+/* ===== E24 UNIFIED DARK THEME — WEB + ANDROID ===== */
+/* All dark styling is activated only by the user's in-app Dark Mode toggle. */
+.phone-screen.e24-dark {
+  --e24-dark-bg: #151d18;
+  --e24-dark-surface: #202c24;
+  --e24-dark-surface-raised: #26352b;
+  --e24-dark-border: #3b4c40;
+  --e24-dark-text: #f1f5f2;
+  --e24-dark-muted: #aab9ae;
+  --e24-dark-green: #35b66a;
+  --e24-dark-green-soft: #244b32;
+  color: var(--e24-dark-text);
+  background: var(--e24-dark-bg);
+}
+.phone-screen.e24-dark .screen-body {
+  background: var(--e24-dark-bg) !important;
+  color: var(--e24-dark-text) !important;
+}
+.phone-screen.e24-dark .screen-body :is(
+  .section-title, .current-due-card, .profile-header, .transaction-item,
+  .customer-item, .history-item, .payment-header, .sms-wallet-panel,
+  .sms-history-item, .e24-settings-card, .settings-app-info,
+  .e24-admin-user-summary, .customer-modal, .app-confirm-dialog,
+  .report-tabs, .search-box, .custom-select, .date-input-box,
+  .customer-directory-search, .directory-customer-list .customer-item,
+  .ledger-customer-nav, .supplier-page-shell, .purchase-page-shell,
+  .supplier-summary-card, .supplier-detail-due, .supplier-detail-stat,
+  .supplier-report-panel, .supplier-home-panel, .purchase-supplier-label,
+  .purchase-total-box, .supplier-page-item, .supplier-empty,
+  .supplier-history li
+) {
+  background-color: var(--e24-dark-surface) !important;
+  color: var(--e24-dark-text) !important;
+  border-color: var(--e24-dark-border) !important;
+}
+.phone-screen.e24-dark .screen-body :is(
+  input, select, textarea, .form-input, .custom-select,
+  .e24-settings-content input, .e24-settings-content select,
+  .supplier-search-wrap .form-input, .supplier-page-shell .form-input,
+  .purchase-page-shell .form-input
+) {
+  background: var(--e24-dark-surface-raised) !important;
+  color: var(--e24-dark-text) !important;
+  border-color: var(--e24-dark-border) !important;
+  caret-color: var(--e24-dark-text);
+}
+.phone-screen.e24-dark .screen-body :is(input, select, textarea)::placeholder {
+  color: var(--e24-dark-muted) !important;
+  opacity: 1;
+}
+.phone-screen.e24-dark .screen-body :is(
+  .text-muted, .tx-date, .report-total-count, .report-empty,
+  .sms-wallet-note, .e24-settings-hint, .e24-admin-summary-email,
+  .supplier-summary-label, .supplier-summary-stats span,
+  .supplier-row-info small, .supplier-row-balance small,
+  .supplier-detail-identity small, .supplier-detail-stat span,
+  .supplier-history-info small, .supplier-home-balance-label,
+  .supplier-home-metrics span
+) {
+  color: var(--e24-dark-muted) !important;
+}
+.phone-screen.e24-dark .screen-body :is(
+  .section-title, .customer-receivable-heading, .customer-receivable-amount,
+  .supplier-page-shell a, .supplier-home-link
+) {
+  color: var(--e24-dark-green) !important;
+}
+.phone-screen.e24-dark .bottom-nav {
+  background: #111a14 !important;
+  border-top-color: var(--e24-dark-border) !important;
+}
+.phone-screen.e24-dark .bottom-nav .nav-item { color: #c3d0c7; }
+.phone-screen.e24-dark .bottom-nav .nav-item.active {
+  color: #75d99a !important;
+  background: #203b2a !important;
+}
+.phone-screen.e24-dark .side-menu-panel {
+  background: #111a14 !important;
+  color: var(--e24-dark-text) !important;
+}
+.phone-screen.e24-dark .side-menu-head {
+  color: var(--e24-dark-text) !important;
+  border-bottom-color: var(--e24-dark-border) !important;
+}
+.phone-screen.e24-dark .side-menu-close,
+.phone-screen.e24-dark .side-menu-link:active,
+.phone-screen.e24-dark .side-menu-link:hover {
+  background: var(--e24-dark-surface-raised) !important;
+  color: var(--e24-dark-text) !important;
+}
+
+/* Supplier form: remove the old white/blue/red conflicting palette. */
+.phone-screen.e24-dark #supplier-form-view,
+.phone-screen.e24-dark #supplier-form-view .supplier-form-content,
+.phone-screen.e24-dark #supplier-form-view .supplier-form-actions {
+  background: var(--e24-dark-surface) !important;
+  color: var(--e24-dark-text) !important;
+}
+.phone-screen.e24-dark #supplier-form-view .supplier-form-header {
+  background: #244b32 !important;
+  color: var(--e24-dark-text) !important;
+  border-bottom-color: var(--e24-dark-border) !important;
+}
+.phone-screen.e24-dark #supplier-form-view .supplier-form-header :is(button,strong,small,.supplier-form-header-icon) {
+  color: var(--e24-dark-text) !important;
+}
+.phone-screen.e24-dark #supplier-form-view .supplier-form-content .supplier-entry-input {
+  background: var(--e24-dark-surface-raised) !important;
+  border-color: var(--e24-dark-border) !important;
+  color: var(--e24-dark-text) !important;
+}
+.phone-screen.e24-dark #supplier-form-view .supplier-form-content .supplier-entry-input::placeholder {
+  color: var(--e24-dark-muted) !important;
+}
+.phone-screen.e24-dark #supplier-form-view :is(.supplier-phonebook-button,.supplier-form-entry-option,.supplier-form-entry-top .supplier-form-camera) {
+  background: var(--e24-dark-surface-raised) !important;
+  border-color: var(--e24-dark-border) !important;
+  color: var(--e24-dark-text) !important;
+}
+.phone-screen.e24-dark #supplier-form-view .supplier-form-entry-option.active {
+  background: var(--e24-dark-green-soft) !important;
+  border-color: var(--e24-dark-green) !important;
+  color: #a9edbf !important;
+}
+.phone-screen.e24-dark #supplier-form-view .supplier-form-actions button {
+  background: var(--e24-dark-green) !important;
+  color: #092012 !important;
+  border-color: var(--e24-dark-green) !important;
+}
+
+/* Dark-mode overlays and transaction detail surfaces follow the same palette. */
+.phone-screen.e24-dark :is(
+  #e24-customer-header-menu, .e24-ref-tx-header, .e24-ref-action,
+  .e24-ref-amount, .e24-tx-detail, .e24-tx-detail-grid,
+  .e24-tx-edit-form, .e24-customer-payment-qr,
+  .e24-customer-payment-qr-card
+) {
+  background: var(--e24-dark-surface) !important;
+  border-color: var(--e24-dark-border) !important;
+  color: var(--e24-dark-text) !important;
+}
+.phone-screen.e24-dark :is(
+  .e24-ref-back, .e24-ref-menu, .e24-ref-customer strong,
+  .e24-ref-amount label, .e24-ref-qr, .e24-tx-detail-date,
+  .e24-tx-detail-text, .e24-tx-detail-amount, .e24-tx-edit-form label
+) { color: var(--e24-dark-text) !important; }
+.phone-screen.e24-dark :is(.e24-ref-customer small,.e24-ref-balance small,.e24-ref-remaining,.e24-tx-detail-time) {
+  color: var(--e24-dark-muted) !important;
 }
