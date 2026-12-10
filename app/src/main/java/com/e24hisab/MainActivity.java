@@ -916,8 +916,9 @@ public class MainActivity extends FragmentActivity {
         accountSubtitle.setPadding(0, pinDp(5), 0, pinDp(12));
         content.addView(accountSubtitle);
 
-        final boolean biometricReady = isBiometricLockAvailable()
-            && getPreferences(MODE_PRIVATE).getBoolean(PREF_BIOMETRIC_LOCK, false);
+        // The PIN screen must show the fingerprint control only when the
+        // persisted setting is explicitly enabled and an App PIN exists.
+        final boolean biometricReady = isBiometricLockAvailable() && isAppLockEnabled();
         if (biometricReady) {
             android.widget.LinearLayout fingerprintBlock = new android.widget.LinearLayout(this);
             fingerprintBlock.setOrientation(android.widget.LinearLayout.VERTICAL);
@@ -1210,13 +1211,24 @@ public class MainActivity extends FragmentActivity {
             return;
         }
         if (!enabled) {
-            // Turning the Settings checkbox off must also dismiss any system prompt
-            // that was already opened; otherwise Android can keep showing fingerprint UI.
+            // Turning the setting off is authoritative: cancel biometric UI,
+            // clear any pending background lock, and remove a stale PIN overlay
+            // that may have been created while the old setting was still enabled.
             if (activeBiometricPrompt != null) {
                 try { activeBiometricPrompt.cancelAuthentication(); } catch (Exception ignored) { }
                 activeBiometricPrompt = null;
             }
             biometricPromptShowing = false;
+            shouldLockOnResume = false;
+            if (biometricLockOverlay != null && rootLayout != null) {
+                rootLayout.removeView(biometricLockOverlay);
+                biometricLockOverlay = null;
+            }
+            getPreferences(MODE_PRIVATE).edit()
+                .putBoolean(PREF_BIOMETRIC_LOCK, false)
+                .putBoolean(PREF_WAS_BACKGROUND, false)
+                .commit();
+            return;
         }
         if (enabled && !isBiometricLockAvailable()) {
             if (webView != null) webView.post(() -> webView.evaluateJavascript(
@@ -1224,7 +1236,7 @@ public class MainActivity extends FragmentActivity {
             return;
         }
         getPreferences(MODE_PRIVATE).edit().putBoolean(PREF_BIOMETRIC_LOCK, enabled)
-            .putBoolean(PREF_WAS_BACKGROUND, false).apply();
+            .putBoolean(PREF_WAS_BACKGROUND, false).commit();
         shouldLockOnResume = false;
     }
 
