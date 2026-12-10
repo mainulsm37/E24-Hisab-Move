@@ -236,28 +236,7 @@
   flex: 1;
   min-height: 43px;
 }
-@media (prefers-color-scheme: dark) {
-  .purchase-page-top {
-    background: #087a35;
-  }
-  .purchase-page-shell .form-label {
-    color: #a7e5b8;
-  }
-  .purchase-page-shell .form-input {
-    background: #1b3826;
-    border-color: #426d4f;
-    color: #e0f4e5;
-  }
-  .purchase-supplier-label,
-  .purchase-total-box {
-    background: #20442d;
-    border-color: #386747;
-    color: #d9f5e2;
-  }
-  .purchase-supplier-label strong {
-    color: #b7efc6;
-  }
-}
+
 .supplier-page-shell {
   background: #f1f7fc;
   border: 1px solid #c8dced;
@@ -707,46 +686,7 @@
   font-weight: 700;
   cursor: pointer;
 }
-@media (prefers-color-scheme: dark) {
-  .supplier-form-view,
-  .supplier-form-content,
-  .supplier-form-actions {
-    background: #172b3b;
-    color: #dcebf7;
-  }
-  .supplier-form-content .supplier-entry-input {
-    background: #1b3345;
-    border-color: #35536b;
-    color: #dcebf7;
-  }
-  .supplier-form-content .supplier-phonebook-button {
-    background: #203c52;
-    border-color: #35536b;
-    color: #dcebf7;
-  }
-  .supplier-form-entry-option {
-    background: #1b3345;
-    border-color: #35536b;
-    color: #dcebf7;
-  }
-  .supplier-form-entry-option.active {
-    background: #203c52;
-    border-color: #6b9dc2;
-    color: #dcebf7;
-  }
-  .supplier-form-entry-top .supplier-form-avatar {
-    background: #203c52;
-    color: #dcebf7;
-  }
-  .supplier-form-entry-top .supplier-form-camera {
-    background: #1b3345;
-    border-color: #35536b;
-    color: #dcebf7;
-  }
-  .supplier-form-actions button {
-    background: #245d91;
-  }
-}
+
 .supplier-add-button {
   width: 100%;
   margin-top: 12px;
@@ -803,58 +743,7 @@
 .purchase-actions button {
   flex: 1;
 }
-@media (prefers-color-scheme: dark) {
-  .supplier-page-shell {
-    background: #172b3b;
-    border-color: #35536b;
-    color: #dcebf7;
-  }
-  .supplier-page-top {
-    background: #245d91;
-  }
-  .supplier-summary-card,
-  .supplier-row-icon {
-    background: #203c52;
-    border-color: #35536b;
-  }
-  .supplier-summary-total,
-  .supplier-summary-stats strong,
-  .supplier-list-heading,
-  .supplier-row-info strong,
-  .supplier-row-balance strong {
-    color: #dcebf7;
-  }
-  .supplier-summary-stats {
-    border-color: #35536b;
-  }
-  .supplier-summary-label,
-  .supplier-summary-stats span,
-  .supplier-list-heading span,
-  .supplier-row-info small,
-  .supplier-row-balance small {
-    color: #9bb6ca;
-  }
-  .supplier-page-item,
-  .supplier-empty,
-  .supplier-search-wrap .form-input {
-    background: #1b3345;
-    border-color: #35536b;
-    color: #dcebf7;
-  }
-  .supplier-add-button {
-    background: #245d91;
-  }
-  .purchase-page-shell {
-    background: #142d20;
-    border-color: #285b3a;
-    color: #d9f5e2;
-  }
-  .purchase-supplier-label,
-  .purchase-total-box {
-    background: #20442d;
-    color: #d9f5e2;
-  }
-}
+
 .supplier-home-panel {
   margin-top: 10px;
   padding: 12px;
@@ -977,38 +866,7 @@
   font-size: 17px;
   color: #174d7a;
 }
-@media (prefers-color-scheme: dark) {
-  .supplier-home-panel,
-  .supplier-report-panel {
-    background: #172b3b;
-    border-color: #35536b;
-    color: #dcebf7;
-  }
-  .supplier-home-icon,
-  .supplier-report-metric {
-    background: #203c52;
-  }
-  .supplier-home-title,
-  .supplier-home-balance,
-  .supplier-home-metrics strong,
-  .supplier-report-heading,
-  .supplier-report-metric strong,
-  .supplier-report-outstanding strong {
-    color: #dcebf7;
-  }
-  .supplier-home-balance-label,
-  .supplier-home-metrics span,
-  .supplier-report-heading small,
-  .supplier-report-metric span {
-    color: #a9c1d5;
-  }
-  .supplier-home-metrics {
-    border-color: #35536b;
-  }
-  .supplier-report-outstanding {
-    background: #24445d;
-  }
-}
+
 
 .transaction-list,
 .customer-list,
