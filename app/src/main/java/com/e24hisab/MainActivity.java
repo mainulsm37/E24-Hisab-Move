@@ -970,14 +970,18 @@ public class MainActivity extends FragmentActivity {
 
         // The PIN screen must show the fingerprint control only when the
         // persisted setting is explicitly enabled and an App PIN exists.
-        final boolean biometricReady = isBiometricLockAvailable() && isAppLockEnabled();
+        final boolean biometricEnabledByUser =
+            getPreferences(MODE_PRIVATE).getBoolean(PREF_BIOMETRIC_LOCK, false);
+        final boolean biometricReady = biometricEnabledByUser
+            && hasAppPin() && isBiometricLockAvailable();
         if (biometricReady) {
             android.widget.LinearLayout fingerprintBlock = new android.widget.LinearLayout(this);
             fingerprintBlock.setOrientation(android.widget.LinearLayout.VERTICAL);
             fingerprintBlock.setGravity(Gravity.CENTER);
             android.widget.LinearLayout.LayoutParams blockParams =
                 new android.widget.LinearLayout.LayoutParams(-1, -2);
-            blockParams.topMargin = pinDp(2);
+            // Keep a clear visual gap between the Login button and fingerprint control.
+            blockParams.topMargin = pinDp(24);
             blockParams.bottomMargin = pinDp(16);
             content.addView(fingerprintBlock, blockParams);
 
