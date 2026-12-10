@@ -1056,3 +1056,413 @@
 .phone-screen.e24-dark :is(.e24-ref-customer small,.e24-ref-balance small,.e24-ref-remaining,.e24-tx-detail-time) {
   color: var(--e24-dark-muted) !important;
 }
+
+
+/* ===== E24 DARK MODE COMPLETE PAGE COVERAGE — 2026-12-10 ===== */
+/* Dark colors are controlled only by the in-app .e24-dark setting. */
+.phone-screen.e24-dark {
+  color-scheme: dark;
+  --e24-dark-bg: #151d18;
+  --e24-dark-surface: #202c24;
+  --e24-dark-surface-raised: #26352b;
+  --e24-dark-surface-soft: #1b2720;
+  --e24-dark-border: #3b4c40;
+  --e24-dark-text: #f1f5f2;
+  --e24-dark-muted: #aab9ae;
+  --e24-dark-green: #35b66a;
+  --e24-dark-green-soft: #244b32;
+  --e24-dark-red: #ff9690;
+}
+.phone-screen.e24-dark .screen-body {
+  background: var(--e24-dark-bg) !important;
+  color: var(--e24-dark-text) !important;
+}
+.phone-screen.e24-dark .screen-body :is(
+  .card, .panel, .section-card, .content-card, .form-card,
+  .summary-box, .stat-card, .history-item, .transaction-item,
+  .customer-item, .search-box, .date-input-box, .custom-select,
+  .sms-wallet-panel, .sms-history-item, .e24-settings-card,
+  .settings-app-info, .e24-admin-user-summary, .customer-modal,
+  .app-confirm-dialog, .report-tabs, .supplier-page-shell,
+  .purchase-page-shell, .supplier-summary-card, .supplier-detail-due,
+  .supplier-detail-stat, .supplier-report-panel, .supplier-home-panel,
+  .purchase-supplier-label, .purchase-total-box, .supplier-page-item,
+  .supplier-empty, .supplier-history li
+) {
+  background-color: var(--e24-dark-surface) !important;
+  color: var(--e24-dark-text) !important;
+  border-color: var(--e24-dark-border) !important;
+}
+.phone-screen.e24-dark .screen-body :is(
+  input, select, textarea, .form-input, .custom-select,
+  .e24-settings-content input, .e24-settings-content select,
+  .e24-admin-panel input, .e24-admin-panel select,
+  .e24-ai-input, .supplier-search-wrap .form-input,
+  .supplier-page-shell .form-input, .purchase-page-shell .form-input
+) {
+  background: var(--e24-dark-surface-raised) !important;
+  color: var(--e24-dark-text) !important;
+  border-color: var(--e24-dark-border) !important;
+  caret-color: var(--e24-dark-text) !important;
+}
+.phone-screen.e24-dark .screen-body :is(input,select,textarea)::placeholder {
+  color: var(--e24-dark-muted) !important;
+  opacity: 1 !important;
+}
+.phone-screen.e24-dark .screen-body :is(
+  .text-muted, .tx-date, .report-total-count, .report-empty,
+  .sms-wallet-note, .e24-settings-hint, .e24-admin-summary-email,
+  .supplier-summary-label, .supplier-summary-stats span,
+  .supplier-row-info small, .supplier-row-balance small,
+  .supplier-detail-identity small, .supplier-detail-stat span,
+  .supplier-history-info small, .supplier-home-balance-label,
+  .supplier-home-metrics span, .empty-state, .form-hint
+) {
+  color: var(--e24-dark-muted) !important;
+}
+.phone-screen.e24-dark .screen-body :is(
+  .red-text, .tx-amount.out, .e24-report-recent-amount.e24-is-due
+) { color: var(--e24-dark-red) !important; }
+.phone-screen.e24-dark .screen-body :is(
+  .green-text, .tx-sub, .e24-report-recent-amount.e24-is-paid
+) { color: #82d9a2 !important; }
+
+/* Reports page 7: month selector, chart, legend and recent activity. */
+.phone-screen.e24-dark .screen-body #page-7 :is(
+  .month-picker, .chart-container, .chart-legend,
+  .report-summary-grid .summary-box, .e24-report-recent-item
+) {
+  background: var(--e24-dark-surface) !important;
+  color: var(--e24-dark-text) !important;
+  border-color: var(--e24-dark-border) !important;
+}
+.phone-screen.e24-dark .screen-body #page-7 :is(
+  .month-picker, .month-picker *, .chart-legend,
+  .chart-legend *, .report-total-count, .e24-report-recent-name
+) { color: var(--e24-dark-text) !important; }
+.phone-screen.e24-dark .screen-body #page-7 :is(
+  .e24-report-recent-date, .e24-report-recent-empty
+) { color: var(--e24-dark-muted) !important; }
+.phone-screen.e24-dark .screen-body #page-7 .report-tabs {
+  background: var(--e24-dark-surface-soft) !important;
+}
+.phone-screen.e24-dark .screen-body #page-7 .rep-tab.active {
+  background: var(--e24-dark-green) !important;
+  color: #092012 !important;
+}
+
+/* Customer report page 12: fixed header/total and scrollable ledger. */
+.phone-screen.e24-dark #page-12,
+.phone-screen.e24-dark #page-12 .e24-report-content {
+  background: var(--e24-dark-bg) !important;
+  color: var(--e24-dark-text) !important;
+}
+.phone-screen.e24-dark #page-12 :is(
+  .e24-report-sticky-top, .e24-report-sticky-total,
+  .e24-report-actions-row, .e24-report-share-row,
+  .e24-report-reminder-wrap, .e24-report-share-wrap
+) {
+  background: var(--e24-dark-surface) !important;
+  color: var(--e24-dark-text) !important;
+  border-color: var(--e24-dark-border) !important;
+}
+.phone-screen.e24-dark #page-12 :is(
+  .e24-report-header-table th, .e24-report-ledger th
+) {
+  background: var(--e24-dark-surface-raised) !important;
+  color: var(--e24-dark-muted) !important;
+  border-color: var(--e24-dark-border) !important;
+}
+.phone-screen.e24-dark #page-12 :is(
+  .e24-report-ledger td, .e24-report-total-table td,
+  .e24-report-total td
+) {
+  background: var(--e24-dark-surface) !important;
+  color: var(--e24-dark-text) !important;
+  border-color: var(--e24-dark-border) !important;
+}
+.phone-screen.e24-dark #page-12 :is(
+  .e24-report-date, .e24-report-total-label, .e24-report-note
+) { color: var(--e24-dark-text) !important; }
+.phone-screen.e24-dark #page-12 :is(
+  .e24-report-time, .e24-report-empty, .e24-report-share-label
+) { color: var(--e24-dark-muted) !important; }
+.phone-screen.e24-dark #page-12 .e24-report-gave,
+.phone-screen.e24-dark #page-12 .e24-report-total-table td:nth-child(2) {
+  background: #382326 !important;
+  color: #ffaaa4 !important;
+}
+.phone-screen.e24-dark #page-12 :is(.e24-report-got,.e24-report-total .e24-report-got) {
+  color: #82d9a2 !important;
+}
+.phone-screen.e24-dark #page-12 .e24-report-balance {
+  background: var(--e24-dark-green-soft) !important;
+  color: #a9edbf !important;
+}
+.phone-screen.e24-dark #page-12 .e24-report-balance.advance {
+  color: #82d9a2 !important;
+}
+.phone-screen.e24-dark #page-12 :is(.e24-report-reminder,.e24-report-share-button) {
+  background: var(--e24-dark-green-soft) !important;
+  color: #a9edbf !important;
+}
+.phone-screen.e24-dark #page-12 .e24-report-switch-slider {
+  background: #526257 !important;
+}
+.phone-screen.e24-dark #page-12 .e24-report-switch input:checked + .e24-report-switch-slider {
+  background: var(--e24-dark-green) !important;
+}
+
+/* Transaction detail/edit page 13: detail table, inputs, photo and keypad. */
+.phone-screen.e24-dark #page-13,
+.phone-screen.e24-dark #page-13 :is(
+  .e24-page13-detail, .e24-edit-reference-screen,
+  .e24-tx-detail-editing, .e24-tx-edit-form,
+  #e24-tx-edit-area, .e24-edit-form-section
+) {
+  background: var(--e24-dark-bg) !important;
+  color: var(--e24-dark-text) !important;
+  border-color: var(--e24-dark-border) !important;
+}
+.phone-screen.e24-dark #page-13 .e24-page13-table :is(th,td) {
+  background: var(--e24-dark-surface) !important;
+  color: var(--e24-dark-text) !important;
+  border-color: var(--e24-dark-border) !important;
+}
+.phone-screen.e24-dark #page-13 .e24-page13-table th {
+  background: var(--e24-dark-surface-raised) !important;
+  color: var(--e24-dark-muted) !important;
+}
+.phone-screen.e24-dark #page-13 :is(
+  .e24-page13-date, .e24-page13-got, .e24-edit-amount-input,
+  .e24-edit-currency, .e24-edit-note-box input,
+  .e24-edit-kb-key, .e24-edit-key
+) { color: var(--e24-dark-text) !important; }
+.phone-screen.e24-dark #page-13 .e24-page13-time {
+  color: var(--e24-dark-muted) !important;
+}
+.phone-screen.e24-dark #page-13 .e24-page13-gave {
+  background: #382326 !important;
+  color: #ffaaa4 !important;
+}
+.phone-screen.e24-dark #page-13 .e24-page13-got {
+  background: var(--e24-dark-green-soft) !important;
+  color: #a9edbf !important;
+}
+.phone-screen.e24-dark #page-13 :is(
+  .e24-edit-input-box, .e24-edit-note-box,
+  .e24-edit-bottom-panel, .e24-edit-keypad,
+  .e24-edit-text-keyboard
+) {
+  background: var(--e24-dark-surface) !important;
+  border-color: var(--e24-dark-border) !important;
+  color: var(--e24-dark-text) !important;
+}
+.phone-screen.e24-dark #page-13 :is(
+  .e24-edit-input-box, .e24-edit-note-box
+) { border-color: #526b59 !important; }
+.phone-screen.e24-dark #page-13 :is(
+  .e24-edit-floating-label, .e24-edit-note-floating-label,
+  .e24-edit-note-box i
+) { color: #8fe0aa !important; }
+.phone-screen.e24-dark #page-13 :is(
+  .e24-edit-amount-input, .e24-edit-note-box input
+) {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: var(--e24-dark-text) !important;
+}
+.phone-screen.e24-dark #page-13 .e24-edit-photo-btn {
+  background: var(--e24-dark-green-soft) !important;
+  color: #a9edbf !important;
+}
+.phone-screen.e24-dark #page-13 :is(.e24-edit-key,.e24-edit-kb-key) {
+  background: var(--e24-dark-surface-raised) !important;
+  color: var(--e24-dark-text) !important;
+  border-color: var(--e24-dark-border) !important;
+}
+.phone-screen.e24-dark #page-13 :is(.e24-edit-key:active,.e24-edit-kb-key:active) {
+  background: #34533d !important;
+}
+.phone-screen.e24-dark #page-13 .e24-edit-kb-key.e24-edit-kb-wide {
+  background: #344b3a !important;
+  color: #a9edbf !important;
+}
+.phone-screen.e24-dark #page-13 .e24-edit-next-btn.ready {
+  background: var(--e24-dark-green) !important;
+  color: #092012 !important;
+}
+
+/* Customer reminder page 16. */
+.phone-screen.e24-dark #page-16,
+.phone-screen.e24-dark #page-16.e24-customer-reminder-page {
+  background: var(--e24-dark-bg) !important;
+  color: var(--e24-dark-text) !important;
+}
+.phone-screen.e24-dark #page-16 :is(
+  .e24-reminder-customer-card, .e24-reminder-payment-card,
+  .e24-reminder-payment-main, .e24-reminder-payment-footer,
+  .e24-reminder-actions button, .e24-reminder-buy-wrap
+) {
+  background: var(--e24-dark-surface) !important;
+  border-color: var(--e24-dark-border) !important;
+  color: var(--e24-dark-text) !important;
+}
+.phone-screen.e24-dark #page-16 :is(
+  .e24-reminder-header, .e24-reminder-header h1,
+  .e24-reminder-back, .e24-reminder-customer-meta>strong,
+  .e24-reminder-payment-main>strong, .e24-reminder-payment-main>span,
+  .e24-reminder-payment-footer, .e24-reminder-prompt
+) { color: var(--e24-dark-text) !important; }
+.phone-screen.e24-dark #page-16 :is(
+  .e24-reminder-due-label, .e24-reminder-last-wrap,
+  .e24-reminder-last-wrap strong
+) { color: var(--e24-dark-muted) !important; }
+.phone-screen.e24-dark #page-16 :is(
+  .e24-reminder-due-label strong, .e24-reminder-payment-main>a,
+  .e24-reminder-copy, .e24-reminder-actions button>i,
+  .e24-reminder-send small, .e24-reminder-send small b,
+  .e24-reminder-buy
+) { color: #8fe0aa !important; }
+.phone-screen.e24-dark #page-16 .e24-reminder-avatar {
+  background: var(--e24-dark-green-soft) !important;
+  color: #a9edbf !important;
+}
+.phone-screen.e24-dark #page-16 .e24-reminder-payment-footer {
+  background: var(--e24-dark-surface-raised) !important;
+}
+
+/* Customer statement page 18. */
+.phone-screen.e24-dark #page-18,
+.phone-screen.e24-dark #page-18 .e24-statement-content {
+  background: var(--e24-dark-bg) !important;
+  color: var(--e24-dark-text) !important;
+}
+.phone-screen.e24-dark #page-18 :is(
+  .e24-statement-brand, .e24-statement-shop-card,
+  .e24-statement-payment-banner, .e24-statement-table td,
+  .e24-statement-table th
+) {
+  background: var(--e24-dark-surface) !important;
+  border-color: var(--e24-dark-border) !important;
+  color: var(--e24-dark-text) !important;
+}
+.phone-screen.e24-dark #page-18 :is(
+  .e24-statement-brand, .e24-statement-brand button,
+  .e24-statement-brand strong, .e24-statement-balance-title,
+  .e24-statement-shop-info h2, .e24-statement-payment-banner>strong,
+  .e24-statement-date, .e24-statement-buy
+) { color: var(--e24-dark-text) !important; }
+.phone-screen.e24-dark #page-18 :is(
+  .e24-statement-shop-info span, .e24-statement-shop-info small,
+  .e24-statement-note, .e24-statement-payment-banner>small
+) { color: var(--e24-dark-muted) !important; }
+.phone-screen.e24-dark #page-18 .e24-statement-store-icon {
+  background: var(--e24-dark-green-soft) !important;
+  color: #8fe0aa !important;
+}
+.phone-screen.e24-dark #page-18 .e24-statement-balance-title strong,
+.phone-screen.e24-dark #page-18 .e24-statement-paid {
+  color: #82d9a2 !important;
+}
+.phone-screen.e24-dark #page-18 .e24-statement-due-badge,
+.phone-screen.e24-dark #page-18 .e24-statement-payment-banner {
+  background: var(--e24-dark-green-soft) !important;
+  color: #a9edbf !important;
+}
+.phone-screen.e24-dark #page-18 .e24-statement-methods {
+  color: #8fe0aa !important;
+}
+
+/* Remove old blue supplier palette from the active dark theme. */
+.phone-screen.e24-dark #page-1 :is(.supplier-home-panel,.supplier-home-icon),
+.phone-screen.e24-dark #page-7 .supplier-report-panel,
+.phone-screen.e24-dark #page-9 :is(
+  .supplier-page-shell, .supplier-summary-card, .supplier-detail-due,
+  .supplier-detail-stat, .supplier-report-panel, .supplier-home-panel,
+  .supplier-page-item, .supplier-empty, .supplier-history li,
+  .supplier-row-icon, .supplier-detail-avatar, .supplier-history-icon,
+  .supplier-report-metric, .supplier-home-icon
+),
+.phone-screen.e24-dark #page-10 :is(.purchase-page-shell,.purchase-supplier-label,.purchase-total-box) {
+  background-color: var(--e24-dark-surface) !important;
+  border-color: var(--e24-dark-border) !important;
+  color: var(--e24-dark-text) !important;
+}
+.phone-screen.e24-dark #page-9 :is(
+  .supplier-page-top, .supplier-detail-header
+),
+.phone-screen.e24-dark #page-10 .purchase-page-top {
+  background: var(--e24-dark-green-soft) !important;
+  color: var(--e24-dark-text) !important;
+}
+.phone-screen.e24-dark #page-9 :is(
+  .supplier-summary-label, .supplier-summary-stats span,
+  .supplier-list-heading span, .supplier-row-info small,
+  .supplier-row-balance small, .supplier-detail-identity small,
+  .supplier-detail-due small, .supplier-detail-stat span,
+  .supplier-history-info small, .supplier-home-balance-label,
+  .supplier-home-metrics span, .supplier-report-heading small,
+  .supplier-report-metric span
+) { color: var(--e24-dark-muted) !important; }
+.phone-screen.e24-dark #page-9 :is(
+  .supplier-summary-total, .supplier-summary-stats strong,
+  .supplier-list-heading, .supplier-row-info strong,
+  .supplier-row-balance strong, .supplier-detail-identity strong,
+  .supplier-detail-due strong, .supplier-detail-stat strong,
+  .supplier-history-info strong, .supplier-home-title,
+  .supplier-home-balance, .supplier-home-metrics strong,
+  .supplier-report-heading, .supplier-report-metric strong
+) { color: var(--e24-dark-text) !important; }
+.phone-screen.e24-dark #page-9 .supplier-page-shell :is(
+  .supplier-search-wrap .form-input, .form-input
+),
+.phone-screen.e24-dark #page-10 .purchase-page-shell .form-input {
+  background: var(--e24-dark-surface-raised) !important;
+  border-color: var(--e24-dark-border) !important;
+  color: var(--e24-dark-text) !important;
+}
+.phone-screen.e24-dark #page-9 .supplier-add-button,
+.phone-screen.e24-dark #page-10 .purchase-actions .btn-green {
+  background: var(--e24-dark-green) !important;
+  border-color: var(--e24-dark-green) !important;
+  color: #092012 !important;
+}
+
+/* Navigation, side panels, modal overlays and safe contrast. */
+.phone-screen.e24-dark .bottom-nav {
+  background: #111a14 !important;
+  border-top-color: var(--e24-dark-border) !important;
+}
+.phone-screen.e24-dark .bottom-nav .nav-item { color: #c3d0c7 !important; }
+.phone-screen.e24-dark .bottom-nav .nav-item.active {
+  color: #82d9a2 !important;
+  background: #203b2a !important;
+}
+.phone-screen.e24-dark .side-menu-panel {
+  background: #111a14 !important;
+  color: var(--e24-dark-text) !important;
+}
+.phone-screen.e24-dark .side-menu-head {
+  color: var(--e24-dark-text) !important;
+  border-bottom-color: var(--e24-dark-border) !important;
+}
+.phone-screen.e24-dark .side-menu-close,
+.phone-screen.e24-dark .side-menu-link:active,
+.phone-screen.e24-dark .side-menu-link:hover {
+  background: var(--e24-dark-surface-raised) !important;
+  color: var(--e24-dark-text) !important;
+}
+.phone-screen.e24-dark :is(
+  .e24-ref-tx-header, .e24-ref-action, .e24-ref-amount,
+  .e24-tx-detail, .e24-tx-detail-grid, .e24-tx-edit-form,
+  .e24-customer-payment-qr, .e24-customer-payment-qr-card
+) {
+  background: var(--e24-dark-surface) !important;
+  border-color: var(--e24-dark-border) !important;
+  color: var(--e24-dark-text) !important;
+}
+.phone-screen.e24-dark .e24-ref-amount input {
+  background: var(--e24-dark-surface-raised) !important;
+  color: var(--e24-dark-text) !important;
+}
