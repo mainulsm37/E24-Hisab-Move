@@ -17,6 +17,9 @@ android {
 
     signingConfigs {
         release {
+            enableV1Signing true
+            enableV2Signing true
+            enableV3Signing true
             storeFile file(System.getenv('E24_RELEASE_STORE_FILE') ?: 'release-key.jks')
             storePassword System.getenv('E24_RELEASE_STORE_PASSWORD') ?: ''
             keyAlias System.getenv('E24_RELEASE_KEY_ALIAS') ?: ''
