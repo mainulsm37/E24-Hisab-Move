@@ -95,11 +95,25 @@ jobs:
           BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
           test -s "$APK"
           unzip -tq "$APK"
+          "$BUILD_TOOLS/zipalign" -c -v 4 "$APK"
           "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK"
           BADGING="$("$BUILD_TOOLS/aapt" dump badging "$APK")"
           echo "$BADGING" | grep -F "name='com.e24hisab'"
           echo "$BADGING" | grep -F "versionName='$RELEASE_VERSION'"
-          echo "APK validation passed; refusing to publish an invalid package."
+          echo "$BADGING" | grep -F "sdkVersion:'23'"
+          echo "APK archive, alignment, manifest, and signature validation passed."
+      - name: Install APK on Android 15 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_2
+          disable-animations: true
+          script: |
+            adb install -r app/build/outputs/apk/release/app-release.apk
+            adb shell monkey -p com.e24hisab 1
+            sleep 5
       - name: Publish APK to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
