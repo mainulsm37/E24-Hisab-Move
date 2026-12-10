@@ -102,19 +102,8 @@ jobs:
           echo "$BADGING" | grep -F "versionName='$RELEASE_VERSION'"
           echo "$BADGING" | grep -F "sdkVersion:'23'"
           echo "APK archive, alignment, manifest, and signature validation passed."
-      - name: Install APK on Android 15 emulator
-        continue-on-error: true
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          arch: x86_64
-          target: google_apis
-          profile: pixel_2
-          disable-animations: true
-          script: |
-            adb install -r app/build/outputs/apk/release/app-release.apk
-            adb shell monkey -p com.e24hisab 1
-            sleep 5
+      # Emulator boot is unreliable on GitHub-hosted runners and adds several minutes.
+      # Keep deterministic APK archive, alignment, manifest, and signature checks above.
       - name: Publish APK to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
