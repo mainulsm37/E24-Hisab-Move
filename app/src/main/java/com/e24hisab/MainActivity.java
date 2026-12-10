@@ -916,6 +916,58 @@ public class MainActivity extends FragmentActivity {
         accountSubtitle.setPadding(0, pinDp(5), 0, pinDp(12));
         content.addView(accountSubtitle);
 
+
+        android.widget.FrameLayout pinField = new android.widget.FrameLayout(this);
+        pinField.setBackground(pinShape(Color.WHITE, 17, Color.rgb(226, 218, 211), 1));
+        android.widget.TextView lockIcon = pinText("▣", 20, Color.rgb(133, 135, 133), true);
+        android.widget.FrameLayout.LayoutParams lockParams = new android.widget.FrameLayout.LayoutParams(
+            pinDp(54), FrameLayout.LayoutParams.MATCH_PARENT, Gravity.START | Gravity.CENTER_VERTICAL);
+        pinField.addView(lockIcon, lockParams);
+
+        android.widget.EditText pinInput = new android.widget.EditText(this);
+        pinInput.setSingleLine(true);
+        pinInput.setTextSize(21);
+        pinInput.setTextColor(ink);
+        pinInput.setHintTextColor(Color.rgb(185, 177, 170));
+        pinInput.setHint("●   ●   ●   ●");
+        pinInput.setGravity(Gravity.CENTER);
+        pinInput.setInputType(android.text.InputType.TYPE_CLASS_NUMBER
+            | android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+        pinInput.setTransformationMethod(android.text.method.PasswordTransformationMethod.getInstance());
+        pinInput.setFilters(new android.text.InputFilter[] { new android.text.InputFilter.LengthFilter(4) });
+        pinInput.setBackgroundColor(Color.TRANSPARENT);
+        pinInput.setPadding(pinDp(48), 0, pinDp(16), 0);
+        android.widget.FrameLayout.LayoutParams inputParams = new android.widget.FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT);
+        pinField.addView(pinInput, inputParams);
+        android.widget.LinearLayout.LayoutParams pinFieldParams = new android.widget.LinearLayout.LayoutParams(
+            -1, pinDp(64));
+        pinFieldParams.bottomMargin = pinDp(14);
+        content.addView(pinField, pinFieldParams);
+
+        android.widget.TextView errorText = pinText(" ", 11, Color.rgb(190, 35, 35), false);
+        errorText.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        errorText.setMinHeight(pinDp(26));
+        content.addView(errorText);
+
+        android.widget.LinearLayout actions = new android.widget.LinearLayout(this);
+        actions.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        actions.setGravity(Gravity.CENTER_VERTICAL);
+        android.widget.Button login = new android.widget.Button(this);
+        login.setText("লগ ইন");
+        login.setAllCaps(false);
+        login.setTextSize(16);
+        login.setTypeface(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD);
+        login.setTextColor(Color.WHITE);
+        login.setEnabled(false);
+        login.setBackground(pinShape(Color.rgb(218, 213, 207), 17, Color.TRANSPARENT, 0));
+        android.widget.LinearLayout.LayoutParams loginParams = new android.widget.LinearLayout.LayoutParams(0, pinDp(56), 1f);
+        loginParams.rightMargin = pinDp(12);
+        actions.addView(login, loginParams);
+
+        loginParams.rightMargin = 0;
+        content.addView(actions);
+
         // The PIN screen must show the fingerprint control only when the
         // persisted setting is explicitly enabled and an App PIN exists.
         final boolean biometricReady = isBiometricLockAvailable() && isAppLockEnabled();
@@ -970,56 +1022,6 @@ public class MainActivity extends FragmentActivity {
             sensorWrap.setOnClickListener(v -> authenticateForAppUnlock());
         }
 
-        android.widget.FrameLayout pinField = new android.widget.FrameLayout(this);
-        pinField.setBackground(pinShape(Color.WHITE, 17, Color.rgb(226, 218, 211), 1));
-        android.widget.TextView lockIcon = pinText("▣", 20, Color.rgb(133, 135, 133), true);
-        android.widget.FrameLayout.LayoutParams lockParams = new android.widget.FrameLayout.LayoutParams(
-            pinDp(54), FrameLayout.LayoutParams.MATCH_PARENT, Gravity.START | Gravity.CENTER_VERTICAL);
-        pinField.addView(lockIcon, lockParams);
-
-        android.widget.EditText pinInput = new android.widget.EditText(this);
-        pinInput.setSingleLine(true);
-        pinInput.setTextSize(21);
-        pinInput.setTextColor(ink);
-        pinInput.setHintTextColor(Color.rgb(185, 177, 170));
-        pinInput.setHint("●   ●   ●   ●");
-        pinInput.setGravity(Gravity.CENTER);
-        pinInput.setInputType(android.text.InputType.TYPE_CLASS_NUMBER
-            | android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD);
-        pinInput.setTransformationMethod(android.text.method.PasswordTransformationMethod.getInstance());
-        pinInput.setFilters(new android.text.InputFilter[] { new android.text.InputFilter.LengthFilter(4) });
-        pinInput.setBackgroundColor(Color.TRANSPARENT);
-        pinInput.setPadding(pinDp(48), 0, pinDp(16), 0);
-        android.widget.FrameLayout.LayoutParams inputParams = new android.widget.FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT);
-        pinField.addView(pinInput, inputParams);
-        android.widget.LinearLayout.LayoutParams pinFieldParams = new android.widget.LinearLayout.LayoutParams(
-            -1, pinDp(64));
-        pinFieldParams.bottomMargin = pinDp(14);
-        content.addView(pinField, pinFieldParams);
-
-        android.widget.TextView errorText = pinText(" ", 11, Color.rgb(190, 35, 35), false);
-        errorText.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-        errorText.setMinHeight(pinDp(26));
-        content.addView(errorText);
-
-        android.widget.LinearLayout actions = new android.widget.LinearLayout(this);
-        actions.setOrientation(android.widget.LinearLayout.HORIZONTAL);
-        actions.setGravity(Gravity.CENTER_VERTICAL);
-        android.widget.Button login = new android.widget.Button(this);
-        login.setText("লগ ইন");
-        login.setAllCaps(false);
-        login.setTextSize(16);
-        login.setTypeface(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD);
-        login.setTextColor(Color.WHITE);
-        login.setEnabled(false);
-        login.setBackground(pinShape(Color.rgb(218, 213, 207), 17, Color.TRANSPARENT, 0));
-        android.widget.LinearLayout.LayoutParams loginParams = new android.widget.LinearLayout.LayoutParams(0, pinDp(56), 1f);
-        loginParams.rightMargin = pinDp(12);
-        actions.addView(login, loginParams);
-
-        loginParams.rightMargin = 0;
-        content.addView(actions);
 
         Runnable updateLoginState = () -> {
             boolean ready = pinInput.getText() != null && pinInput.getText().length() == 4;
