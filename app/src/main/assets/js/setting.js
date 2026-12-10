@@ -94,6 +94,11 @@ function e24SetupSettings() {
         showToast("এই ফোনে Fingerprint / Face Unlock সেটআপ নেই।");
         return;
       }
+      if (biometricLock.checked && !nativeLock.hasPin()) {
+        biometricLock.checked = false;
+        showToast("Fingerprint Lock চালু করার আগে ৪ সংখ্যার App PIN সেট করুন।");
+        return;
+      }
       nativeLock.setEnabled(biometricLock.checked);
       showToast(biometricLock.checked
         ? "অ্যাপ থেকে বের হলে Biometric Lock চালু হবে"
