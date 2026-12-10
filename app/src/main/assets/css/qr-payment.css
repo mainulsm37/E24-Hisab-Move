@@ -974,14 +974,7 @@ body.e24-qr-liveness-active .e24-qr-wizard{overflow:visible!important}
 }
 
 /* Readable typography; keep semantic green/red/gold accents intentional. */
-.phone-screen.e24-dark #page-15 :is(
-  h2,h3,h4,p,label,strong,b,small,span,em,td,th,dt,dd,
-  .e24-qr-history-info,
-  .e24-qr-history-side,
-  .e24-qr-payment-main,
-  .e24-qr-payment-side
-) {
-}
+
 .phone-screen.e24-dark #page-15 :is(
   .e24-qr-wallet-heading p,
   .e24-qr-wallet-note,
