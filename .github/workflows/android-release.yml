@@ -87,6 +87,19 @@ jobs:
           E24_RELEASE_KEY_PASSWORD: ${{ secrets.E24_RELEASE_KEY_PASSWORD }}
         run: gradle assembleRelease --no-daemon -Pe24VersionName=${{ steps.app_version.outputs.version_name }} -Pe24VersionCode=${{ steps.app_version.outputs.version_code }}
 
+      - name: Validate APK package, ZIP integrity, and release signature
+        env:
+          RELEASE_VERSION: ${{ steps.app_version.outputs.version_name }}
+        run: |
+          APK="app/build/outputs/apk/release/app-release.apk"
+          BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          test -s "$APK"
+          unzip -tq "$APK"
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK"
+          BADGING="$("$BUILD_TOOLS/aapt" dump badging "$APK")"
+          echo "$BADGING" | grep -F "name='com.e24hisab'"
+          echo "$BADGING" | grep -F "versionName='$RELEASE_VERSION'"
+          echo "APK validation passed; refusing to publish an invalid package."
       - name: Publish APK to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
