@@ -98,11 +98,6 @@
             style="width: 20px; min-height: 20px"
           />
         </div>
-        <div class="e24-settings-row">
-          <label for="e24-settings-biometric-lock">Biometric App Lock (Fingerprint / Face)</label>
-          <input id="e24-settings-biometric-lock" type="checkbox" style="width: 20px; min-height: 20px" />
-        </div>
-        <div class="e24-settings-hint">অ্যাপ খুলতে ৪ সংখ্যার PIN দিন; চাইলে Fingerprint / Face দিয়েও প্রবেশ করতে পারবেন।</div>
         <div class="e24-settings-actions">
           <button id="e24-app-pin-setup" type="button" onclick="event.preventDefault();if(window.AndroidBiometricLock&&typeof window.AndroidBiometricLock.setupPin==='function'){window.AndroidBiometricLock.setupPin();}else if(typeof showToast==='function'){showToast('Android App PIN সুবিধা পাওয়া যাচ্ছে না। অ্যাপটি বন্ধ করে আবার খুলুন।');}">৪ সংখ্যার App PIN সেট করুন</button>
         </div>
@@ -110,6 +105,11 @@
           <label for="e24-settings-notifications">নোটিফিকেশন পছন্দ</label>
           <input id="e24-settings-notifications" type="checkbox" style="width: 20px; min-height: 20px" />
         </div>
+        <div class="e24-settings-row">
+          <label for="e24-settings-biometric-lock">Biometric App Lock (Fingerprint / Face)</label>
+          <input id="e24-settings-biometric-lock" type="checkbox" style="width: 20px; min-height: 20px" />
+        </div>
+        <div class="e24-settings-hint">অ্যাপ খুলতে ৪ সংখ্যার PIN দিন; চাইলে Fingerprint / Face দিয়েও প্রবেশ করতে পারবেন।</div>
         <!-- Developer note: নোটিফিকেশন পছন্দ সংরক্ষিত হয়; Push notification backend আলাদা। -->
       </div>
     </details>
