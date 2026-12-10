@@ -681,8 +681,9 @@ public class MainActivity extends FragmentActivity {
         getPreferences(MODE_PRIVATE).edit()
             .putString(PREF_APP_PIN_SALT, Base64.encodeToString(salt, Base64.NO_WRAP))
             .putString(PREF_APP_PIN_HASH, Base64.encodeToString(hash, Base64.NO_WRAP))
+            // Setting or changing the App PIN must never enable Fingerprint Lock.
+            // Only the explicit Settings checkbox may change PREF_BIOMETRIC_LOCK.
             .putBoolean(PREF_WAS_BACKGROUND, false)
-            .putBoolean(PREF_BIOMETRIC_LOCK, isBiometricLockAvailable())
             .apply();
         shouldLockOnResume = false;
     }
