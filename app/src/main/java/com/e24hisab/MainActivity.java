@@ -112,7 +112,7 @@ public class MainActivity extends FragmentActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (!credentialFallbackInProgress && (shouldLockOnResume || getPreferences(MODE_PRIVATE).getBoolean(PREF_WAS_BACKGROUND, false))) {
+        if (!credentialFallbackInProgress && isAppLockEnabled() && (shouldLockOnResume || getPreferences(MODE_PRIVATE).getBoolean(PREF_WAS_BACKGROUND, false))) {
             shouldLockOnResume = true;
             showPinLock();
         }
@@ -127,7 +127,7 @@ public class MainActivity extends FragmentActivity {
         // here as well as in onStop(), so the lock state is saved before Android
         // may pause or stop the activity. External pickers remain exempt.
         if (!skipNextBackgroundLock
-                && hasAppPin()) {
+                && isAppLockEnabled()) {
             shouldLockOnResume = true;
             getPreferences(MODE_PRIVATE).edit().putBoolean(PREF_WAS_BACKGROUND, true).apply();
         }
@@ -137,7 +137,7 @@ public class MainActivity extends FragmentActivity {
     @Override
     protected void onStop() {
         if (!skipNextBackgroundLock && !isChangingConfigurations()
-                && hasAppPin()) {
+                && isAppLockEnabled()) {
             shouldLockOnResume = true;
             getPreferences(MODE_PRIVATE).edit().putBoolean(PREF_WAS_BACKGROUND, true).apply();
         }
@@ -364,7 +364,7 @@ public class MainActivity extends FragmentActivity {
             webView.loadUrl("https://appassets.androidplatform.net/index.html");
         }
         // A saved local App PIN protects every fresh app launch, independently of Firebase Remember Me.
-        if (hasAppPin()) {
+        if (isAppLockEnabled()) {
             shouldLockOnResume = true;
             showPinLock();
         }
@@ -834,7 +834,7 @@ public class MainActivity extends FragmentActivity {
     }
 
     private void showPinLock() {
-        if (!hasAppPin() || rootLayout == null || webView == null) return;
+        if (!isAppLockEnabled() || rootLayout == null || webView == null) return;
         if (biometricLockOverlay != null && biometricLockOverlay.getVisibility() == View.VISIBLE) return;
         shouldLockOnResume = true;
 
@@ -1198,7 +1198,16 @@ public class MainActivity extends FragmentActivity {
         }
     }
 
+    private boolean isAppLockEnabled() {
+        return hasAppPin() && getPreferences(MODE_PRIVATE).getBoolean(PREF_BIOMETRIC_LOCK, false);
+    }
+
     private void setBiometricLockEnabled(boolean enabled) {
+        if (enabled && !hasAppPin()) {
+            if (webView != null) webView.post(() -> webView.evaluateJavascript(
+                "if(typeof showToast==='function')showToast('Fingerprint চালু করার আগে ৪ সংখ্যার App PIN সেট করুন।')", null));
+            return;
+        }
         if (!enabled) {
             // Turning the Settings checkbox off must also dismiss any system prompt
             // that was already opened; otherwise Android can keep showing fingerprint UI.
