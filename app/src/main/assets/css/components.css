@@ -7286,28 +7286,3 @@ body.e24-long-page #page-10 .purchase-page-content {
   transform: translateY(3px) !important;
 }
 
-
-/* E24 Supplier Management: align all supplier view headers with the app's green brand.
-   Scoped to page 9 so purchase and other pages retain their existing colors. */
-#page-9 .supplier-page-top,
-#page-9 .supplier-detail-header,
-#page-9 #supplier-form-view .supplier-form-header {
-  background: #087a35 !important;
-  background-color: #087a35 !important;
-  color: #fff !important;
-  border-color: #087a35 !important;
-}
-#page-9 .supplier-page-top .supplier-unified-title strong,
-#page-9 .supplier-page-top .supplier-unified-title small,
-#page-9 .supplier-detail-header .supplier-unified-title strong,
-#page-9 .supplier-detail-header .supplier-unified-title small,
-#page-9 #supplier-form-view .supplier-form-header-title strong,
-#page-9 #supplier-form-view .supplier-form-header-title small,
-#page-9 .supplier-page-top .supplier-page-back,
-#page-9 .supplier-detail-header .supplier-unified-back,
-#page-9 .supplier-page-top .supplier-page-top-icon,
-#page-9 .supplier-detail-header .supplier-detail-menu-trigger,
-#page-9 #supplier-form-view .supplier-form-header .supplier-page-back,
-#page-9 #supplier-form-view .supplier-form-header .supplier-page-top-icon {
-  color: #fff !important;
-}
