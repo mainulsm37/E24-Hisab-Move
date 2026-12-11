@@ -1092,7 +1092,7 @@ public class MainActivity extends FragmentActivity {
             StringBuilder next = new StringBuilder();
             int start = Math.max(0, rows.length - 39);
             for (int i = start; i < rows.length; i++) {
-                if (!rows[i].isEmpty()) next.append(rows[i]).append('\\n');
+                if (!rows[i].isEmpty()) next.append(rows[i]).append('\n');
             }
             next.append(line);
             prefs.edit().putString("e24_lock_debug_events", next.toString()).commit();
