@@ -112,6 +112,8 @@ public class MainActivity extends FragmentActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        recordLockDiagnostic("Activity onResume; prefEnabled=" + getPreferences(MODE_PRIVATE).getBoolean(PREF_BIOMETRIC_LOCK, false)
+            + "; hasPin=" + hasAppPin() + "; biometricAvailable=" + isBiometricLockAvailable());
         // The Settings switch is the single source of truth. If it is OFF,
         // discard stale background flags and any lock UI left by an earlier state.
         if (!isAppLockEnabled()) {
@@ -1081,6 +1083,46 @@ public class MainActivity extends FragmentActivity {
 
     }
 
+    private void recordLockDiagnostic(String event) {
+        try {
+            android.content.SharedPreferences prefs = getPreferences(MODE_PRIVATE);
+            String old = prefs.getString("e24_lock_debug_events", "");
+            String line = System.currentTimeMillis() + " | " + event;
+            String[] rows = old.isEmpty() ? new String[0] : old.split("\\n");
+            StringBuilder next = new StringBuilder();
+            int start = Math.max(0, rows.length - 39);
+            for (int i = start; i < rows.length; i++) {
+                if (!rows[i].isEmpty()) next.append(rows[i]).append('\\n');
+            }
+            next.append(line);
+            prefs.edit().putString("e24_lock_debug_events", next.toString()).commit();
+            Log.i("E24LockDebug", line);
+        } catch (Exception error) {
+            Log.w("E24LockDebug", "Could not persist diagnostic event", error);
+        }
+    }
+
+    private String getLockDiagnosticsJson() {
+        JSONObject report = new JSONObject();
+        try {
+            report.put("package", getPackageName());
+            report.put("androidSdk", Build.VERSION.SDK_INT);
+            report.put("appPinConfigured", hasAppPin());
+            report.put("biometricAvailable", isBiometricLockAvailable());
+            report.put("savedBiometricEnabled", getPreferences(MODE_PRIVATE).getBoolean(PREF_BIOMETRIC_LOCK, false));
+            report.put("wasBackgrounded", getPreferences(MODE_PRIVATE).getBoolean(PREF_WAS_BACKGROUND, false));
+            report.put("effectiveAppLockEnabled", isAppLockEnabled());
+            report.put("shouldLockOnResume", shouldLockOnResume);
+            report.put("biometricPromptShowing", biometricPromptShowing);
+            report.put("events", getPreferences(MODE_PRIVATE).getString("e24_lock_debug_events", ""));
+            report.put("capturedAt", System.currentTimeMillis());
+        } catch (Exception error) {
+            try { report.put("diagnosticError", error.getClass().getSimpleName() + ": " + error.getMessage()); }
+            catch (Exception ignored) {}
+        }
+        return report.toString();
+    }
+
     private boolean isBiometricLockAvailable() {
         try {
             return BiometricManager.from(this).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK)
@@ -1236,7 +1278,10 @@ public class MainActivity extends FragmentActivity {
     }
 
     private void setBiometricLockEnabled(boolean enabled) {
+        recordLockDiagnostic("setBiometricLockEnabled requested=" + enabled
+            + "; hasPin=" + hasAppPin() + "; biometricAvailable=" + isBiometricLockAvailable());
         if (enabled && !hasAppPin()) {
+            recordLockDiagnostic("enable rejected: App PIN missing");
             if (webView != null) webView.post(() -> webView.evaluateJavascript(
                 "if(typeof showToast==='function')showToast('Fingerprint চালু করার আগে ৪ সংখ্যার App PIN সেট করুন।')", null));
             return;
@@ -1251,25 +1296,30 @@ public class MainActivity extends FragmentActivity {
             return;
         }
         if (enabled && !isBiometricLockAvailable()) {
+            recordLockDiagnostic("enable rejected: biometric unavailable");
             if (webView != null) webView.post(() -> webView.evaluateJavascript(
                 "if(typeof showToast==='function')showToast('এই ফোনে Biometric Unlock সেটআপ নেই। আগে Fingerprint বা Face Unlock সেট করুন।')", null));
             return;
         }
-        getPreferences(MODE_PRIVATE).edit().putBoolean(PREF_BIOMETRIC_LOCK, enabled)
+        boolean saved = getPreferences(MODE_PRIVATE).edit().putBoolean(PREF_BIOMETRIC_LOCK, enabled)
             .putBoolean(PREF_WAS_BACKGROUND, false).commit();
         shouldLockOnResume = false;
+        recordLockDiagnostic("enable saved=" + saved + "; persisted="
+            + getPreferences(MODE_PRIVATE).getBoolean(PREF_BIOMETRIC_LOCK, false));
     }
 
     public static class AndroidBiometricLockBridge {
         private final MainActivity activity;
         AndroidBiometricLockBridge(MainActivity activity) { this.activity = activity; }
-        @JavascriptInterface public boolean isAvailable() { return activity.isBiometricLockAvailable(); }
-        @JavascriptInterface public boolean hasPin() { return activity.hasAppPin(); }
+        @JavascriptInterface public boolean isAvailable() { boolean value = activity.isBiometricLockAvailable(); activity.recordLockDiagnostic("JS bridge isAvailable=" + value); return value; }
+        @JavascriptInterface public boolean hasPin() { boolean value = activity.hasAppPin(); activity.recordLockDiagnostic("JS bridge hasPin=" + value); return value; }
+        @JavascriptInterface public String getDiagnostics() { return activity.getLockDiagnosticsJson(); }
         @JavascriptInterface public void setupPin() { activity.runOnUiThread(activity::setupAppPin); }
         @JavascriptInterface public boolean isEnabled() {
             return activity.getPreferences(MODE_PRIVATE).getBoolean(PREF_BIOMETRIC_LOCK, false);
         }
         @JavascriptInterface public void setEnabled(boolean enabled) {
+            activity.recordLockDiagnostic("JS bridge setEnabled requested=" + enabled);
             if (!enabled) {
                 // Persist OFF immediately on the JavaScript bridge thread. Do not
                 // leave a window where Android can recreate the biometric control
