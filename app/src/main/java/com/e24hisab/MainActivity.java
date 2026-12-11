@@ -1212,7 +1212,11 @@ public class MainActivity extends FragmentActivity {
     }
 
     private boolean isAppLockEnabled() {
-        return hasAppPin() && getPreferences(MODE_PRIVATE).getBoolean(PREF_BIOMETRIC_LOCK, false);
+        // Never show a PIN lock when biometric unlock is unavailable on this device.
+        // Keep the native lock gate consistent with the Settings checkbox.
+        return hasAppPin()
+            && isBiometricLockAvailable()
+            && getPreferences(MODE_PRIVATE).getBoolean(PREF_BIOMETRIC_LOCK, false);
     }
 
     private void clearDisabledAppLockState() {
