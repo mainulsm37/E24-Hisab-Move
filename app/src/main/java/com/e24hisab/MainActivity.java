@@ -112,6 +112,11 @@ public class MainActivity extends FragmentActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        // The Settings switch is the single source of truth. If it is OFF,
+        // discard stale background flags and any lock UI left by an earlier state.
+        if (!isAppLockEnabled()) {
+            clearDisabledAppLockState();
+        }
         if (!credentialFallbackInProgress && isAppLockEnabled() && (shouldLockOnResume || getPreferences(MODE_PRIVATE).getBoolean(PREF_WAS_BACKGROUND, false))) {
             shouldLockOnResume = true;
             showPinLock();
@@ -1210,6 +1215,22 @@ public class MainActivity extends FragmentActivity {
         return hasAppPin() && getPreferences(MODE_PRIVATE).getBoolean(PREF_BIOMETRIC_LOCK, false);
     }
 
+    private void clearDisabledAppLockState() {
+        shouldLockOnResume = false;
+        getPreferences(MODE_PRIVATE).edit()
+            .putBoolean(PREF_WAS_BACKGROUND, false)
+            .apply();
+        if (activeBiometricPrompt != null) {
+            try { activeBiometricPrompt.cancelAuthentication(); } catch (Exception ignored) { }
+            activeBiometricPrompt = null;
+        }
+        biometricPromptShowing = false;
+        if (biometricLockOverlay != null && rootLayout != null) {
+            rootLayout.removeView(biometricLockOverlay);
+            biometricLockOverlay = null;
+        }
+    }
+
     private void setBiometricLockEnabled(boolean enabled) {
         if (enabled && !hasAppPin()) {
             if (webView != null) webView.post(() -> webView.evaluateJavascript(
@@ -1217,23 +1238,12 @@ public class MainActivity extends FragmentActivity {
             return;
         }
         if (!enabled) {
-            // Turning the setting off is authoritative: cancel biometric UI,
-            // clear any pending background lock, and remove a stale PIN overlay
-            // that may have been created while the old setting was still enabled.
-            if (activeBiometricPrompt != null) {
-                try { activeBiometricPrompt.cancelAuthentication(); } catch (Exception ignored) { }
-                activeBiometricPrompt = null;
-            }
-            biometricPromptShowing = false;
-            shouldLockOnResume = false;
-            if (biometricLockOverlay != null && rootLayout != null) {
-                rootLayout.removeView(biometricLockOverlay);
-                biometricLockOverlay = null;
-            }
+            // Persist OFF before cleaning up any pending native lock UI.
             getPreferences(MODE_PRIVATE).edit()
                 .putBoolean(PREF_BIOMETRIC_LOCK, false)
                 .putBoolean(PREF_WAS_BACKGROUND, false)
                 .commit();
+            clearDisabledAppLockState();
             return;
         }
         if (enabled && !isBiometricLockAvailable()) {
