@@ -245,10 +245,10 @@ window.e24OpenSmsCenterFromReminder = function () {
 };
 
 function switchPage(pageKey) {
-  // Android-only status bar tint. Restore the exact original overlay/window colors on all non-supplier pages.
+  // Android-only status bar tint. Match the Supplier Page header exactly; restore original colors elsewhere.
   if (window.AndroidStatusBar && typeof window.AndroidStatusBar.setColor === "function") {
     if (String(pageKey) === "9") {
-      window.AndroidStatusBar.setColor("#004d25", "#004d25");
+      window.AndroidStatusBar.setColor("#087a35", "#087a35");
     } else {
       window.AndroidStatusBar.setColor("#087a35", "#00602a");
     }
