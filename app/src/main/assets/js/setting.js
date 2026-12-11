@@ -87,6 +87,11 @@ function e24SetupSettings() {
     const nativeLock = window.AndroidBiometricLock;
     const supported = !!(nativeLock && nativeLock.isAvailable());
     biometricLock.disabled = !supported;
+    // If no biometric is enrolled, clear any previously saved ON value too.
+    // Otherwise the native PIN screen could appear while this switch is OFF.
+    if (!supported && nativeLock && nativeLock.isEnabled()) {
+      nativeLock.setEnabled(false);
+    }
     biometricLock.checked = supported && nativeLock.isEnabled();
     biometricLock.onchange = () => {
       if (!supported) {
