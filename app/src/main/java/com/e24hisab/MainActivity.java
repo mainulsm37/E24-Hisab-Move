@@ -1812,14 +1812,15 @@ public class MainActivity extends FragmentActivity {
         private final MainActivity activity;
         AndroidStatusBarBridge(MainActivity activity) { this.activity = activity; }
         @JavascriptInterface
-        public void setColor(String color) {
+        public void setColor(String overlayColor, String windowColor) {
             activity.runOnUiThread(() -> {
                 try {
-                    int parsedColor = Color.parseColor(color);
+                    int parsedOverlayColor = Color.parseColor(overlayColor);
+                    int parsedWindowColor = Color.parseColor(windowColor);
                     if (activity.statusBarBackground != null) {
-                        activity.statusBarBackground.setBackgroundColor(parsedColor);
+                        activity.statusBarBackground.setBackgroundColor(parsedOverlayColor);
                     }
-                    activity.getWindow().setStatusBarColor(parsedColor);
+                    activity.getWindow().setStatusBarColor(parsedWindowColor);
                 } catch (IllegalArgumentException ignored) {
                     // Ignore invalid colors from the WebView.
                 }
