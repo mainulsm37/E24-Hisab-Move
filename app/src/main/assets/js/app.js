@@ -245,9 +245,13 @@ window.e24OpenSmsCenterFromReminder = function () {
 };
 
 function switchPage(pageKey) {
-  // Android-only status bar tint: Supplier Management (including its internal views) gets a distinct shade; every other page restores the existing app shade.
+  // Android-only status bar tint. Restore the exact original overlay/window colors on all non-supplier pages.
   if (window.AndroidStatusBar && typeof window.AndroidStatusBar.setColor === "function") {
-    window.AndroidStatusBar.setColor(String(pageKey) === "9" ? "#004d25" : "#087a35");
+    if (String(pageKey) === "9") {
+      window.AndroidStatusBar.setColor("#004d25", "#004d25");
+    } else {
+      window.AndroidStatusBar.setColor("#087a35", "#00602a");
+    }
   }
   document.body.classList.toggle("e24-customer-report-active", String(pageKey) === "12");
   const nextPageKey = String(pageKey);
