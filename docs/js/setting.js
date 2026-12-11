@@ -53,6 +53,59 @@ function e24PrepareProfilePhoto(file) {
     reader.readAsDataURL(file);
   });
 }
+function e24LockDebugRecord(eventName, details) {
+  try {
+    const key = "e24-lock-debug-events";
+    const entries = JSON.parse(localStorage.getItem(key) || "[]");
+    entries.push({ at: new Date().toISOString(), event: String(eventName || "unknown"), details: details || {} });
+    localStorage.setItem(key, JSON.stringify(entries.slice(-50)));
+  } catch (_) {}
+}
+function e24ExportLockDebugLog() {
+  try {
+    e24LockDebugRecord("manual-export-requested");
+    let native = {};
+    if (window.AndroidBiometricLock && typeof window.AndroidBiometricLock.getDiagnostics === "function") {
+      try { native = JSON.parse(window.AndroidBiometricLock.getDiagnostics() || "{}"); }
+      catch (error) { native = { bridgeError: String(error && error.message || error) }; }
+    } else {
+      native = { bridgeAvailable: false, note: "AndroidBiometricLock diagnostics bridge unavailable" };
+    }
+    const jsEvents = JSON.parse(localStorage.getItem("e24-lock-debug-events") || "[]");
+    const report = {
+      app: "E24 Hisab App Lock Diagnostic",
+      exportedAt: new Date().toISOString(),
+      privacy: "Contains lock state diagnostics only; no PIN or PIN hash is exported.",
+      native,
+      javascriptEvents: jsEvents
+    };
+    const json = JSON.stringify(report, null, 2);
+    const filename = "e24-app-lock-debug-" + new Date().toISOString().replace(/[:.]/g, "-") + ".json";
+    if (window.AndroidBackup && typeof window.AndroidBackup.saveBackup === "function") {
+      window.AndroidBackup.saveBackup(json, filename);
+      showToast("App Lock Debug Log সংরক্ষণ করুন");
+      return;
+    }
+    const blob = new Blob([json], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = filename; a.style.display = "none";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    showToast("Debug Log ডাউনলোড শুরু হয়েছে");
+  } catch (error) {
+    console.error("E24 lock debug export failed", error);
+    showToast("Debug Log তৈরি হয়নি");
+  }
+}
+window.e24ExportLockDebugLog = e24ExportLockDebugLog;
+document.addEventListener("click", (event) => {
+  const button = event.target && event.target.closest ? event.target.closest("#e24-export-lock-debug") : null;
+  if (!button) return;
+  event.preventDefault();
+  e24ExportLockDebugLog();
+});
+
 function e24SetupSettings() {
   e24RenderPaymentSettings();
   const s = e24ReadSettings(),
@@ -61,6 +114,8 @@ function e24SetupSettings() {
     language = document.getElementById("e24-settings-language"),
     restore = document.getElementById("e24-restore-file"),
     photoInput = document.getElementById("e24-profile-photo-file");
+  const biometricLock = document.getElementById("e24-settings-biometric-lock");
+  const appPinSetup = document.getElementById("e24-app-pin-setup");
   if (dark) {
     dark.checked = !!s.dark;
     dark.onchange = () => {
@@ -79,6 +134,51 @@ function e24SetupSettings() {
       v.notifications = notice.checked;
       localStorage.setItem("e24-app-settings", JSON.stringify(v));
       showToast("নোটিফিকেশন পছন্দ সংরক্ষিত হয়েছে");
+    };
+  }
+  if (biometricLock) {
+    const nativeLock = window.AndroidBiometricLock;
+    const supported = !!(nativeLock && nativeLock.isAvailable());
+    e24LockDebugRecord("settings-initialized", {
+      bridgeAvailable: !!nativeLock,
+      biometricAvailable: supported,
+      hasPin: !!(nativeLock && nativeLock.hasPin()),
+      savedEnabled: !!(nativeLock && nativeLock.isEnabled())
+    });
+    biometricLock.disabled = !supported;
+    // If no biometric is enrolled, clear any previously saved ON value too.
+    // Otherwise the native PIN screen could appear while this switch is OFF.
+    if (!supported && nativeLock && nativeLock.isEnabled()) {
+      nativeLock.setEnabled(false);
+    }
+    biometricLock.checked = supported && nativeLock.isEnabled();
+    biometricLock.onchange = () => {
+      if (!supported) {
+        biometricLock.checked = false;
+        showToast("এই ফোনে Fingerprint / Face Unlock সেটআপ নেই।");
+        return;
+      }
+      if (biometricLock.checked && !nativeLock.hasPin()) {
+        biometricLock.checked = false;
+        showToast("Fingerprint Lock চালু করার আগে ৪ সংখ্যার App PIN সেট করুন।");
+        return;
+      }
+      e24LockDebugRecord("checkbox-changed", {
+        requestedEnabled: biometricLock.checked,
+        biometricAvailable: supported,
+        hasPin: !!nativeLock.hasPin(),
+        savedEnabledBeforeCall: !!nativeLock.isEnabled()
+      });
+      nativeLock.setEnabled(biometricLock.checked);
+      window.setTimeout(() => e24LockDebugRecord("checkbox-state-after-500ms", {
+        checkboxChecked: biometricLock.checked,
+        savedEnabled: !!nativeLock.isEnabled(),
+        hasPin: !!nativeLock.hasPin(),
+        biometricAvailable: !!nativeLock.isAvailable()
+      }), 500);
+      showToast(biometricLock.checked
+        ? "অ্যাপ থেকে বের হলে Biometric Lock চালু হবে"
+        : "Biometric Lock বন্ধ করা হয়েছে");
     };
   }
   if (language) {
@@ -391,3 +491,31 @@ window.e24VerifyEmailChangeOTP = e24VerifyEmailChangeOTP;
 window.e24ChangePassword = e24ChangePassword;
 window.e24ExportBackup = e24ExportBackup;
 window.e24RestoreBackup = e24RestoreBackup;
+
+
+// Settings is injected dynamically, so handle App PIN clicks by delegation.
+document.addEventListener("click", (event) => {
+  const button = event.target && event.target.closest
+    ? event.target.closest("#e24-app-pin-setup")
+    : null;
+  if (!button) return;
+  event.preventDefault();
+  const nativeLock = window.AndroidBiometricLock;
+  if (!nativeLock || typeof nativeLock.setupPin !== "function") {
+    showToast("App PIN সেট করতে Android APK-এর সর্বশেষ সংস্করণ ব্যবহার করুন।");
+    return;
+  }
+  try {
+    nativeLock.setupPin();
+    window.setTimeout(() => {
+      try {
+        button.textContent = nativeLock.hasPin()
+          ? "App PIN পরিবর্তন করুন"
+          : "৪ সংখ্যার App PIN সেট করুন";
+      } catch (_) {}
+    }, 1200);
+  } catch (error) {
+    console.error("App PIN setup bridge failed", error);
+    showToast("PIN সেটআপ চালু হয়নি। অ্যাপটি বন্ধ করে আবার খুলুন।");
+  }
+});
