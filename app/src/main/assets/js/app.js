@@ -245,10 +245,10 @@ window.e24OpenSmsCenterFromReminder = function () {
 };
 
 function switchPage(pageKey) {
-  // Android-only status bar tint. Match the Supplier Page header exactly; restore original colors elsewhere.
+  // Android-only status bar tint. Match the original Supplier Page header; restore original colors elsewhere.
   if (window.AndroidStatusBar && typeof window.AndroidStatusBar.setColor === "function") {
     if (String(pageKey) === "9") {
-      window.AndroidStatusBar.setColor("#087a35", "#087a35");
+      window.AndroidStatusBar.setColor("#245d91", "#245d91");
     } else {
       window.AndroidStatusBar.setColor("#087a35", "#00602a");
     }
