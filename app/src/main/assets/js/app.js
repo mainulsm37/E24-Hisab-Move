@@ -247,6 +247,13 @@ window.e24OpenSmsCenterFromReminder = function () {
 function switchPage(pageKey) {
   document.body.classList.toggle("e24-customer-report-active", String(pageKey) === "12");
   const nextPageKey = String(pageKey);
+  // Settings content can be injected after the initial auth setup. Bind the native App Lock switch when Settings is first opened.
+  if (nextPageKey === "15") {
+    const lockSetting = document.getElementById("e24-settings-biometric-lock");
+    if (lockSetting && !lockSetting.onchange && typeof window.e24SetupSettings === "function") {
+      window.e24SetupSettings();
+    }
+  }
   const activePage = document.querySelector(".app-page.active-page");
   const activePageKey = activePage ? activePage.id.replace("page-", "") : "";
   if (activePageKey && activePageKey !== nextPageKey && !window.e24RestoringPage) {
