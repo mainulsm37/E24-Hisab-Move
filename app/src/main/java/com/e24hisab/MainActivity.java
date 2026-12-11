@@ -454,6 +454,7 @@ public class MainActivity extends FragmentActivity {
         webView.addJavascriptInterface(new AndroidContactsBridge(this), "AndroidContacts");
         webView.addJavascriptInterface(new AndroidBackupBridge(this), "AndroidBackup");
         webView.addJavascriptInterface(new AndroidNavBarBridge(this), "AndroidNavBar");
+        webView.addJavascriptInterface(new AndroidStatusBarBridge(this), "AndroidStatusBar");
         webView.addJavascriptInterface(new AndroidPushBridge(this), "AndroidPush");
         webView.addJavascriptInterface(new AndroidAppUpdateBridge(this), "AndroidAppUpdate");
         webView.addJavascriptInterface(new AndroidBiometricLockBridge(this), "AndroidBiometricLock");
@@ -465,6 +466,7 @@ public class MainActivity extends FragmentActivity {
         webView.removeJavascriptInterface("AndroidContacts");
         webView.removeJavascriptInterface("AndroidBackup");
         webView.removeJavascriptInterface("AndroidNavBar");
+        webView.removeJavascriptInterface("AndroidStatusBar");
         webView.removeJavascriptInterface("AndroidPush");
         webView.removeJavascriptInterface("AndroidAppUpdate");
         webView.removeJavascriptInterface("AndroidBiometricLock");
@@ -1801,6 +1803,25 @@ public class MainActivity extends FragmentActivity {
                     activity.requestPermissions(
                         new String[] { Manifest.permission.POST_NOTIFICATIONS }, 2405
                     );
+                }
+            });
+        }
+    }
+
+    public static class AndroidStatusBarBridge {
+        private final MainActivity activity;
+        AndroidStatusBarBridge(MainActivity activity) { this.activity = activity; }
+        @JavascriptInterface
+        public void setColor(String color) {
+            activity.runOnUiThread(() -> {
+                try {
+                    int parsedColor = Color.parseColor(color);
+                    if (activity.statusBarBackground != null) {
+                        activity.statusBarBackground.setBackgroundColor(parsedColor);
+                    }
+                    activity.getWindow().setStatusBarColor(parsedColor);
+                } catch (IllegalArgumentException ignored) {
+                    // Ignore invalid colors from the WebView.
                 }
             });
         }
