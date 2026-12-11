@@ -259,7 +259,7 @@ function switchPage(pageKey) {
         if (headerColor && headerColor !== "rgba(0, 0, 0, 0)") break;
         colorNode = colorNode.parentElement;
       }
-      const rgb = headerColor.match(/\\d+/g);
+      const rgb = headerColor.match(/\d+/g);
       const purchaseStatusColor = rgb && rgb.length >= 3
         ? "#" + rgb.slice(0, 3).map(value => Number(value).toString(16).padStart(2, "0")).join("")
         : "#087a35";
