@@ -249,6 +249,21 @@ function switchPage(pageKey) {
   if (window.AndroidStatusBar && typeof window.AndroidStatusBar.setColor === "function") {
     if (String(pageKey) === "9") {
       window.AndroidStatusBar.setColor("#245d91", "#245d91");
+    } else if (String(pageKey) === "10") {
+      // Read the existing Purchase header color; do not change the header itself.
+      const purchaseHeader = document.querySelector("#page-10 .purchase-page-top");
+      let headerColor = "";
+      let colorNode = purchaseHeader;
+      while (colorNode && (!headerColor || headerColor === "rgba(0, 0, 0, 0)")) {
+        headerColor = window.getComputedStyle(colorNode).backgroundColor;
+        if (headerColor && headerColor !== "rgba(0, 0, 0, 0)") break;
+        colorNode = colorNode.parentElement;
+      }
+      const rgb = headerColor.match(/\\d+/g);
+      const purchaseStatusColor = rgb && rgb.length >= 3
+        ? "#" + rgb.slice(0, 3).map(value => Number(value).toString(16).padStart(2, "0")).join("")
+        : "#087a35";
+      window.AndroidStatusBar.setColor(purchaseStatusColor, purchaseStatusColor);
     } else {
       window.AndroidStatusBar.setColor("#087a35", "#00602a");
     }
