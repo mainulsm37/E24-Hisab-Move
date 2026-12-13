@@ -7196,22 +7196,3 @@ html.e24-android-native-header body #dynamic-app-bar::before {
   background-repeat: no-repeat !important;
 }
 
-/* Ensure inline SVG artwork remains visible in the home header. */
-#dynamic-app-bar .e24-notification-trigger svg,
-#dynamic-app-bar .e24-ai-trigger svg {
-  display: block !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  width: 22px !important;
-  height: 22px !important;
-  min-width: 22px;
-  flex: 0 0 22px;
-  overflow: visible;
-  color: #fff;
-}
-#dynamic-app-bar .e24-notification-trigger svg path,
-#dynamic-app-bar .e24-ai-trigger svg path {
-  fill: none !important;
-  stroke: #fff !important;
-  stroke-width: 1.9;
-}
