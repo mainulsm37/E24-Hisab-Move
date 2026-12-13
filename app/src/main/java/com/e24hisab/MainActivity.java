@@ -181,7 +181,7 @@ public class MainActivity extends FragmentActivity {
         }
 
         rootLayout = new FrameLayout(this);
-        rootLayout.setBackgroundColor(Color.rgb(8, 122, 53));
+        rootLayout.setBackgroundColor(Color.TRANSPARENT);
 
         webView = new WebView(this);
         // Enable Chrome DevTools inspection only when the app is built as debuggable.
@@ -192,7 +192,7 @@ public class MainActivity extends FragmentActivity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             webView.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
         }
-        webView.setBackgroundColor(Color.rgb(248, 249, 250));
+        webView.setBackgroundColor(Color.TRANSPARENT);
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
@@ -307,13 +307,14 @@ public class MainActivity extends FragmentActivity {
         });
         statusBarBackground.loadDataWithBaseURL(
             "https://appassets.androidplatform.net/",
-            "<!doctype html><html><head><meta name='viewport' content='width=device-width, initial-scale=1, maximum-scale=1'><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}body{background-image:url('images/rural-market-header.svg');background-size:cover;background-position:center 48%;background-repeat:no-repeat}</style></head><body></body></html>",
+            "<!doctype html><html><head><meta name='viewport' content='width=device-width, initial-scale=1, maximum-scale=1'><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}body{background-image:url('images/rural-market-header.svg');background-size:100% 100%;background-position:center;background-repeat:no-repeat}</style></head><body></body></html>",
             "text/html", "UTF-8", null
         );
         FrameLayout.LayoutParams statusParams = new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, 0, Gravity.TOP
         );
-        rootLayout.addView(statusBarBackground, statusParams);
+        // Keep this single SVG layer behind the WebView header, spanning status bar + app bar.
+        rootLayout.addView(statusBarBackground, statusParams, 0);
 
         navigationBarBackground = new View(this);
         // Match the Android system navigation area to the app's light-mode body background.
@@ -347,7 +348,7 @@ public class MainActivity extends FragmentActivity {
 
             FrameLayout.LayoutParams statusBarInsetParams =
                 (FrameLayout.LayoutParams) statusBarBackground.getLayoutParams();
-            statusBarInsetParams.height = topInset;
+            statusBarInsetParams.height = topInset + (int) (112 * getResources().getDisplayMetrics().density);
             statusBarBackground.setLayoutParams(statusBarInsetParams);
 
             FrameLayout.LayoutParams bottomParams =
