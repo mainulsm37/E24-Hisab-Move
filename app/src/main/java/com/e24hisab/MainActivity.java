@@ -71,7 +71,6 @@ public class MainActivity extends FragmentActivity {
     private WebViewAssetLoader assetLoader;
     private FrameLayout rootLayout;
     private View navigationBarBackground;
-    private WebView statusBarBackground;
     private static final int REQUEST_PICK_PHONE = 2401;
     private static final int REQUEST_SAVE_BACKUP = 2402;
     private static final int REQUEST_TRANSACTION_IMAGE = 2403;
@@ -166,7 +165,7 @@ public class MainActivity extends FragmentActivity {
         Window window = getWindow();
         // Draw the app background behind transparent system bars, but explicitly
         // inset the WebView so page content starts below the status bar.
-        window.setStatusBarColor(Color.TRANSPARENT);
+        window.setStatusBarColor(Color.rgb(0, 96, 42));
         window.setNavigationBarColor(Color.rgb(237, 243, 239));
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             window.setNavigationBarContrastEnforced(false);
@@ -285,36 +284,6 @@ public class MainActivity extends FragmentActivity {
         );
         rootLayout.addView(webView, webParams);
 
-        // Render one continuous SVG layer behind Android's transparent status bar and app header.
-        // The app-bar CSS is transparent so the shared image is never painted a second time.
-        statusBarBackground = new WebView(this);
-        // Keep a visible green fallback underneath the shared SVG if WebView cannot decode the asset.
-        statusBarBackground.setBackgroundColor(Color.TRANSPARENT);
-        statusBarBackground.setVerticalScrollBarEnabled(false);
-        statusBarBackground.setHorizontalScrollBarEnabled(false);
-        statusBarBackground.setOverScrollMode(View.OVER_SCROLL_NEVER);
-        statusBarBackground.setFocusable(false);
-        statusBarBackground.setClickable(false);
-        WebSettings statusSettings = statusBarBackground.getSettings();
-        statusSettings.setJavaScriptEnabled(false);
-        statusSettings.setDomStorageEnabled(false);
-        statusSettings.setAllowFileAccess(false);
-        statusSettings.setAllowContentAccess(false);
-        statusBarBackground.setWebViewClient(new WebViewClient() {
-            @Override
-            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                return assetLoader.shouldInterceptRequest(request.getUrl());
-            }
-        });
-        // Load the background as a normal bundled asset page so WebViewAssetLoader
-        // resolves the SVG through the same verified app-assets origin as the main app.
-        statusBarBackground.loadUrl("https://appassets.androidplatform.net/header-background.html");
-        FrameLayout.LayoutParams statusParams = new FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT, 0, Gravity.TOP
-        );
-        // Keep this single SVG layer behind the WebView header, spanning status bar + app bar.
-        rootLayout.addView(statusBarBackground, 0, statusParams);
-
         navigationBarBackground = new View(this);
         // Match the Android system navigation area to the app's light-mode body background.
         navigationBarBackground.setBackgroundColor(Color.rgb(237, 243, 239));
@@ -345,19 +314,6 @@ public class MainActivity extends FragmentActivity {
             contentParams.bottomMargin = bottomInset;
             webView.setLayoutParams(contentParams);
 
-            FrameLayout.LayoutParams statusBarInsetParams =
-                (FrameLayout.LayoutParams) statusBarBackground.getLayoutParams();
-            float density = getResources().getDisplayMetrics().density;
-            int appBarHeightPx = (int) (112 * density);
-            statusBarInsetParams.height = topInset + appBarHeightPx;
-            statusBarBackground.setLayoutParams(statusBarInsetParams);
-            // Give the WebView header the exact same combined image height as the native status-bar layer.
-            String statusBarCssHeight = (topInset / density) + "px";
-            webView.evaluateJavascript(
-                "document.documentElement.style.setProperty('--android-statusbar-height'," +
-                    JSONObject.quote(statusBarCssHeight) + ");",
-                null
-            );
 
             FrameLayout.LayoutParams bottomParams =
                 (FrameLayout.LayoutParams) navigationBarBackground.getLayoutParams();
@@ -888,7 +844,6 @@ public class MainActivity extends FragmentActivity {
         final int paper = Color.rgb(251, 249, 246);
 
         getWindow().setStatusBarColor(Color.rgb(250, 226, 218));
-        if (statusBarBackground != null) statusBarBackground.setBackgroundColor(Color.rgb(250, 226, 218));
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             android.view.WindowInsetsController controller = getWindow().getInsetsController();
             if (controller != null) controller.setSystemBarsAppearance(
@@ -1848,9 +1803,6 @@ public class MainActivity extends FragmentActivity {
                 try {
                     int parsedOverlayColor = Color.parseColor(overlayColor);
                     int parsedWindowColor = Color.parseColor(windowColor);
-                    if (activity.statusBarBackground != null) {
-                        activity.statusBarBackground.setBackgroundColor(parsedOverlayColor);
-                    }
                     activity.getWindow().setStatusBarColor(parsedWindowColor);
                 } catch (IllegalArgumentException ignored) {
                     // Ignore invalid colors from the WebView.
