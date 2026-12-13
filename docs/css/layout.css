@@ -58,29 +58,16 @@ body {
   gap: 5px;
 }
 
-/* App Bar: paint the header artwork on the bar itself, matching Android. */
+/* App Bar */
 .app-bar {
-  position: relative;
-  overflow: hidden;
-  min-height: 112px;
-  box-sizing: border-box;
-  background-color: transparent;
-  background-image: url("../images/rural-market-header.svg");
-  background-size: 100% 100%;
-  background-position: center;
-  background-repeat: no-repeat;
+  background: var(--primary-green);
   color: #fff;
-  padding: 10px 12px;
+  padding: 10px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   font-size: 16px;
   font-weight: 600;
-}
-.app-bar > * {
-  position: relative;
-  z-index: 1;
-  text-shadow: 0 1px 3px rgba(50, 35, 35, .55);
 }
 .app-title {
   flex-grow: 1;
