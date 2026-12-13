@@ -313,11 +313,6 @@ public class MainActivity extends FragmentActivity {
             contentParams.bottomMargin = bottomInset;
             webView.setLayoutParams(contentParams);
 
-            FrameLayout.LayoutParams statusBarInsetParams =
-                (FrameLayout.LayoutParams) statusBarBackground.getLayoutParams();
-            statusBarInsetParams.height = topInset;
-            statusBarBackground.setLayoutParams(statusBarInsetParams);
-
             FrameLayout.LayoutParams bottomParams =
                 (FrameLayout.LayoutParams) navigationBarBackground.getLayoutParams();
             bottomParams.height = bottomInset;
