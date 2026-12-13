@@ -314,7 +314,7 @@ public class MainActivity extends FragmentActivity {
             FrameLayout.LayoutParams.MATCH_PARENT, 0, Gravity.TOP
         );
         // Keep this single SVG layer behind the WebView header, spanning status bar + app bar.
-        rootLayout.addView(statusBarBackground, statusParams, 0);
+        rootLayout.addView(statusBarBackground, 0, statusParams);
 
         navigationBarBackground = new View(this);
         // Match the Android system navigation area to the app's light-mode body background.
