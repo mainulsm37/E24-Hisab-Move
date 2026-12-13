@@ -1,10 +1,10 @@
+/* Android paints the status bar and app header with one shared native SVG layer. */
 html {
-  background: var(--primary-green);
+  background: transparent;
 }
 
 body {
-  /* Keep Android's top status-bar area green so white system icons remain visible. */
-  background: var(--primary-green);
+  background: transparent;
   min-height: 100vh;
   min-height: 100dvh;
   padding: 0;
@@ -16,7 +16,7 @@ body {
 }
 
 .card-wrapper {
-  background: var(--primary-green);
+  background: transparent;
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -29,8 +29,7 @@ body {
   width: 100%;
   height: 100%;
   min-height: 0;
-  /* Keep any exposed space above the app bar green, matching the status bar. */
-  background: var(--primary-green);
+  background: transparent;
   border-radius: 0;
   border: 0;
   box-shadow: none;
@@ -88,16 +87,14 @@ body {
   font-size: 16px;
   font-weight: 600;
 }
+/* The native Android background WebView paints the single continuous SVG.
+   Keep this layer transparent to prevent a second, misaligned copy. */
 .app-bar::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-image: url("../images/rural-market-header.svg");
-  /* Match the native status-bar SVG layer: both show one continuous image. */
-  background-size: 100% calc(112px + var(--android-statusbar-height, 24px));
-  background-position: center bottom;
-  background-repeat: no-repeat;
+  background: transparent;
 }
 .app-bar > * {
   position: relative;
