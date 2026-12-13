@@ -7316,3 +7316,14 @@ html.e24-android-native-header body #dynamic-app-bar::before {
   background-image: none !important;
   box-shadow: none !important;
 }
+
+/* E24 header: keep the supplied SVG visible after all component overrides. */
+.app-bar {
+  min-height: 112px;
+  flex: 0 0 auto;
+  background-color: transparent !important;
+  background-image: url("../images/rural-market-header.svg") !important;
+  background-size: 100% 100% !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+}
