@@ -7286,3 +7286,19 @@ body.e24-long-page #page-10 .purchase-page-content {
   transform: translateY(3px) !important;
 }
 
+
+/* Android native shared SVG: keep every HTML layer above the native painter transparent. */
+html.e24-android-native-header,
+html.e24-android-native-header body,
+html.e24-android-native-header body .card-wrapper,
+html.e24-android-native-header body .phone-screen {
+  background: transparent !important;
+}
+html.e24-android-native-header body .app-bar {
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+html.e24-android-native-header body .app-bar::before {
+  background: transparent !important;
+}
