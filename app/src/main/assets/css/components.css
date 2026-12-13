@@ -7302,3 +7302,17 @@ html.e24-android-native-header body .app-bar {
 html.e24-android-native-header body .app-bar::before {
   background: transparent !important;
 }
+
+/* Android only: the real Android status bar is already drawn over the native
+   shared SVG layer. Remove the mock HTML status strip so the header begins
+   immediately below the real status-bar inset and the same image stays continuous. */
+html.e24-android-native-header body .phone-screen > .status-bar {
+  display: none !important;
+}
+html.e24-android-native-header body #dynamic-app-bar,
+html.e24-android-native-header body #dynamic-app-bar::before {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
