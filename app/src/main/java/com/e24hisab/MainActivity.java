@@ -288,7 +288,8 @@ public class MainActivity extends FragmentActivity {
         // Render one continuous SVG layer behind Android's transparent status bar and app header.
         // The app-bar CSS is transparent so the shared image is never painted a second time.
         statusBarBackground = new WebView(this);
-        statusBarBackground.setBackgroundColor(Color.TRANSPARENT);
+        // Keep a visible green fallback underneath the shared SVG if WebView cannot decode the asset.
+        statusBarBackground.setBackgroundColor(Color.rgb(8, 122, 53));
         statusBarBackground.setVerticalScrollBarEnabled(false);
         statusBarBackground.setHorizontalScrollBarEnabled(false);
         statusBarBackground.setOverScrollMode(View.OVER_SCROLL_NEVER);
