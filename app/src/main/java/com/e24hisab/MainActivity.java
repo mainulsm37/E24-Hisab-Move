@@ -308,9 +308,10 @@ public class MainActivity extends FragmentActivity {
 
             FrameLayout.LayoutParams contentParams =
                 (FrameLayout.LayoutParams) webView.getLayoutParams();
-            // Edge-to-edge is enabled (required on Android 15 / target SDK 35).
-            // Keep the WebView content below the status bar explicitly.
-            contentParams.topMargin = topInset;
+            // Let the WebView draw behind the transparent status bar so the
+            // header SVG continues to the very top of the screen. The header
+            // reserves the safe-area inset in CSS to keep its controls below icons.
+            contentParams.topMargin = 0;
             contentParams.bottomMargin = bottomInset;
             webView.setLayoutParams(contentParams);
 
