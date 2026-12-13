@@ -1,4 +1,3 @@
-/* Android paints the status bar and app header with one shared native SVG layer. */
 html {
   background: transparent;
 }
@@ -71,14 +70,17 @@ body {
   display: none !important;
 }
 
-/* App Bar */
+/* App Bar: the supplied SVG is painted directly here; no separate status-bar image layer. */
 .app-bar {
   position: relative;
-  isolation: isolate;
   overflow: hidden;
   min-height: 112px;
   box-sizing: border-box;
-  background: transparent;
+  background-color: transparent;
+  background-image: url("../images/rural-market-header.svg");
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
   color: #fff;
   padding: 10px 12px;
   display: flex;
@@ -86,15 +88,6 @@ body {
   justify-content: space-between;
   font-size: 16px;
   font-weight: 600;
-}
-/* The native Android background WebView paints the single continuous SVG.
-   Keep this layer transparent to prevent a second, misaligned copy. */
-.app-bar::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: transparent;
 }
 .app-bar > * {
   position: relative;
