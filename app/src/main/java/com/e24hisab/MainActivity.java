@@ -289,7 +289,7 @@ public class MainActivity extends FragmentActivity {
         // The app-bar CSS is transparent so the shared image is never painted a second time.
         statusBarBackground = new WebView(this);
         // Keep a visible green fallback underneath the shared SVG if WebView cannot decode the asset.
-        statusBarBackground.setBackgroundColor(Color.rgb(8, 122, 53));
+        statusBarBackground.setBackgroundColor(Color.TRANSPARENT);
         statusBarBackground.setVerticalScrollBarEnabled(false);
         statusBarBackground.setHorizontalScrollBarEnabled(false);
         statusBarBackground.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -306,11 +306,9 @@ public class MainActivity extends FragmentActivity {
                 return assetLoader.shouldInterceptRequest(request.getUrl());
             }
         });
-        statusBarBackground.loadDataWithBaseURL(
-            "https://appassets.androidplatform.net/",
-            "<!doctype html><html><head><meta name='viewport' content='width=device-width, initial-scale=1, maximum-scale=1'><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}body{background-image:url('images/rural-market-header.svg');background-size:100% 100%;background-position:center;background-repeat:no-repeat}</style></head><body></body></html>",
-            "text/html", "UTF-8", null
-        );
+        // Load the background as a normal bundled asset page so WebViewAssetLoader
+        // resolves the SVG through the same verified app-assets origin as the main app.
+        statusBarBackground.loadUrl("https://appassets.androidplatform.net/header-background.html");
         FrameLayout.LayoutParams statusParams = new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, 0, Gravity.TOP
         );
