@@ -94,8 +94,9 @@ body {
   inset: 0;
   z-index: -1;
   background-image: url("../images/rural-market-header.svg");
-  background-size: cover;
-  background-position: center 48%;
+  /* Match the native status-bar SVG layer: both show one continuous image. */
+  background-size: 100% calc(112px + var(--android-statusbar-height, 24px));
+  background-position: center bottom;
   background-repeat: no-repeat;
 }
 .app-bar > * {
