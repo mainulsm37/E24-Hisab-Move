@@ -7158,3 +7158,12 @@ html.e24-android-native-header body .phone-screen {
 html.e24-android-native-header body .phone-screen > .status-bar {
   display: none !important;
 }
+
+/* Keep the supplied header SVG above legacy .app-bar background overrides. */
+#dynamic-app-bar {
+  background-color: transparent !important;
+  background-image: url("../images/rural-market-header.svg") !important;
+  background-size: 100% 100% !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+}
