@@ -565,6 +565,7 @@ public class MainActivity extends FragmentActivity {
                 } catch (Exception ignored) { }
                 String installedVersion = JSONObject.quote(installedVersionValue);
                 view.evaluateJavascript(
+                    "document.documentElement.classList.add('e24-android-native-header');" +
                     "(function(){var sub=document.querySelector('.settings-app-info .setting-sub');" +
                     "if(sub)sub.textContent='Version '+ " + installedVersion + ";" +
                     "var info=document.querySelector('.settings-app-info');" +
