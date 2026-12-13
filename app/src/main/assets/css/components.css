@@ -4167,11 +4167,6 @@ textarea.form-input {
   min-width: 42px;
   align-self: center;
 }
-.e24-notification-trigger svg {
-  width: 24px;
-  height: 24px;
-  display: block;
-}
 .e24-notification-label,
 .e24-ai-label {
   font:
@@ -4341,11 +4336,6 @@ textarea.form-input {
   margin-left: 4px;
   padding: 0;
   align-self: center;
-}
-.e24-ai-trigger svg {
-  width: 26px;
-  height: 24px;
-  display: block;
 }
 .e24-ai-trigger:active {
   transform: scale(0.95);
@@ -7168,15 +7158,3 @@ html.e24-android-native-header body .phone-screen {
 html.e24-android-native-header body .phone-screen > .status-bar {
   display: none !important;
 }
-
-/* E24 header: keep the supplied SVG visible after all component overrides. */
-.app-bar {
-  min-height: 112px;
-  flex: 0 0 auto;
-  background-color: transparent !important;
-  background-image: url("../images/rural-market-header.svg") !important;
-  background-size: 100% 100% !important;
-  background-position: center !important;
-  background-repeat: no-repeat !important;
-}
-
