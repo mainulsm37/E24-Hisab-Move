@@ -285,8 +285,8 @@ public class MainActivity extends FragmentActivity {
         );
         rootLayout.addView(webView, webParams);
 
-        // Render the same bundled SVG used by .app-bar behind Android's transparent status bar.
-        // This small, non-interactive WebView keeps the status-bar artwork sourced from one SVG file.
+        // Render one continuous SVG layer behind Android's transparent status bar and app header.
+        // The app-bar CSS is transparent so the shared image is never painted a second time.
         statusBarBackground = new WebView(this);
         statusBarBackground.setBackgroundColor(Color.TRANSPARENT);
         statusBarBackground.setVerticalScrollBarEnabled(false);
