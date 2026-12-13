@@ -60,14 +60,34 @@ body {
 
 /* App Bar */
 .app-bar {
-  background: var(--primary-green);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 112px;
+  box-sizing: border-box;
+  background: transparent;
   color: #fff;
-  padding: 10px 16px;
+  padding: 10px 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   font-size: 16px;
   font-weight: 600;
+}
+.app-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: url("../images/rural-market-header.svg");
+  background-size: cover;
+  background-position: center 48%;
+  background-repeat: no-repeat;
+}
+.app-bar > * {
+  position: relative;
+  z-index: 1;
+  text-shadow: 0 1px 3px rgba(50, 35, 35, .55);
 }
 .app-title {
   flex-grow: 1;
