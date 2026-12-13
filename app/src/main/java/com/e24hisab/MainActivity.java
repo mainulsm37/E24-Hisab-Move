@@ -348,8 +348,17 @@ public class MainActivity extends FragmentActivity {
 
             FrameLayout.LayoutParams statusBarInsetParams =
                 (FrameLayout.LayoutParams) statusBarBackground.getLayoutParams();
-            statusBarInsetParams.height = topInset + (int) (112 * getResources().getDisplayMetrics().density);
+            float density = getResources().getDisplayMetrics().density;
+            int appBarHeightPx = (int) (112 * density);
+            statusBarInsetParams.height = topInset + appBarHeightPx;
             statusBarBackground.setLayoutParams(statusBarInsetParams);
+            // Give the WebView header the exact same combined image height as the native status-bar layer.
+            String statusBarCssHeight = (topInset / density) + "px";
+            webView.evaluateJavascript(
+                "document.documentElement.style.setProperty('--android-statusbar-height'," +
+                    JSONObject.quote(statusBarCssHeight) + ");",
+                null
+            );
 
             FrameLayout.LayoutParams bottomParams =
                 (FrameLayout.LayoutParams) navigationBarBackground.getLayoutParams();
@@ -1241,8 +1250,8 @@ public class MainActivity extends FragmentActivity {
             rootLayout.removeView(biometricLockOverlay);
             biometricLockOverlay = null;
         }
-        getWindow().setStatusBarColor(Color.rgb(0, 96, 42));
-        if (statusBarBackground != null) statusBarBackground.setBackgroundColor(Color.rgb(8, 122, 53));
+        // Restore the transparent status bar so the shared SVG remains continuous.
+        getWindow().setStatusBarColor(Color.TRANSPARENT);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             android.view.WindowInsetsController controller = getWindow().getInsetsController();
             if (controller != null) controller.setSystemBarsAppearance(
