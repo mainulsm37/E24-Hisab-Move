@@ -71,7 +71,7 @@ public class MainActivity extends FragmentActivity {
     private WebViewAssetLoader assetLoader;
     private FrameLayout rootLayout;
     private View navigationBarBackground;
-    private View statusBarBackground;
+    private WebView statusBarBackground;
     private static final int REQUEST_PICK_PHONE = 2401;
     private static final int REQUEST_SAVE_BACKUP = 2402;
     private static final int REQUEST_TRANSACTION_IMAGE = 2403;
@@ -166,7 +166,7 @@ public class MainActivity extends FragmentActivity {
         Window window = getWindow();
         // Draw the app background behind transparent system bars, but explicitly
         // inset the WebView so page content starts below the status bar.
-        window.setStatusBarColor(Color.rgb(0, 96, 42));
+        window.setStatusBarColor(Color.TRANSPARENT);
         window.setNavigationBarColor(Color.rgb(237, 243, 239));
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             window.setNavigationBarContrastEnforced(false);
@@ -285,10 +285,31 @@ public class MainActivity extends FragmentActivity {
         );
         rootLayout.addView(webView, webParams);
 
-        // A dedicated green strip remains behind the transparent Android 15 status bar.
-        // Do not reuse rootLayout's background: the WebView updates the navigation area color.
-        statusBarBackground = new View(this);
-        statusBarBackground.setBackgroundColor(Color.rgb(8, 122, 53));
+        // Render the same bundled SVG used by .app-bar behind Android's transparent status bar.
+        // This small, non-interactive WebView keeps the status-bar artwork sourced from one SVG file.
+        statusBarBackground = new WebView(this);
+        statusBarBackground.setBackgroundColor(Color.TRANSPARENT);
+        statusBarBackground.setVerticalScrollBarEnabled(false);
+        statusBarBackground.setHorizontalScrollBarEnabled(false);
+        statusBarBackground.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        statusBarBackground.setFocusable(false);
+        statusBarBackground.setClickable(false);
+        WebSettings statusSettings = statusBarBackground.getSettings();
+        statusSettings.setJavaScriptEnabled(false);
+        statusSettings.setDomStorageEnabled(false);
+        statusSettings.setAllowFileAccess(false);
+        statusSettings.setAllowContentAccess(false);
+        statusBarBackground.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                return assetLoader.shouldInterceptRequest(request.getUrl());
+            }
+        });
+        statusBarBackground.loadDataWithBaseURL(
+            "https://appassets.androidplatform.net/",
+            "<!doctype html><html><head><meta name='viewport' content='width=device-width, initial-scale=1, maximum-scale=1'><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}body{background-image:url('images/rural-market-header.svg');background-size:cover;background-position:center 48%;background-repeat:no-repeat}</style></head><body></body></html>",
+            "text/html", "UTF-8", null
+        );
         FrameLayout.LayoutParams statusParams = new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, 0, Gravity.TOP
         );
