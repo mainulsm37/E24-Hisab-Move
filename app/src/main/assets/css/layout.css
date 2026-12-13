@@ -89,6 +89,13 @@ body {
   font-size: 16px;
   font-weight: 600;
 }
+/* Android edge-to-edge: extend the header SVG behind the status bar
+   while keeping the header contents clear of the system icons. */
+html.e24-android-native-header #dynamic-app-bar {
+  min-height: calc(112px + env(safe-area-inset-top, 0px));
+  padding-top: calc(10px + env(safe-area-inset-top, 0px));
+}
+
 .app-bar > * {
   position: relative;
   z-index: 1;
