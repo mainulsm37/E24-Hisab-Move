@@ -348,7 +348,7 @@ public class MainActivity extends FragmentActivity {
             FrameLayout.LayoutParams statusBarInsetParams =
                 (FrameLayout.LayoutParams) statusBarBackground.getLayoutParams();
             float density = getResources().getDisplayMetrics().density;
-            int appBarHeightPx = (int) (112 * density);
+            int appBarHeightPx = (int) (44 * density);
             statusBarInsetParams.height = topInset + appBarHeightPx;
             statusBarBackground.setLayoutParams(statusBarInsetParams);
             // Give the WebView header the exact same combined image height as the native status-bar layer.
