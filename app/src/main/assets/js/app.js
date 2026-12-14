@@ -265,7 +265,7 @@ function switchPage(pageKey) {
         : "#087a35";
       window.AndroidStatusBar.setColor(purchaseStatusColor, purchaseStatusColor);
     } else {
-      window.AndroidStatusBar.setColor("#087a35", "#00602a");
+      window.AndroidStatusBar.setColor("#008744", "#008744");
     }
   }
   document.body.classList.toggle("e24-customer-report-active", String(pageKey) === "12");
