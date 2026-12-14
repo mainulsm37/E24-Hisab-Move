@@ -166,7 +166,7 @@ public class MainActivity extends FragmentActivity {
         Window window = getWindow();
         // Draw the app background behind transparent system bars, but explicitly
         // inset the WebView so page content starts below the status bar.
-        window.setStatusBarColor(Color.rgb(0, 96, 42));
+        window.setStatusBarColor(Color.rgb(0, 135, 68));
         window.setNavigationBarColor(Color.rgb(237, 243, 239));
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             window.setNavigationBarContrastEnforced(false);
@@ -181,7 +181,7 @@ public class MainActivity extends FragmentActivity {
         }
 
         rootLayout = new FrameLayout(this);
-        rootLayout.setBackgroundColor(Color.rgb(8, 122, 53));
+        rootLayout.setBackgroundColor(Color.rgb(0, 135, 68));
 
         webView = new WebView(this);
         // Enable Chrome DevTools inspection only when the app is built as debuggable.
@@ -288,7 +288,7 @@ public class MainActivity extends FragmentActivity {
         // A dedicated green strip remains behind the transparent Android 15 status bar.
         // Do not reuse rootLayout's background: the WebView updates the navigation area color.
         statusBarBackground = new View(this);
-        statusBarBackground.setBackgroundColor(Color.rgb(8, 122, 53));
+        statusBarBackground.setBackgroundColor(Color.rgb(0, 135, 68));
         FrameLayout.LayoutParams statusParams = new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, 0, Gravity.TOP
         );
@@ -1146,7 +1146,7 @@ public class MainActivity extends FragmentActivity {
             panel.setBackgroundColor(Color.rgb(248, 249, 250));
             android.widget.TextView title = new android.widget.TextView(this);
             title.setText("E24 Hisab লক করা আছে");
-            title.setTextColor(Color.rgb(0, 96, 42));
+            title.setTextColor(Color.rgb(0, 135, 68));
             title.setTextSize(22);
             title.setGravity(Gravity.CENTER);
             title.setTypeface(null, android.graphics.Typeface.BOLD);
@@ -1219,8 +1219,8 @@ public class MainActivity extends FragmentActivity {
             rootLayout.removeView(biometricLockOverlay);
             biometricLockOverlay = null;
         }
-        getWindow().setStatusBarColor(Color.rgb(0, 96, 42));
-        if (statusBarBackground != null) statusBarBackground.setBackgroundColor(Color.rgb(8, 122, 53));
+        getWindow().setStatusBarColor(Color.rgb(0, 135, 68));
+        if (statusBarBackground != null) statusBarBackground.setBackgroundColor(Color.rgb(0, 135, 68));
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             android.view.WindowInsetsController controller = getWindow().getInsetsController();
             if (controller != null) controller.setSystemBarsAppearance(
