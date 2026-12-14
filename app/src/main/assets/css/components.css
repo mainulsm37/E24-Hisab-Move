@@ -274,10 +274,10 @@ body {
   border-radius: 0;
 }
 .status-bar {
-  background: #075b3a;
+  background: #008744;
 }
 .app-bar {
-  background: linear-gradient(120deg, #087b49, #07945a);
+  background: #008744;
   color: #fff;
   min-height: 58px;
   padding: 10px 16px;
@@ -3770,10 +3770,10 @@ body {
   border-radius: 0;
 }
 .status-bar {
-  background: #075b3a;
+  background: #008744;
 }
 .app-bar {
-  background: linear-gradient(120deg, #087b49, #07945a);
+  background: #008744;
   color: #fff;
   min-height: 58px;
   padding: 10px 16px;
