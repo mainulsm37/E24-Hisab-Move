@@ -6,6 +6,7 @@ on:
       - main
     paths-ignore:
       - 'docs/update.json'
+      - '.github/workflows/**'
   workflow_dispatch:
 
 permissions:
