@@ -506,3 +506,69 @@
 [hidden] {
   display: none !important;
 }
+
+
+/* Admin account registration statistics */
+.e24-account-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.e24-account-stats-grid > div {
+  min-width: 0;
+  padding: 10px 8px;
+  border: 1px solid #d5e9dc;
+  border-radius: 9px;
+  background: #f1f8f3;
+}
+.e24-account-stats-grid span {
+  display: block;
+  color: #52665a;
+  font-size: 11px;
+  line-height: 1.4;
+}
+.e24-account-stats-grid strong {
+  display: block;
+  margin-top: 4px;
+  color: #087a35;
+  font-size: 22px;
+  line-height: 1.2;
+}
+.e24-latest-accounts {
+  display: grid;
+  gap: 7px;
+  margin-top: 8px;
+}
+.e24-latest-account {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 10px;
+  border: 1px solid #e1e9e3;
+  border-radius: 8px;
+  background: #fff;
+}
+.e24-latest-account > div { min-width: 0; }
+.e24-latest-account strong,
+.e24-latest-account span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.e24-latest-account strong { font-size: 12px; color: #26372c; }
+.e24-latest-account span { margin-top: 2px; font-size: 11px; color: #64748b; }
+.e24-latest-account time {
+  flex: 0 0 auto;
+  max-width: 42%;
+  text-align: right;
+  font-size: 10px;
+  color: #64748b;
+}
+@media (max-width: 380px) {
+  .e24-account-stats-grid { gap: 5px; }
+  .e24-account-stats-grid > div { padding: 8px 5px; }
+  .e24-account-stats-grid strong { font-size: 19px; }
+  .e24-latest-account { align-items: flex-start; flex-direction: column; gap: 4px; }
+  .e24-latest-account time { max-width: 100%; text-align: left; }
+}
