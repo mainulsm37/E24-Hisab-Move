@@ -28,8 +28,8 @@ jobs:
           test -n "$KEY_ALIAS" || (echo "::error::Missing E24_RELEASE_KEY_ALIAS" && exit 1)
           test -n "$KEY_PASSWORD" || (echo "::error::Missing E24_RELEASE_KEY_PASSWORD" && exit 1)
           test -n "$BACKUP_PASSWORD" || (echo "::error::Add E24_BACKUP_ENCRYPTION_PASSWORD in GitHub Actions Secrets before running this workflow." && exit 1)
-          if [ "${#BACKUP_PASSWORD}" -lt 24 ]; then
-            echo "::error::E24_BACKUP_ENCRYPTION_PASSWORD must be at least 24 characters."
+          if [ "${#BACKUP_PASSWORD}" -lt 32 ]; then
+            echo "::error::E24_BACKUP_ENCRYPTION_PASSWORD must be at least 32 characters."
             exit 1
           fi
 
