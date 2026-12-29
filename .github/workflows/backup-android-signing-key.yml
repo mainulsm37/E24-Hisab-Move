@@ -1,0 +1,84 @@
+name: Backup Android Release Signing Key
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e24-signing-key-backup
+  cancel-in-progress: false
+
+jobs:
+  encrypted-backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Validate required signing and backup secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.E24_RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.E24_RELEASE_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.E24_RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.E24_RELEASE_KEY_PASSWORD }}
+          BACKUP_PASSWORD: ${{ secrets.E24_BACKUP_ENCRYPTION_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_BASE64" || (echo "::error::Missing E24_RELEASE_KEYSTORE_BASE64" && exit 1)
+          test -n "$STORE_PASSWORD" || (echo "::error::Missing E24_RELEASE_STORE_PASSWORD" && exit 1)
+          test -n "$KEY_ALIAS" || (echo "::error::Missing E24_RELEASE_KEY_ALIAS" && exit 1)
+          test -n "$KEY_PASSWORD" || (echo "::error::Missing E24_RELEASE_KEY_PASSWORD" && exit 1)
+          test -n "$BACKUP_PASSWORD" || (echo "::error::Add E24_BACKUP_ENCRYPTION_PASSWORD in GitHub Actions Secrets before running this workflow." && exit 1)
+          if [ "${#BACKUP_PASSWORD}" -lt 24 ]; then
+            echo "::error::E24_BACKUP_ENCRYPTION_PASSWORD must be at least 24 characters."
+            exit 1
+          fi
+
+      - name: Build and encrypt signing backup
+        env:
+          KEYSTORE_BASE64: ${{ secrets.E24_RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.E24_RELEASE_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.E24_RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.E24_RELEASE_KEY_PASSWORD }}
+          BACKUP_PASSWORD: ${{ secrets.E24_BACKUP_ENCRYPTION_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p backup
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > backup/e24-release-key.jks
+          test -s backup/e24-release-key.jks
+
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+
+          content = (
+              "E24 Hisab Android Release Signing Backup\n"
+              "Keep this file private. Never upload the decrypted contents.\n\n"
+              f"E24_RELEASE_KEY_ALIAS={os.environ['KEY_ALIAS']}\n"
+              f"E24_RELEASE_KEY_PASSWORD={os.environ['KEY_PASSWORD']}\n"
+              f"E24_RELEASE_STORE_PASSWORD={os.environ['STORE_PASSWORD']}\n"
+          )
+          Path("backup/signing-secrets.txt").write_text(content, encoding="utf-8")
+          PY
+
+          tar -czf /tmp/e24-signing-backup.tar.gz -C backup e24-release-key.jks signing-secrets.txt
+          printf '%s' "$BACKUP_PASSWORD" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --symmetric --cipher-algo AES256 --output e24-android-signing-backup.tar.gz.gpg /tmp/e24-signing-backup.tar.gz
+
+          test -s e24-android-signing-backup.tar.gz.gpg
+          sha256sum e24-android-signing-backup.tar.gz.gpg > e24-android-signing-backup.sha256
+          echo "Encrypted signing backup created. No signing secrets were printed."
+
+      - name: Upload encrypted backup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: e24-android-signing-backup
+          path: |
+            e24-android-signing-backup.tar.gz.gpg
+            e24-android-signing-backup.sha256
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Remove temporary plaintext files
+        if: always()
+        run: |
+          rm -rf backup /tmp/e24-signing-backup.tar.gz
