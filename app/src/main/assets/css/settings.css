@@ -707,3 +707,7 @@ button,
 [hidden] {
   display: none !important;
 }
+
+
+/* Admin account statistics */
+.e24-account-stats-panel{margin-bottom:14px}.e24-account-stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}.e24-account-stats-grid>div{min-width:0;padding:12px;border-radius:12px;background:var(--surface-2,#f3f6f4);display:flex;flex-direction:column;gap:6px}.e24-account-stats-grid span{font-size:12px;color:var(--text-secondary,#66736b)}.e24-account-stats-grid strong{font-size:22px;line-height:1.2}.e24-latest-accounts{display:flex;flex-direction:column;gap:8px;margin-top:8px}.e24-latest-account{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--border-color,#e5e9e6)}.e24-latest-account>div{display:flex;flex-direction:column;min-width:0;gap:3px}.e24-latest-account strong,.e24-latest-account span{overflow-wrap:anywhere}.e24-latest-account span,.e24-latest-account time{font-size:12px;color:var(--text-secondary,#66736b)}.e24-latest-account time{text-align:right;flex:0 0 auto}@media(max-width:420px){.e24-account-stats-grid{grid-template-columns:1fr}.e24-latest-account{align-items:flex-start;flex-direction:column}.e24-latest-account time{text-align:left}}
