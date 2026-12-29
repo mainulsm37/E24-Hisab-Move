@@ -4152,12 +4152,13 @@ window.e24BackFromTransaction = () => {
     try {
       const result = await e24AdminApi("/admin/users");
       e24AdminUsersCache = (result.users || [])
-        .map((u) => ({ uid: u.uid, data: u.profile || {} }))
+        .map((u) => ({ uid: u.uid, data: u.profile || {}, createdAt: u.createdAt || u.profile?.createdAt || null }))
         .sort((a, b) =>
           String(a.data.name || a.data.email || "").localeCompare(
             String(b.data.name || b.data.email || ""),
           ),
         );
+      e24RenderAccountStats();
       const target = activeDataUid || currentUser.uid;
       select.innerHTML = "";
       e24AdminUsersCache.forEach((u) => {
@@ -4182,6 +4183,56 @@ window.e24BackFromTransaction = () => {
       throw err;
     }
   }
+  function e24RenderAccountStats() {
+    const stats = document.getElementById("e24-account-stats");
+    const latest = document.getElementById("e24-latest-accounts");
+    const status = document.getElementById("e24-account-stats-status");
+    if (!stats || !latest || !(isMainAdmin || e24AdminRole === "full")) return;
+    const dateParts = (date, options) =>
+      Object.fromEntries(new Intl.DateTimeFormat("en", {
+        timeZone: "Asia/Dhaka", ...options,
+      }).formatToParts(date).map((part) => [part.type, part.value]));
+    const now = dateParts(new Date(), { year: "numeric", month: "2-digit", day: "2-digit" });
+    const today = now.year + "-" + now.month + "-" + now.day;
+    const month = now.year + "-" + now.month;
+    const dated = e24AdminUsersCache.map((u) => ({
+      ...u,
+      createdDate: u.createdAt && typeof u.createdAt.toDate === "function"
+        ? u.createdAt.toDate()
+        : u.createdAt ? new Date(u.createdAt) : null,
+    })).filter((u) => u.createdDate && !Number.isNaN(u.createdDate.getTime()));
+    const todayCount = dated.filter((u) => {
+      const p = dateParts(u.createdDate, { year: "numeric", month: "2-digit", day: "2-digit" });
+      return p.year + "-" + p.month + "-" + p.day === today;
+    }).length;
+    const monthCount = dated.filter((u) => {
+      const p = dateParts(u.createdDate, { year: "numeric", month: "2-digit" });
+      return p.year + "-" + p.month === month;
+    }).length;
+    const formatDate = (date) => new Intl.DateTimeFormat("bn-BD", {
+      timeZone: "Asia/Dhaka", year: "numeric", month: "short",
+      day: "numeric", hour: "numeric", minute: "2-digit",
+    }).format(date);
+    stats.innerHTML =
+      '<div><span>মোট অ্যাকাউন্ট</span><strong>' + e24AdminUsersCache.length +
+      '</strong></div><div><span>আজ তৈরি</span><strong>' + todayCount +
+      '</strong></div><div><span>এই মাসে তৈরি</span><strong>' + monthCount +
+      '</strong></div>';
+    const newest = dated.sort((a, b) => b.createdDate - a.createdDate).slice(0, 8);
+    latest.innerHTML = newest.length ? newest.map((u) =>
+      '<div class="e24-latest-account"><div><strong>' +
+      esc(u.data.name || "নাম দেওয়া হয়নি") + '</strong><span>' +
+      esc(u.data.email || "ইমেইল পাওয়া যায়নি") + '</span></div><time>' +
+      esc(formatDate(u.createdDate)) + '</time></div>'
+    ).join("") : '<div class="sms-wallet-note">অ্যাকাউন্ট তৈরির তারিখ পাওয়া যায়নি।</div>';
+    if (status) {
+      const missing = e24AdminUsersCache.length - dated.length;
+      status.textContent = missing
+        ? "মোট " + e24AdminUsersCache.length + "টি অ্যাকাউন্ট · " + missing + "টির তৈরির তারিখ পাওয়া যায়নি।"
+        : "সব অ্যাকাউন্টের তৈরির তারিখ পাওয়া গেছে।";
+    }
+  }
+
   function e24AdminUpdateSummary() {
     const box = document.getElementById("e24-admin-user-summary");
     if (!box || !isAdmin) return;
@@ -4637,6 +4688,8 @@ window.e24BackFromTransaction = () => {
         screen.hidden = false;
         verifyPanel.hidden = true;
         document.getElementById("e24-admin-panel").hidden = true;
+        const accountStatsPanel = document.getElementById("e24-account-stats-panel");
+        if (accountStatsPanel) accountStatsPanel.hidden = true;
         e24SetAuthMode("login");
         return;
       }
@@ -4695,6 +4748,9 @@ window.e24BackFromTransaction = () => {
       document.getElementById("e24-admin-panel").hidden = !(
         isMainAdmin || e24AdminRole === "full"
       );
+      const accountStatsPanel = document.getElementById("e24-account-stats-panel");
+      if (accountStatsPanel)
+        accountStatsPanel.hidden = !(isMainAdmin || e24AdminRole === "full");
       try {
         e24Diagnostic("profile-read-start", { path: "users/{uid}" });
         const profile = e24Store.collection("users").doc(user.uid);
